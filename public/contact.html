@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Contact Us - AutoCare</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Bootstrap & Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --ac-primary:#0d6efd; --ac-primary-2:#5aa2ff; --accent:#f1c40f;
+      --ink:#0a1230; --muted:#6b7280; --bg:#0a173a; --border:#e9eef6;
+    }
+    *{box-sizing:border-box}
+    body{
+      font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      padding-top:72px; margin:0; color:#fff;
+      background:
+        linear-gradient(180deg, rgba(2,14,43,.60), rgba(2,14,43,.60)),
+        url('https://images.unsplash.com/photo-1504215680853-026ed2a45def?auto=format&fit=crop&w=1600&q=80')
+        center/cover fixed no-repeat;
+    }
+
+    /* ===== NAVBAR ===== */
+    .navbar{
+      position:fixed; top:0; left:0; right:0; z-index:1030;
+      background: linear-gradient(180deg, rgba(13,110,253,.95), rgba(13,110,253,.85)) !important;
+      backdrop-filter:saturate(140%) blur(6px);
+      box-shadow: 0 6px 24px rgba(13,110,253,.18);
+    }
+    .navbar-brand{color:#fff!important;font-weight:800;display:flex;align-items:center;gap:.6rem}
+    .navbar-brand img{height:42px;width:42px;border-radius:50%;border:2px solid #fff;object-fit:cover}
+    .navbar-nav .nav-link{color:#fff!important;font-weight:800;text-transform:uppercase;letter-spacing:.45px;position:relative}
+    .navbar-nav .nav-link::after{
+      content:"";position:absolute;left:.25rem;right:.25rem;bottom:-6px;height:2px;background:linear-gradient(90deg,#fff,rgba(255,255,255,.2));
+      transform:scaleX(0);transform-origin:left;transition:transform .25s ease;
+    }
+    .navbar-nav .nav-link:hover::after{transform:scaleX(1)}
+    .login-btn{background:#fff;color:#0d6efd!important;border:none;padding:6px 14px;border-radius:999px;font-weight:800}
+    .user-photo{width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid #fff}
+
+    /* ===== CONTENT ===== */
+    .contact-wrap{max-width:1100px;margin:34px auto 70px;padding:0 20px}
+    .head{text-align:center;margin-bottom:24px}
+    .head h1{font-weight:900}
+    .head p{max-width:780px;margin:8px auto 0;color:#dbe7ff}
+
+    .glass{
+      background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.22);
+      border-radius:16px; backdrop-filter: blur(8px);
+      padding:22px;
+    }
+    .info-item{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+    .info-item i{
+      width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:#fff;color:#0a1230;font-size:18px;
+    }
+    .info-item h5{margin:0;color:#7ad1ff;font-weight:900}
+    .info-item p{margin:0;color:#eaf6ff}
+
+    /* form card */
+    .form-card{
+      background:#fff;color:#0f172a;border:1px solid var(--border);border-radius:16px;padding:22px;
+      box-shadow:0 18px 40px rgba(2,12,34,.22)
+    }
+
+    .form-card input,.form-card textarea{
+      width:100%;padding:12px;border:1px solid #dfe6f2;border-radius:10px;font-size:15px
+    }
+    .form-card textarea{resize:vertical;height:120px}
+    .form-card button{
+      width:100%;background:#00bfff;border:none;border-radius:10px;padding:12px;color:#fff;font-weight:900
+    }
+    .form-card button:hover{background:#0099dd}
+
+    /* modal */
+    .modal-user-img{width:60px;height:60px;border-radius:50%;object-fit:cover;margin-bottom:10px}
+    .success-message{text-align:center;color:#16a34a;font-weight:800;margin-top:10px;display:none}
+  </style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar navbar-expand-lg fixed-top">
+  <div class="container">
+    <a class="navbar-brand" href="index.html">
+      <img src="images/logo.webp" alt="AutoCare Logo">
+      AutoCare
+    </a>
+
+    <button class="navbar-toggler bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav ms-auto align-items-center" id="nav-links">
+
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="companyMenu" data-bs-toggle="dropdown">COMPANY</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="about.html">ABOUT US & FAQS</a></li>
+            <li><a class="dropdown-item" href="mechanic.html">BECOME A MECHANIC</a></li>
+          </ul>
+        </li>
+
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="servicesMenu" data-bs-toggle="dropdown">SERVICES</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="booking.html">PMS OIL CHANGE</a></li>
+            <li><a class="dropdown-item" href="booking.html">INITIAL DIAGNOSIS</a></li>
+            <li><a class="dropdown-item" href="booking.html">BRAKE SERVICE</a></li>
+            <li><a class="dropdown-item" href="booking.html">BATTERY SERVICE</a></li>
+            <li><a class="dropdown-item" href="booking.html">TIRE ROTATION</a></li>
+            <li><a class="dropdown-item" href="booking.html">CAR BUYING INSPECTION</a></li>
+          </ul>
+        </li>
+
+        <li class="nav-item"><a class="nav-link" href="fleet.html">FLEET</a></li>
+        <li class="nav-item"><a class="nav-link" href="location.html">LOCATIONS</a></li>
+        <li class="nav-item"><a class="nav-link" href="mechanitips.html">MECHANITIPS</a></li>
+        <li class="nav-item"><a class="nav-link active" href="contact.html">CONTACT US</a></li>
+
+        <li class="nav-item ms-lg-2" id="auth-link">
+          <a href="login.html" class="btn login-btn">
+            <i class="fa-solid fa-right-to-bracket me-1"></i> Login
+          </a>
+        </li>
+
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- CONTACT SECTION -->
+<div class="contact-wrap">
+  <div class="head">
+    <h1>Contact Us</h1>
+    <p>“AutoCare is dedicated to providing high-quality automotive services with customer satisfaction at its core.”</p>
+  </div>
+
+  <div class="row g-3">
+    
+    <div class="col-lg-5">
+      <div class="glass h-100">
+        <div class="info-item"><i class="fa-solid fa-location-dot"></i><div><h5>Address</h5><p>Lipa City</p></div></div>
+        <div class="info-item"><i class="fa-solid fa-phone"></i><div><h5>Phone</h5><p>0992-003-0728</p></div></div>
+        <div class="info-item"><i class="fa-solid fa-envelope"></i><div><h5>Email</h5><p>symongarcia3@gmail.com</p></div></div>
+        <hr class="border-light border-opacity-25">
+        <p class="mb-0" style="color:#cfe9ff"><i class="fa-regular fa-clock me-2"></i>Mon–Sat, 9:00 AM – 6:00 PM</p>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="form-card">
+        <h3 class="mb-2">Send Message</h3>
+
+        <form id="contactForm">
+          <input type="text" id="fullname" placeholder="Full Name" required />
+          <input type="email" id="email" placeholder="Email" required />
+          <textarea id="message" placeholder="Type your message..." required></textarea>
+          <button type="submit">Send</button>
+        </form>
+
+        <div class="success-message" id="successMessage">Message sent successfully!</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script type="module">
+/* FIREBASE */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+import { getAnalytics } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-analytics.js";
+import { getDatabase, ref, push, set } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA9dn9nUJUyx7KZJUS8c3tIJclSOCW0bvM",
+  authDomain: "autocare-37d2e.firebaseapp.com",
+  databaseURL: "https://autocare-37d2e-default-rtdb.firebaseio.com",
+  projectId: "autocare-37d2e",
+  storageBucket: "autocare-37d2e.firebasestorage.app",
+  messagingSenderId: "307253017906",
+  appId: "1:307253017906:web:0c16f4ef599d2a5f5dab2b",
+  measurementId: "G-2DGC41123L"
+};
+
+const app = initializeApp(firebaseConfig);
+getAnalytics(app);
+const database = getDatabase(app);
+
+/* FIXED CONTACT FORM */
+document.getElementById("contactForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const fullname = document.getElementById("fullname").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const message = document.getElementById("message").value.trim();
+
+  if (!fullname || !email || !message) return;
+
+  const msgRef = push(ref(database, "messages"));
+
+  await set(msgRef, {
+    fullname,
+    email,
+    message,
+    timestamp: new Date().toISOString()
+  });
+
+  document.getElementById("successMessage").style.display = "block";
+  document.getElementById("contactForm").reset();
+
+  setTimeout(() => {
+    document.getElementById("successMessage").style.display = "none";
+  }, 2500);
+});	
+
+/* NAVBAR USER PROFILE HANDLER */
+document.addEventListener("DOMContentLoaded", () => {
+  const authLink = document.getElementById("auth-link");
+  const DEFAULT_AVATAR = "images/default-avatar.webp";
+
+  function getStoredProfileImage() {
+    let img =
+      localStorage.getItem("profileImage") ||
+      localStorage.getItem("userPhoto") ||
+      "";
+
+    if (!img || img === "null" || img === "undefined") return DEFAULT_AVATAR;
+    return img;
+  }
+
+  function renderAuthLink() {
+    const userEmail = localStorage.getItem("userEmail");
+    const profileImage = getStoredProfileImage();
+    authLink.innerHTML = "";
+
+    if (!userEmail) {
+      authLink.innerHTML =
+        `<a href="login.html" class="btn login-btn"><i class="fa-solid fa-right-to-bracket me-1"></i> Login</a>`;
+      return;
+    }
+
+    const wrapper = document.createElement("li");
+    wrapper.className = "nav-item dropdown user-dropdown";
+
+    const toggle = document.createElement("a");
+    toggle.className = "nav-link dropdown-toggle";
+    toggle.href = "#";
+    toggle.setAttribute("role", "button");
+    toggle.setAttribute("data-bs-toggle", "dropdown");
+
+    const img = document.createElement("img");
+    img.className = "user-photo";
+    img.src = profileImage;
+    img.onerror = () => img.src = DEFAULT_AVATAR;
+
+    toggle.appendChild(img);
+    toggle.appendChild(document.createTextNode(" Hi, " + userEmail.split('@')[0]));
+    wrapper.appendChild(toggle);
+
+    const menu = document.createElement("ul");
+    menu.className = "dropdown-menu dropdown-menu-end";
+    menu.innerHTML = `
+      <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#userModal">
+        <i class="fa-solid fa-circle-info me-2"></i> About User
+      </a></li>
+      <li><a class="dropdown-item" href="booklist.html"><i class="fa-solid fa-book me-2"></i> Booklist</a></li>
+      <li><hr class="dropdown-divider"></li>
+      <li><a class="dropdown-item" href="#" id="logout-btn"><i class="fa-solid fa-right-from-bracket me-2"></i> Logout</a></li>
+    `;
+    wrapper.appendChild(menu);
+
+    authLink.appendChild(wrapper);
+
+    /* Modal Fill */
+    document.getElementById("modalProfileImg").src = profileImage;
+    document.getElementById("modalEmail").textContent = userEmail;
+    document.getElementById("modalUsername").textContent = userEmail.split('@')[0];
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      localStorage.removeItem("userEmail");
+      window.location.href = "login.html";
+    });
+  }
+
+  renderAuthLink();
+  window.addEventListener("storage", renderAuthLink);
+  window.renderAuthLink = renderAuthLink;
+});
+</script>
+
+</body>
+</html>

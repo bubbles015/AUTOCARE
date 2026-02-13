@@ -1,0 +1,2295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Appointment Management - Auto Care</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<style>
+  :root {
+    --primary-color: #0051ff;
+    --primary-dark: #003bb6;
+    --success-color: #28a745;
+    --warning-color: #ffc107;
+    --danger-color: #dc3545;
+    --info-color: #17a2b8;
+    --light-bg: #f8f9fa;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+    min-height: 100vh;
+    display: flex;
+  }
+
+  /* ===== ENHANCED SIDEBAR ===== */
+  .sidebar {
+    width: 260px;
+    background: linear-gradient(180deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+    display: flex;
+    flex-direction: column;
+    padding: 25px 0;
+    box-shadow: 4px 0 25px rgba(0, 0, 0, 0.15);
+    position: relative;
+    z-index: 10;
+  }
+
+  .sidebar .logo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 30px;
+    padding: 0 15px;
+  }
+
+  .sidebar .logo img {
+    width: 55px;
+    height: 55px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.7);
+    transition: transform 0.3s ease;
+  }
+
+  .sidebar .logo:hover img {
+    transform: rotate(15deg) scale(1.05);
+  }
+
+  .sidebar .logo h2 {
+    font-size: 20px;
+    color: #fff;
+    margin: 0;
+    font-weight: 700;
+    background: linear-gradient(to right, #fff 0%, #a8edea 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .nav-links {
+    list-style: none;
+    padding: 0;
+    flex-grow: 1;
+  }
+
+  .nav-links li {
+    padding: 6px 20px;
+    transition: all 0.3s ease;
+  }
+
+  .nav-links li a {
+    text-decoration: none;
+    color: rgba(255, 255, 255, 0.85);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 15px;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .nav-links li a i {
+    width: 20px;
+    text-align: center;
+    font-size: 1.1rem;
+    transition: transform 0.3s ease;
+  }
+
+  .nav-links li:hover {
+    background: rgba(255, 255, 255, 0.12);
+    transform: translateX(5px);
+  }
+
+  .nav-links li:hover a {
+    color: #fff;
+  }
+
+  .nav-links li:hover a i {
+    transform: scale(1.1);
+  }
+
+  .nav-links li.active {
+    background: rgba(255, 255, 255, 0.15);
+    border-left: 4px solid var(--warning-color);
+  }
+
+  .nav-links li.active a {
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .nav-links li.active a::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 4px;
+    background: var(--warning-color);
+    border-radius: 0 4px 4px 0;
+  }
+
+  .sidebar-bottom {
+    padding: 20px;
+    text-align: center;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(0, 0, 0, 0.1);
+  }
+
+  .logout-btn {
+    background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 50px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-weight: 600;
+    width: 100%;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 15px rgba(255, 75, 43, 0.3);
+  }
+
+  .logout-btn:hover {
+    background: linear-gradient(135deg, #ff4b2b 0%, #ff416c 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(255, 75, 43, 0.4);
+  }
+
+  /* ===== MAIN CONTENT ===== */
+  main {
+    flex: 1;
+    padding: 30px;
+    overflow-y: auto;
+  }
+
+  .main-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .main-header h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin: 0;
+    color: var(--primary-color);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .header-subtitle {
+    color: #6c757d;
+    font-size: 1rem;
+    margin-top: 5px;
+    max-width: 600px;
+  }
+
+  /* Appointment Stats */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+  }
+
+  .stat-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 5px;
+    height: 100%;
+  }
+
+  .stat-card.pending::before { background: linear-gradient(to bottom, var(--warning-color), #e0a800); }
+  .stat-card.confirmed::before { background: linear-gradient(to bottom, var(--success-color), #1e7e34); }
+  .stat-card.ongoing::before { background: linear-gradient(to bottom, var(--info-color), #138496); }
+  .stat-card.completed::before { background: linear-gradient(to bottom, #6f42c1, #5e35b1); }
+
+  .stat-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 15px;
+    font-size: 1.5rem;
+  }
+
+  .stat-card.pending .stat-icon { background: rgba(255, 193, 7, 0.1); color: var(--warning-color); }
+  .stat-card.confirmed .stat-icon { background: rgba(40, 167, 69, 0.1); color: var(--success-color); }
+  .stat-card.ongoing .stat-icon { background: rgba(23, 162, 184, 0.1); color: var(--info-color); }
+  .stat-card.completed .stat-icon { background: rgba(111, 66, 193, 0.1); color: #6f42c1; }
+
+  .stat-value {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #212529;
+    margin-bottom: 5px;
+  }
+
+  .stat-label {
+    font-size: 0.9rem;
+    color: #6c757d;
+    font-weight: 500;
+  }
+
+  /* Filter Section */
+  .filter-section {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+  }
+
+  .filter-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .filter-row {
+    display: flex;
+    gap: 15px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .filter-group {
+    flex: 1;
+    min-width: 180px;
+  }
+
+  .filter-group label {
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 6px;
+    display: block;
+    font-size: 0.9rem;
+  }
+
+  .btn-filter {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+    color: white;
+    border: none;
+    padding: 10px 25px;
+    border-radius: 8px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+  }
+
+  .btn-filter:hover {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, #002b80 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(11, 75, 255, 0.2);
+  }
+
+  .btn-reset {
+    background: #6c757d;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+  }
+
+  .btn-reset:hover {
+    background: #5a6268;
+    transform: translateY(-2px);
+  }
+
+  /* Main Table */
+  .table-container {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 30px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    overflow: hidden;
+  }
+
+  .table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .table-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #212529;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+  }
+
+  .table-title i {
+    color: var(--primary-color);
+  }
+
+  .table-responsive {
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #e9ecef;
+  }
+
+  table {
+    margin-bottom: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  table thead {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  }
+
+  table th {
+    font-weight: 700;
+    color: #495057;
+    border-bottom: 2px solid #dee2e6;
+    padding: 15px;
+    white-space: nowrap;
+  }
+
+  table td {
+    padding: 12px 15px;
+    vertical-align: middle;
+    border-bottom: 1px solid #e9ecef;
+  }
+
+  table tbody tr {
+    transition: background-color 0.2s ease;
+  }
+
+  table tbody tr:hover {
+    background-color: rgba(var(--primary-color-rgb), 0.03);
+  }
+
+  /* Status Badges */
+  .status-badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .status-pending {
+    background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+    color: #856404;
+    border-left: 3px solid var(--warning-color);
+  }
+
+  .status-confirmed {
+    background: linear-gradient(135deg, #d4edda 0%, #c8e6c9 100%);
+    color: #155724;
+    border-left: 3px solid var(--success-color);
+  }
+
+  .status-ongoing {
+    background: linear-gradient(135deg, #cfe2ff 0%, #bbdefb 100%);
+    color: #084298;
+    border-left: 3px solid var(--info-color);
+  }
+
+  .status-completed {
+    background: linear-gradient(135deg, #d1e7dd 0%, #c8e6c9 100%);
+    color: #0f5132;
+    border-left: 3px solid #4caf50;
+  }
+
+  .status-cancelled {
+    background: linear-gradient(135deg, #f8d7da 0%, #ffcdd2 100%);
+    color: #721c24;
+    border-left: 3px solid var(--danger-color);
+  }
+
+  .status-cancel-request {
+    background: linear-gradient(135deg, #ffe5d0 0%, #ffccbc 100%);
+    color: #b35b00;
+    border-left: 3px solid #ff9800;
+  }
+
+  /* Action Buttons */
+  .btn-action {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+
+  .btn-confirm {
+    background: linear-gradient(135deg, var(--success-color) 0%, #1e7e34 100%);
+    color: white;
+  }
+
+  .btn-confirm:hover {
+    background: linear-gradient(135deg, #218838 0%, #155724 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(40, 167, 69, 0.3);
+  }
+
+  .btn-update {
+    background: linear-gradient(135deg, var(--info-color) 0%, #138496 100%);
+    color: white;
+  }
+
+  .btn-update:hover {
+    background: linear-gradient(135deg, #138496 0%, #0c5460 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(23, 162, 184, 0.3);
+  }
+
+  .btn-assign {
+    background: linear-gradient(135deg, var(--warning-color) 0%, #e0a800 100%);
+    color: #212529;
+  }
+
+  .btn-assign:hover {
+    background: linear-gradient(135deg, #e0a800 0%, #d39e00 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(255, 193, 7, 0.3);
+  }
+
+  .btn-view {
+    background: rgba(var(--primary-color-rgb), 0.1);
+    color: var(--primary-color);
+  }
+
+  .btn-view:hover {
+    background: rgba(var(--primary-color-rgb), 0.2);
+    transform: translateY(-2px);
+  }
+
+  .btn-delete {
+    background: rgba(var(--danger-color-rgb), 0.1);
+    color: var(--danger-color);
+  }
+
+  .btn-delete:hover {
+    background: rgba(var(--danger-color-rgb), 0.2);
+    transform: translateY(-2px);
+  }
+
+  /* Technician & Schedule Section */
+  .management-section {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 25px;
+    margin-top: 30px;
+  }
+
+  .section-card {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+  }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .section-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #212529;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+  }
+
+  .section-title i {
+    color: var(--primary-color);
+  }
+
+  .sync-btn {
+    background: var(--success-color);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.3s ease;
+  }
+
+  .sync-btn:hover {
+    background: #218838;
+    transform: translateY(-2px);
+  }
+
+  /* Technician List */
+  .tech-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .tech-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+    transition: all 0.3s ease;
+  }
+
+  .tech-item:hover {
+    background: #e9ecef;
+    transform: translateX(3px);
+  }
+
+  .tech-info {
+    flex: 1;
+  }
+
+  .tech-name {
+    font-weight: 600;
+    color: #212529;
+    margin-bottom: 3px;
+  }
+
+  .tech-details {
+    font-size: 0.85rem;
+    color: #6c757d;
+  }
+
+  .tech-skill {
+    display: inline-block;
+    background: var(--primary-color);
+    color: white;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    margin-right: 5px;
+  }
+
+  .tech-stats {
+    font-size: 0.8rem;
+    color: #6c757d;
+    margin-top: 2px;
+  }
+
+  /* New Schedule Overview Styling */
+  .schedule-overview {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .schedule-overview th,
+  .schedule-overview td {
+    padding: 12px;
+    text-align: left;
+    border: 1px solid #dee2e6;
+    vertical-align: top;
+  }
+
+  .schedule-overview th {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    font-weight: 600;
+    color: #495057;
+    white-space: nowrap;
+  }
+
+  .schedule-overview tbody tr:hover {
+    background-color: rgba(var(--primary-color-rgb), 0.03);
+  }
+
+  /* Technician lists in schedule */
+  .tech-list-schedule {
+    margin-top: 8px;
+  }
+
+  .tech-list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 8px;
+    margin-bottom: 4px;
+    border-radius: 4px;
+    font-size: 0.85rem;
+  }
+
+  .tech-available {
+    background-color: #d4edda;
+    color: #155724;
+    border-left: 3px solid #28a745;
+  }
+
+  .tech-booked {
+    background-color: #f8d7da;
+    color: #721c24;
+    border-left: 3px solid #dc3545;
+  }
+
+  .tech-assigned {
+    background-color: #cfe2ff;
+    color: #084298;
+    border-left: 3px solid #0d6efd;
+  }
+
+  .tech-status-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.75rem;
+    padding: 2px 6px;
+    border-radius: 10px;
+  }
+
+  .status-available {
+    background-color: #28a745;
+    color: white;
+  }
+
+  .status-booked {
+    background-color: #dc3545;
+    color: white;
+  }
+
+  .status-assigned {
+    background-color: #0d6efd;
+    color: white;
+  }
+
+  /* Slot Status */
+  .slot-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-weight: 500;
+    font-size: 0.85rem;
+  }
+
+  .slot-available {
+    background-color: #d4edda;
+    color: #155724;
+  }
+
+  .slot-booked {
+    background-color: #f8d7da;
+    color: #721c24;
+  }
+
+  .slot-full {
+    background-color: #ffe5d0;
+    color: #b35b00;
+  }
+
+  /* Empty State */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: #6c757d;
+  }
+
+  .empty-state i {
+    font-size: 3rem;
+    margin-bottom: 15px;
+    color: #e0e0e0;
+    opacity: 0.7;
+  }
+
+  .empty-state h5 {
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 8px;
+  }
+
+  /* Responsive */
+  @media (max-width: 992px) {
+    body {
+      flex-direction: column;
+    }
+
+    .sidebar {
+      width: 100%;
+      flex-direction: row;
+      padding: 15px;
+      align-items: center;
+    }
+
+    .sidebar .logo {
+      margin-bottom: 0;
+      margin-right: 15px;
+    }
+
+    .nav-links {
+      display: flex;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .nav-links li {
+      padding: 5px 10px;
+    }
+
+    .sidebar-bottom {
+      display: none;
+    }
+
+    main {
+      padding: 20px;
+    }
+
+    .filter-row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .filter-group {
+      min-width: 100%;
+    }
+
+    .management-section {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .stats-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .table-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    table {
+      display: block;
+      overflow-x: auto;
+    }
+  }
+
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(to bottom, var(--primary-color), var(--primary-dark));
+    border-radius: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(to bottom, var(--primary-dark), #0d1b6e);
+  }
+
+  /* Toast Notification */
+  .toast-container {
+    z-index: 1055;
+  }
+
+  /* Conflict Warning */
+  .conflict-warning {
+    border-left: 4px solid #ff9800;
+    background-color: #fff3cd;
+    padding: 10px 15px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+  }
+
+  .conflict-warning i {
+    color: #ff9800;
+  }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div>
+    <div class="logo">
+      <img src="images/autocare.jpg" alt="Auto Care Logo">
+      <h2>Auto Care</h2>
+    </div>
+    <ul class="nav-links">
+      <li><a href="admin.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+      <li><a href="product.html"><i class="fas fa-box"></i> Product Management</a></li>
+      <li><a href="orders.html"><i class="fas fa-shopping-cart"></i> Orders</a></li>
+      <li><a href="customers.html"><i class="fas fa-users"></i> Customers</a></li>
+      <li class="active"><a href="service.html"><i class="fas fa-tools"></i> Appointments</a></li>
+      <li><a href="sales_reports.html"><i class="fas fa-chart-line"></i> Sales Reports</a></li>
+      <li><a href="settings.html"><i class="fas fa-cog"></i> Settings</a></li>
+      <li><a href="tech.html"><i class="fas fa-user-tie"></i> Technicians</a></li>
+    </ul>
+  </div>
+  <div class="sidebar-bottom">
+    <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+  </div>
+</div>
+
+<!-- Main Content -->
+<main>
+  <!-- Header -->
+  <div class="main-header">
+    <div>
+      <h1><i class="fas fa-calendar-check"></i> Appointment Management</h1>
+      <p class="header-subtitle">Manage, confirm, and track all service appointments. Assign technicians and monitor schedules.</p>
+    </div>
+  </div>
+
+  <!-- Statistics -->
+  <div class="stats-grid">
+    <div class="stat-card pending">
+      <div class="stat-icon">
+        <i class="fas fa-clock"></i>
+      </div>
+      <div class="stat-value" id="pendingCount">0</div>
+      <div class="stat-label">Pending Appointments</div>
+    </div>
+    
+    <div class="stat-card confirmed">
+      <div class="stat-icon">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <div class="stat-value" id="confirmedCount">0</div>
+      <div class="stat-label">Confirmed</div>
+    </div>
+    
+    <div class="stat-card ongoing">
+      <div class="stat-icon">
+        <i class="fas fa-wrench"></i>
+      </div>
+      <div class="stat-value" id="ongoingCount">0</div>
+      <div class="stat-label">On-going Repairs</div>
+    </div>
+    
+    <div class="stat-card completed">
+      <div class="stat-icon">
+        <i class="fas fa-check-double"></i>
+      </div>
+      <div class="stat-value" id="completedCount">0</div>
+      <div class="stat-label">Completed</div>
+    </div>
+  </div>
+
+  <!-- Filter Section -->
+  <div class="filter-section">
+    <div class="filter-title"><i class="fas fa-filter"></i> Filter Appointments</div>
+    <div class="filter-row">
+      <div class="filter-group">
+        <label>Status</label>
+        <select id="statusFilter" class="form-select">
+          <option value="all">All Statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Confirmed">Confirmed</option>
+          <option value="On-going Repair">On-going Repair</option>
+          <option value="Completed">Completed</option>
+          <option value="Completed Repair">Completed Repair</option>
+          <option value="Cancelled">Cancelled</option>
+          <option value="Cancel Request">Cancel Request</option>
+        </select>
+      </div>
+      
+      <div class="filter-group">
+        <label>Date Range</label>
+        <select id="dateFilter" class="form-select">
+          <option value="all">All Dates</option>
+          <option value="today">Today</option>
+          <option value="week">This Week</option>
+          <option value="month">This Month</option>
+          <option value="upcoming">Upcoming</option>
+          <option value="past">Past Appointments</option>
+        </select>
+      </div>
+      
+      <div class="filter-group">
+        <label>Search</label>
+        <input type="text" id="searchInput" class="form-control" placeholder="Search by name, vehicle, or service...">
+      </div>
+      
+      <div class="d-flex gap-2">
+        <button class="btn-filter" onclick="applyFilters()">
+          <i class="fas fa-search"></i> Apply Filters
+        </button>
+        <button class="btn-reset" onclick="resetFilters()">
+          <i class="fas fa-redo"></i> Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Appointments Table -->
+  <div class="table-container">
+    <div class="table-header">
+      <h2 class="table-title"><i class="fas fa-list"></i> Appointments</h2>
+      <div class="text-muted" id="tableCount">Showing 0 appointments</div>
+    </div>
+    
+    <div class="table-responsive">
+      <table class="table table-hover" id="appointmentsTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Customer</th>
+            <th>Contact</th>
+            <th>Vehicle</th>
+            <th>Service</th>
+            <th>Date & Time</th>
+            <th>Status</th>
+            <th>Technician</th>
+            <th>Price</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="appointmentsBody">
+          <!-- Appointments will be loaded here -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Management Section -->
+  <div class="management-section">
+    <!-- Hired Technicians (Synced from tech.html) -->
+    <div class="section-card">
+      <div class="section-header">
+        <h3 class="section-title"><i class="fas fa-user-gear"></i> Hired Technicians</h3>
+        <button class="sync-btn" onclick="syncHiredTechnicians()">
+          <i class="fas fa-sync"></i> Sync
+        </button>
+      </div>
+      <div class="tech-list" id="hiredTechList">
+        <!-- Hired technicians will be loaded here -->
+      </div>
+      <div class="mt-3 text-center">
+        <small class="text-muted">Technicians are automatically synced from the "Technicians" page when marked as hired</small>
+      </div>
+    </div>
+
+    <!-- Schedule & Availability -->
+    <div class="section-card">
+      <div class="section-header">
+        <h3 class="section-title"><i class="fas fa-calendar-alt"></i> Schedule Overview</h3>
+      </div>
+      <div class="mb-4">
+        <h5 class="mb-3"><i class="fas fa-clock"></i> Today's Schedule</h5>
+        <div class="table-responsive">
+          <table class="schedule-overview">
+            <thead>
+              <tr>
+                <th>Time Slot</th>
+                <th>Available Technicians</th>
+                <th>Already Booked</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="todaySchedule">
+              <!-- Today's schedule will be loaded here -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <div>
+        <h5 class="mb-3"><i class="fas fa-calendar-week"></i> Upcoming Assignments</h5>
+        <div class="table-responsive">
+          <table class="table table-sm">
+            <thead>
+              <tr>
+                <th>Technician</th>
+                <th>Customer</th>
+                <th>Time</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="upcomingAssignments">
+              <!-- Upcoming assignments will be loaded here -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Modals -->
+<!-- Confirm Appointment Modal -->
+<div class="modal fade" id="confirmModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header text-white" style="background: linear-gradient(135deg, var(--success-color) 0%, #1e7e34 100%);">
+        <h5 class="modal-title"><i class="fas fa-check-circle"></i> Confirm Appointment</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="confirmModalBody">
+        <!-- Content will be loaded here -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-success" onclick="processConfirmation()">Confirm Appointment</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Assign Technician Modal -->
+<div class="modal fade" id="assignModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header text-white" style="background: linear-gradient(135deg, var(--warning-color) 0%, #e0a800 100%);">
+        <h5 class="modal-title"><i class="fas fa-user-plus"></i> Assign Technician</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="assignModalBody">
+        <!-- Content will be loaded here -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-warning" onclick="saveAssignment()">Assign Technician</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Update Status Modal -->
+<div class="modal fade" id="statusModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header text-white" style="background: linear-gradient(135deg, var(--info-color) 0%, #138496 100%);">
+        <h5 class="modal-title"><i class="fas fa-sync-alt"></i> Update Status</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="statusModalBody">
+        <!-- Content will be loaded here -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="updateAppointmentStatus()">Update Status</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- View Details Modal -->
+<div class="modal fade" id="viewModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header text-white" style="background: linear-gradient(135deg, #6f42c1 0%, #5e35b1 100%);">
+        <h5 class="modal-title"><i class="fas fa-eye"></i> Appointment Details</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="viewModalBody">
+        <!-- Content will be loaded here -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Cancel Request Modal -->
+<div class="modal fade" id="cancelModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header text-white" style="background: linear-gradient(135deg, var(--danger-color) 0%, #bd2130 100%);">
+        <h5 class="modal-title"><i class="fas fa-ban"></i> Cancel Request</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="cancelModalBody">
+        <!-- Content will be loaded here -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-danger" onclick="confirmCancellation()">Confirm Cancellation</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Global variables
+let appointments = [];
+let hiredTechnicians = [];
+let filteredAppointments = [];
+let currentAppointmentIndex = null;
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', () => {
+  loadData();
+  setupEventListeners();
+  
+  // Refresh schedule every 30 seconds
+  setInterval(() => {
+    renderTodaySchedule();
+    renderUpcomingAssignments();
+  }, 30000);
+});
+
+// Load data from localStorage
+function loadData() {
+  // Load appointments
+  appointments = JSON.parse(localStorage.getItem('appointments')) || [];
+  
+  // Load hired technicians from the technicians page
+  syncHiredTechnicians();
+  
+  // Render everything
+  renderAppointments();
+  renderHiredTechnicians();
+  renderStatistics();
+  renderTodaySchedule();
+  renderUpcomingAssignments();
+}
+
+// Sync hired technicians from tech.html data
+function syncHiredTechnicians() {
+  // Get all mechanic applications
+  const mechanicApplications = JSON.parse(localStorage.getItem('mechanic_applications')) || [];
+  
+  // Filter only hired applicants
+  hiredTechnicians = mechanicApplications
+    .filter(app => app.status === 'hired')
+    .map(app => {
+      // Extract skills from the skills field
+      let skills = [];
+      if (app.skills) {
+        // Split skills by comma, newline, or other delimiters
+        skills = app.skills.split(/[,;\n]/).map(s => s.trim()).filter(s => s.length > 0);
+      }
+      
+      // Take first 3 skills as specializations
+      const specializations = skills.slice(0, 3).join(', ');
+      
+      // Use application ID for matching
+      return {
+        id: app.id.toString(), // Ensure it's a string for comparison
+        name: `${app.firstName} ${app.lastName}`,
+        email: app.email,
+        phone: app.phone,
+        experience: app.yearsExp || 'Not specified',
+        area: app.area || 'Not specified',
+        specializations: specializations || 'General Automotive',
+        skills: skills,
+        hiredDate: app.hiredDate || new Date().toISOString().split('T')[0],
+        assignedAppointments: 0, // Will be calculated
+        completedAppointments: 0, // Will be calculated
+        rating: 0, // Placeholder for rating
+        status: 'active'
+      };
+    });
+  
+  // Calculate assigned appointments for each technician
+  hiredTechnicians.forEach(tech => {
+    const techName = tech.name;
+    tech.assignedAppointments = appointments.filter(app => 
+      app.tech === techName && app.status !== 'Cancelled'
+    ).length;
+    
+    tech.completedAppointments = appointments.filter(app => 
+      app.tech === techName && (app.status === 'Completed' || app.status === 'Completed Repair')
+    ).length;
+  });
+  
+  // Save hired technicians for future use
+  localStorage.setItem('hired_technicians', JSON.stringify(hiredTechnicians));
+  
+  // Show notification if new technicians were found
+  if (hiredTechnicians.length > 0) {
+    showToast(`Synced ${hiredTechnicians.length} hired technicians`, 'success');
+  }
+  
+  return hiredTechnicians;
+}
+
+// Setup event listeners
+function setupEventListeners() {
+  document.getElementById('searchInput').addEventListener('input', applyFilters);
+  document.getElementById('statusFilter').addEventListener('change', applyFilters);
+  document.getElementById('dateFilter').addEventListener('change', applyFilters);
+}
+
+// Generate random ID
+function generateId() {
+  return 'id-' + Math.random().toString(36).substr(2, 9);
+}
+
+// Format currency
+function formatCurrency(amount) {
+  if (!amount) return '-';
+  return '₱' + parseFloat(amount).toLocaleString('en-PH', { minimumFractionDigits: 2 });
+}
+
+// Format date
+function formatDate(dateString) {
+  if (!dateString) return 'N/A';
+  const date = new Date(dateString);
+  return date.toLocaleDateString('en-US', { 
+    weekday: 'short', 
+    year: 'numeric', 
+    month: 'short', 
+    day: 'numeric' 
+  });
+}
+
+// Format date and time
+function formatDateTime(dateString, timeString) {
+  if (!dateString) return 'N/A';
+  const date = new Date(dateString);
+  const dateFormatted = date.toLocaleDateString('en-US', { 
+    month: 'short', 
+    day: 'numeric',
+    year: 'numeric'
+  });
+  return timeString ? `${dateFormatted} at ${timeString}` : dateFormatted;
+}
+
+// Get status badge - FIXED to include "Completed" status
+function getStatusBadge(status) {
+  switch(status) {
+    case 'Pending':
+      return `<span class="status-badge status-pending"><i class="fas fa-clock"></i> Pending</span>`;
+    case 'Confirmed':
+      return `<span class="status-badge status-confirmed"><i class="fas fa-check-circle"></i> Confirmed</span>`;
+    case 'On-going Repair':
+      return `<span class="status-badge status-ongoing"><i class="fas fa-wrench"></i> On-going</span>`;
+    case 'Completed':
+    case 'Completed Repair':
+      return `<span class="status-badge status-completed"><i class="fas fa-check-double"></i> Completed</span>`;
+    case 'Cancelled':
+      return `<span class="status-badge status-cancelled"><i class="fas fa-ban"></i> Cancelled</span>`;
+    case 'Cancel Request':
+      return `<span class="status-badge status-cancel-request"><i class="fas fa-exclamation-triangle"></i> Cancel Request</span>`;
+    default:
+      return `<span class="status-badge status-pending">${status}</span>`;
+  }
+}
+
+// Check if a technician is already booked at a specific date and time - FIXED
+function isTechBooked(techName, date, time) {
+  if (!techName || !date || !time) return false;
+  
+  const normalizedDate = new Date(date).toISOString().split('T')[0];
+  
+  return appointments.some(app => {
+    if (!app.date || !app.time || !app.tech) return false;
+    
+    const appDate = new Date(app.date).toISOString().split('T')[0];
+    return (
+      app.tech === techName &&
+      appDate === normalizedDate &&
+      app.time === time &&
+      (app.status === 'Confirmed' || app.status === 'On-going Repair' || 
+       app.status === 'Completed' || app.status === 'Completed Repair')
+    );
+  });
+}
+
+// Get available technicians for a specific date and time - FIXED
+function getAvailableTechnicians(date, time) {
+  if (!date || !time || hiredTechnicians.length === 0) return [];
+  
+  // Get all booked technicians for this date and time
+  const bookedTechNames = getBookedTechnicians(date, time).map(tech => tech.name);
+  
+  // Filter out booked technicians
+  return hiredTechnicians.filter(tech => !bookedTechNames.includes(tech.name));
+}
+
+// Get booked technicians for a specific date and time - FIXED to include "Completed"
+function getBookedTechnicians(date, time) {
+  if (!date || !time) return [];
+  
+  const normalizedDate = new Date(date).toISOString().split('T')[0];
+  
+  const bookedTechs = [];
+  appointments.forEach(app => {
+    if (app.date && app.time && app.tech && 
+        (app.status === 'Confirmed' || app.status === 'On-going Repair' || 
+         app.status === 'Completed' || app.status === 'Completed Repair')) {
+      const appDate = new Date(app.date).toISOString().split('T')[0];
+      if (appDate === normalizedDate && app.time === time) {
+        // Find the technician in hiredTechnicians
+        const tech = hiredTechnicians.find(t => t.name === app.tech);
+        if (tech) {
+          bookedTechs.push({
+            ...tech,
+            appointment: app
+          });
+        }
+      }
+    }
+  });
+  
+  return bookedTechs;
+}
+
+// Render appointments table - FIXED to handle "Completed" status
+function renderAppointments() {
+  const tbody = document.getElementById('appointmentsBody');
+  const filtered = filteredAppointments.length > 0 ? filteredAppointments : appointments;
+  
+  tbody.innerHTML = '';
+  
+  if (filtered.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="10" class="text-center py-4">
+          <div class="empty-state">
+            <i class="fas fa-calendar-times"></i>
+            <h5>No Appointments Found</h5>
+            <p>No appointments match your current filters.</p>
+          </div>
+        </td>
+      </tr>
+    `;
+    document.getElementById('tableCount').textContent = 'Showing 0 appointments';
+    return;
+  }
+  
+  filtered.forEach((app, index) => {
+    const tr = document.createElement('tr');
+    
+    // Check for scheduling conflicts
+    let conflictWarning = '';
+    if (app.tech && app.date && app.time) {
+      const hasConflict = isTechBooked(app.tech, app.date, app.time) && 
+                         appointments.filter(a => 
+                           a.tech === app.tech && 
+                           a.date && new Date(a.date).toISOString().split('T')[0] === new Date(app.date).toISOString().split('T')[0] &&
+                           a.time === app.time &&
+                           a.id !== app.id
+                         ).length > 0;
+      
+      if (hasConflict) {
+        conflictWarning = '<div class="text-danger small"><i class="fas fa-exclamation-triangle"></i> Scheduling conflict!</div>';
+      }
+    }
+    
+    // Determine available actions based on status - FIXED for "Completed"
+    let actionsHtml = '';
+    if (app.status === 'Pending') {
+      actionsHtml = `
+        <button class="btn-action btn-confirm" onclick="openConfirmModal(${index})" title="Confirm">
+          <i class="fas fa-check"></i>
+        </button>
+        <button class="btn-action btn-view" onclick="viewAppointment(${index})" title="View Details">
+          <i class="fas fa-eye"></i>
+        </button>
+      `;
+    } else if (app.status === 'Confirmed') {
+      actionsHtml = `
+        <button class="btn-action btn-update" onclick="openStatusModal(${index})" title="Update Status">
+          <i class="fas fa-sync-alt"></i>
+        </button>
+        <button class="btn-action btn-assign" onclick="openAssignModal(${index})" title="Assign Technician">
+          <i class="fas fa-user-plus"></i>
+        </button>
+        <button class="btn-action btn-view" onclick="viewAppointment(${index})" title="View Details">
+          <i class="fas fa-eye"></i>
+        </button>
+      `;
+    } else if (app.status === 'On-going Repair') {
+      actionsHtml = `
+        <button class="btn-action btn-update" onclick="openStatusModal(${index})" title="Update Status">
+          <i class="fas fa-sync-alt"></i>
+        </button>
+        <button class="btn-action btn-view" onclick="viewAppointment(${index})" title="View Details">
+          <i class="fas fa-eye"></i>
+        </button>
+      `;
+    } else if (app.status === 'Cancel Request') {
+      actionsHtml = `
+        <button class="btn-action btn-view" onclick="openCancelModal(${index})" title="Review Cancel Request">
+          <i class="fas fa-exclamation-triangle"></i>
+        </button>
+        <button class="btn-action btn-view" onclick="viewAppointment(${index})" title="View Details">
+          <i class="fas fa-eye"></i>
+        </button>
+      `;
+    } else {
+      actionsHtml = `
+        <button class="btn-action btn-view" onclick="viewAppointment(${index})" title="View Details">
+          <i class="fas fa-eye"></i>
+        </button>
+        <button class="btn-action btn-delete" onclick="deleteAppointment(${index})" title="Delete">
+          <i class="fas fa-trash"></i>
+        </button>
+      `;
+    }
+    
+    tr.innerHTML = `
+      <td>${index + 1}</td>
+      <td>
+        <div class="fw-semibold">${app.name || app.customerName || 'Customer'}</div>
+        <small class="text-muted">${app.email || ''}</small>
+      </td>
+      <td>${app.phone || 'N/A'}</td>
+      <td>${app.vehicle || 'N/A'}</td>
+      <td>${app.service || 'N/A'}</td>
+      <td>
+        <div>${formatDate(app.date)}</div>
+        <small class="text-muted">${app.time || ''}</small>
+        ${conflictWarning}
+      </td>
+      <td>${getStatusBadge(app.status)}</td>
+      <td>
+        ${app.tech ? `
+          <div class="fw-medium">${app.tech}</div>
+          <small class="text-muted">${app.techSkill || ''}</small>
+        ` : '<span class="text-muted">Not assigned</span>'}
+      </td>
+      <td class="fw-semibold">${formatCurrency(app.price)}</td>
+      <td>
+        <div class="d-flex gap-2">${actionsHtml}</div>
+      </td>
+    `;
+    
+    tbody.appendChild(tr);
+  });
+  
+  document.getElementById('tableCount').textContent = `Showing ${filtered.length} appointment${filtered.length !== 1 ? 's' : ''}`;
+}
+
+// Render hired technicians list with availability info - FIXED
+function renderHiredTechnicians() {
+  const techList = document.getElementById('hiredTechList');
+  techList.innerHTML = '';
+  
+  if (hiredTechnicians.length === 0) {
+    techList.innerHTML = `
+      <div class="empty-state">
+        <i class="fas fa-user-slash"></i>
+        <h5>No Hired Technicians</h5>
+        <p>Go to the Technicians page and mark applicants as "Hired" to sync them here.</p>
+        <a href="tech.html" class="btn btn-sm btn-primary mt-2">
+          <i class="fas fa-external-link-alt me-1"></i> Go to Technicians
+        </a>
+      </div>
+    `;
+    return;
+  }
+  
+  hiredTechnicians.forEach(tech => {
+    const div = document.createElement('div');
+    div.className = 'tech-item';
+    
+    // Check technician's schedule for today
+    const today = new Date().toISOString().split('T')[0];
+    const timeSlots = ['9:00 AM', '1:00 PM', '3:00 PM'];
+    
+    // Count how many time slots this technician is booked for today - FIXED
+    let bookedSlots = 0;
+    timeSlots.forEach(slot => {
+      if (isTechBooked(tech.name, today, slot)) {
+        bookedSlots++;
+      }
+    });
+    
+    const availableSlots = timeSlots.length - bookedSlots;
+    
+    // Create skill tags
+    let skillTags = '';
+    if (tech.skills && tech.skills.length > 0) {
+      tech.skills.slice(0, 2).forEach(skill => {
+        skillTags += `<span class="tech-skill">${skill}</span>`;
+      });
+      if (tech.skills.length > 2) {
+        skillTags += `<span class="tech-skill">+${tech.skills.length - 2}</span>`;
+      }
+    }
+    
+    div.innerHTML = `
+      <div class="tech-info">
+        <div class="tech-name">${tech.name}</div>
+        <div class="tech-details">
+          ${skillTags}
+          <div class="tech-stats">
+            <i class="fas fa-wrench"></i> ${tech.assignedAppointments} assigned • 
+            <i class="fas fa-check-circle"></i> ${tech.completedAppointments} completed •
+            <i class="fas fa-map-marker-alt"></i> ${tech.area}
+          </div>
+          <div class="tech-stats">
+            <i class="fas fa-calendar-day"></i> Today: ${availableSlots} of ${timeSlots.length} slots available
+          </div>
+        </div>
+      </div>
+    `;
+    techList.appendChild(div);
+  });
+}
+
+// Render statistics - FIXED to include "Completed" status
+function renderStatistics() {
+  const pending = appointments.filter(a => a.status === 'Pending').length;
+  const confirmed = appointments.filter(a => a.status === 'Confirmed').length;
+  const ongoing = appointments.filter(a => a.status === 'On-going Repair').length;
+  const completed = appointments.filter(a => a.status === 'Completed' || a.status === 'Completed Repair').length;
+  
+  document.getElementById('pendingCount').textContent = pending;
+  document.getElementById('confirmedCount').textContent = confirmed;
+  document.getElementById('ongoingCount').textContent = ongoing;
+  document.getElementById('completedCount').textContent = completed;
+}
+
+// Render today's schedule with detailed technician lists - FIXED
+function renderTodaySchedule() {
+  const today = new Date();
+  const todayStr = today.toISOString().split('T')[0];
+  const timeSlots = ['9:00 AM', '1:00 PM', '3:00 PM'];
+  
+  const tbody = document.getElementById('todaySchedule');
+  tbody.innerHTML = '';
+  
+  if (hiredTechnicians.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="4" class="text-center py-4">
+          <div class="empty-state">
+            <i class="fas fa-user-slash"></i>
+            <h5>No Technicians Available</h5>
+            <p>Sync hired technicians first to view schedule.</p>
+          </div>
+        </td>
+      </tr>
+    `;
+    return;
+  }
+  
+  timeSlots.forEach(slot => {
+    // Get available technicians for this time slot
+    const availableTechs = getAvailableTechnicians(todayStr, slot);
+    const bookedTechs = getBookedTechnicians(todayStr, slot);
+    
+    // Create lists for technicians
+    let availableTechsHtml = '';
+    let bookedTechsHtml = '';
+    
+    if (availableTechs.length > 0) {
+      availableTechsHtml = '<div class="tech-list-schedule">';
+      availableTechs.forEach(tech => {
+        availableTechsHtml += `
+          <div class="tech-list-item tech-available">
+            <span><i class="fas fa-user-check me-2"></i>${tech.name}</span>
+            <span class="tech-status-indicator status-available">Available</span>
+          </div>
+        `;
+      });
+      availableTechsHtml += '</div>';
+    } else {
+      availableTechsHtml = '<div class="text-muted small"><i class="fas fa-user-slash"></i> No technicians available</div>';
+    }
+    
+    if (bookedTechs.length > 0) {
+      bookedTechsHtml = '<div class="tech-list-schedule">';
+      bookedTechs.forEach(techData => {
+        const appointment = techData.appointment;
+        const customerName = appointment ? (appointment.name || appointment.customerName) : 'Unknown';
+        const serviceName = appointment ? appointment.service : 'Unknown service';
+        
+        bookedTechsHtml += `
+          <div class="tech-list-item tech-booked">
+            <span><i class="fas fa-user-clock me-2"></i>${techData.name}</span>
+            <div class="text-end">
+              <div class="small text-muted">${customerName}</div>
+              <div class="small text-muted">${serviceName}</div>
+              <span class="tech-status-indicator status-booked">Already Booked</span>
+            </div>
+          </div>
+        `;
+      });
+      bookedTechsHtml += '</div>';
+    } else {
+      bookedTechsHtml = '<div class="text-muted small"><i class="fas fa-user-check"></i> No bookings yet</div>';
+    }
+    
+    // Determine overall slot status
+    let slotStatus = '';
+    let slotStatusClass = '';
+    
+    if (availableTechs.length === 0) {
+      slotStatus = '<span class="slot-status slot-booked"><i class="fas fa-times-circle"></i> Fully Booked</span>';
+    } else if (availableTechs.length === hiredTechnicians.length) {
+      slotStatus = '<span class="slot-status slot-available"><i class="fas fa-check-circle"></i> All Available</span>';
+    } else {
+      slotStatus = `<span class="slot-status slot-full"><i class="fas fa-exclamation-circle"></i> Partially Booked (${availableTechs.length}/${hiredTechnicians.length})</span>`;
+    }
+    
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="fw-medium">${slot}</td>
+      <td>${availableTechsHtml}</td>
+      <td>${bookedTechsHtml}</td>
+      <td>${slotStatus}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// Render upcoming assignments - FIXED
+function renderUpcomingAssignments() {
+  const tbody = document.getElementById('upcomingAssignments');
+  tbody.innerHTML = '';
+  
+  // Get upcoming appointments with assigned technicians - FIXED to include "Completed"
+  const upcoming = appointments
+    .filter(app => app.tech && (app.status === 'Confirmed' || app.status === 'On-going Repair'))
+    .sort((a, b) => new Date(a.date) - new Date(b.date))
+    .slice(0, 5);
+  
+  if (upcoming.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="4" class="text-center text-muted py-3">
+          No upcoming assignments
+        </td>
+      </tr>
+    `;
+    return;
+  }
+  
+  upcoming.forEach(app => {
+    const tr = document.createElement('tr');
+    
+    // Check for scheduling conflicts - FIXED
+    const hasConflict = app.tech && app.date && app.time && 
+                       appointments.filter(a => 
+                         a.tech === app.tech && 
+                         a.date && new Date(a.date).toISOString().split('T')[0] === new Date(app.date).toISOString().split('T')[0] &&
+                         a.time === app.time &&
+                         a.id !== app.id &&
+                         (a.status === 'Confirmed' || a.status === 'On-going Repair')
+                       ).length > 0;
+    
+    tr.innerHTML = `
+      <td>
+        <div class="fw-medium">${app.tech}</div>
+        ${hasConflict ? '<small class="text-danger"><i class="fas fa-exclamation-triangle"></i> Conflict!</small>' : ''}
+      </td>
+      <td>${app.name || app.customerName || 'Customer'}</td>
+      <td>${app.time || 'N/A'}</td>
+      <td>${getStatusBadge(app.status)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// Apply filters - FIXED to include "Completed"
+function applyFilters() {
+  const statusFilter = document.getElementById('statusFilter').value;
+  const dateFilter = document.getElementById('dateFilter').value;
+  const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+  const today = new Date();
+  
+  filteredAppointments = appointments.filter(app => {
+    // Status filter
+    if (statusFilter !== 'all') {
+      if (statusFilter === 'Completed' && app.status !== 'Completed' && app.status !== 'Completed Repair') {
+        return false;
+      }
+      if (statusFilter !== 'Completed' && app.status !== statusFilter) {
+        return false;
+      }
+    }
+    
+    // Date filter
+    if (dateFilter !== 'all' && app.date) {
+      const appDate = new Date(app.date);
+      
+      switch(dateFilter) {
+        case 'today':
+          if (appDate.toDateString() !== today.toDateString()) return false;
+          break;
+        case 'week':
+          const weekStart = new Date(today);
+          weekStart.setDate(today.getDate() - today.getDay());
+          const weekEnd = new Date(weekStart);
+          weekEnd.setDate(weekStart.getDate() + 6);
+          if (appDate < weekStart || appDate > weekEnd) return false;
+          break;
+        case 'month':
+          if (appDate.getMonth() !== today.getMonth() || appDate.getFullYear() !== today.getFullYear()) return false;
+          break;
+        case 'upcoming':
+          if (appDate < today) return false;
+          break;
+        case 'past':
+          if (appDate >= today) return false;
+          break;
+      }
+    }
+    
+    // Search filter
+    if (searchTerm) {
+      const searchFields = [
+        app.name,
+        app.customerName,
+        app.email,
+        app.phone,
+        app.vehicle,
+        app.service,
+        app.tech
+      ].filter(Boolean).map(f => f.toLowerCase());
+      
+      if (!searchFields.some(field => field.includes(searchTerm))) {
+        return false;
+      }
+    }
+    
+    return true;
+  });
+  
+  renderAppointments();
+}
+
+// Reset filters
+function resetFilters() {
+  document.getElementById('statusFilter').value = 'all';
+  document.getElementById('dateFilter').value = 'all';
+  document.getElementById('searchInput').value = '';
+  filteredAppointments = [];
+  renderAppointments();
+}
+
+// Open confirm modal
+function openConfirmModal(index) {
+  currentAppointmentIndex = index;
+  const app = appointments[index];
+  
+  const modalBody = document.getElementById('confirmModalBody');
+  modalBody.innerHTML = `
+    <p>Confirm this appointment?</p>
+    <div class="card border-0 bg-light">
+      <div class="card-body">
+        <h6 class="card-title">Appointment Details</h6>
+        <p class="mb-1"><strong>Customer:</strong> ${app.name || app.customerName}</p>
+        <p class="mb-1"><strong>Vehicle:</strong> ${app.vehicle || 'N/A'}</p>
+        <p class="mb-1"><strong>Service:</strong> ${app.service}</p>
+        <p class="mb-1"><strong>Date:</strong> ${formatDate(app.date)}</p>
+        <p><strong>Time:</strong> ${app.time || 'N/A'}</p>
+      </div>
+    </div>
+    <p class="mt-3">Once confirmed, the appointment will be scheduled and can be assigned to a technician.</p>
+  `;
+  
+  new bootstrap.Modal(document.getElementById('confirmModal')).show();
+}
+
+// Process confirmation
+function processConfirmation() {
+  if (currentAppointmentIndex === null) return;
+  
+  appointments[currentAppointmentIndex].status = 'Confirmed';
+  appointments[currentAppointmentIndex].confirmedDate = new Date().toISOString();
+  localStorage.setItem('appointments', JSON.stringify(appointments));
+  
+  bootstrap.Modal.getInstance(document.getElementById('confirmModal')).hide();
+  loadData();
+  
+  // Show success message
+  showToast('Appointment confirmed successfully!', 'success');
+}
+
+// Open assign modal with availability checking - FIXED
+function openAssignModal(index) {
+  currentAppointmentIndex = index;
+  const app = appointments[index];
+  
+  // Build technician options from hired technicians
+  const techOptions = hiredTechnicians.map(tech => {
+    const isBooked = isTechBooked(tech.name, app.date, app.time);
+    const isCurrentlyAssigned = app.tech === tech.name;
+    
+    return `<option value="${tech.name}" ${isCurrentlyAssigned ? 'selected' : ''} ${isBooked && !isCurrentlyAssigned ? 'disabled' : ''}>
+              ${tech.name}${tech.specializations ? ` (${tech.specializations})` : ''}
+              ${isBooked && !isCurrentlyAssigned ? ' [Already Booked]' : ''}
+            </option>`;
+  }).join('');
+  
+  // Get availability info for this time slot
+  const availableTechs = getAvailableTechnicians(app.date, app.time);
+  const bookedTechs = getBookedTechnicians(app.date, app.time);
+  
+  const modalBody = document.getElementById('assignModalBody');
+  modalBody.innerHTML = `
+    <p>Assign a technician to this appointment:</p>
+    <div class="card border-0 bg-light mb-3">
+      <div class="card-body">
+        <h6 class="card-title">Appointment Details</h6>
+        <p class="mb-1"><strong>Customer:</strong> ${app.name || app.customerName}</p>
+        <p class="mb-1"><strong>Service:</strong> ${app.service}</p>
+        <p class="mb-1"><strong>Date:</strong> ${formatDate(app.date)}</p>
+        <p><strong>Time:</strong> ${app.time || 'N/A'}</p>
+      </div>
+    </div>
+    
+    ${hiredTechnicians.length === 0 ? `
+      <div class="alert alert-warning">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        No hired technicians available. Please sync technicians from the Technicians page first.
+      </div>
+    ` : `
+      <div class="mb-3">
+        <label class="form-label">Select Technician *</label>
+        <select id="assignTechSelect" class="form-select" required>
+          <option value="">Choose a technician...</option>
+          ${techOptions}
+        </select>
+        <div class="form-text">
+          <i class="fas fa-info-circle"></i> Technicians already booked at this time are disabled
+        </div>
+      </div>
+      
+      <!-- Availability Info -->
+      <div class="alert ${availableTechs.length > 0 ? 'alert-info' : 'alert-warning'}">
+        <div class="d-flex align-items-center">
+          <i class="fas fa-calendar-check me-2"></i>
+          <div>
+            <strong>Availability Status:</strong> 
+            ${availableTechs.length} of ${hiredTechnicians.length} technicians available at ${app.time}
+            <div class="small mt-1">
+              <strong>Available:</strong> ${availableTechs.map(t => t.name).join(', ') || 'None'}
+            </div>
+            <div class="small">
+              <strong>Booked:</strong> ${bookedTechs.map(t => t.name).join(', ') || 'None'}
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Fixed Date and Time (Read-only) -->
+      <div class="row g-3 mb-3">
+        <div class="col-md-7">
+          <label class="form-label">Schedule Date</label>
+          <input type="text" class="form-control bg-light" value="${app.date ? formatDate(app.date) : 'N/A'}" readonly>
+        </div>
+        <div class="col-md-5">
+          <label class="form-label">Time</label>
+          <input type="text" class="form-control bg-light" value="${app.time || 'N/A'}" readonly>
+        </div>
+      </div>
+      
+      <div class="alert alert-info mt-3">
+        <small><i class="fas fa-info-circle"></i> 
+          <strong>Note:</strong> The appointment date and time cannot be changed. They are fixed based on the customer's booking.
+          Only technician assignment can be modified.
+        </small>
+      </div>
+    `}
+  `;
+  
+  new bootstrap.Modal(document.getElementById('assignModal')).show();
+}
+
+// Save assignment with double booking prevention - FIXED
+function saveAssignment() {
+  if (currentAppointmentIndex === null) return;
+  
+  const techSelect = document.getElementById('assignTechSelect');
+  if (!techSelect) {
+    showToast('Technician selection not found', 'error');
+    return;
+  }
+  
+  const selectedTechName = techSelect.value;
+  
+  if (!selectedTechName) {
+    showToast('Please select a technician', 'error');
+    return;
+  }
+  
+  // Find technician by NAME
+  const tech = hiredTechnicians.find(t => t.name === selectedTechName);
+  if (!tech) {
+    showToast(`Technician "${selectedTechName}" not found in hired technicians list. Please sync technicians first.`, 'error');
+    return;
+  }
+  
+  const appointment = appointments[currentAppointmentIndex];
+  
+  // Check if the selected technician is already booked at this time - FIXED
+  if (isTechBooked(tech.name, appointment.date, appointment.time) && appointment.tech !== tech.name) {
+    showToast(`${tech.name} is already booked at ${appointment.time} on ${formatDate(appointment.date)}. Please select another technician.`, 'error');
+    return;
+  }
+  
+  // Update the appointment
+  appointment.tech = tech.name;
+  appointment.techSkill = tech.specializations;
+  appointment.techAssignedDate = new Date().toISOString();
+  
+  // Save to localStorage
+  localStorage.setItem('appointments', JSON.stringify(appointments));
+  
+  // Close modal
+  bootstrap.Modal.getInstance(document.getElementById('assignModal')).hide();
+  
+  // Refresh all views to update schedule
+  loadData();
+  
+  showToast(`${tech.name} assigned successfully to ${appointment.name || appointment.customerName}'s appointment!`, 'success');
+}
+
+// Open status modal - FIXED for "Completed"
+function openStatusModal(index) {
+  currentAppointmentIndex = index;
+  const app = appointments[index];
+  
+  const modalBody = document.getElementById('statusModalBody');
+  modalBody.innerHTML = `
+    <p>Update the status of this appointment:</p>
+    <div class="card border-0 bg-light mb-3">
+      <div class="card-body">
+        <h6 class="card-title">Current Appointment</h6>
+        <p class="mb-1"><strong>Customer:</strong> ${app.name || app.customerName}</p>
+        <p class="mb-1"><strong>Service:</strong> ${app.service}</p>
+        <p><strong>Current Status:</strong> ${getStatusBadge(app.status)}</p>
+      </div>
+    </div>
+    
+    <div class="mb-3">
+      <label class="form-label">New Status *</label>
+      <select id="newStatus" class="form-select" required>
+        <option value="">Select new status...</option>
+        ${app.status === 'Confirmed' ? '<option value="On-going Repair" selected>On-going Repair</option>' : ''}
+        ${app.status === 'On-going Repair' ? '<option value="Completed" selected>Completed</option>' : ''}
+        <option value="Cancelled">Cancelled</option>
+      </select>
+    </div>
+    
+    <div id="priceSection" style="display: ${app.status === 'On-going Repair' ? 'block' : 'none'};">
+      <label class="form-label">Service Price (₱)</label>
+      <input type="number" id="servicePrice" class="form-control" placeholder="Enter amount" min="0" step="0.01" value="${app.price || ''}">
+    </div>
+    
+    <div class="alert alert-info mt-3">
+      <small><i class="fas fa-info-circle"></i> Updating status will notify the customer of changes.</small>
+    </div>
+  `;
+  
+  // Show price field only when selecting "Completed"
+  document.getElementById('newStatus').addEventListener('change', function() {
+    document.getElementById('priceSection').style.display = 
+      this.value === 'Completed' ? 'block' : 'none';
+  });
+  
+  new bootstrap.Modal(document.getElementById('statusModal')).show();
+}
+
+// Update appointment status - FIXED to use "Completed" instead of "Completed Repair"
+function updateAppointmentStatus() {
+  if (currentAppointmentIndex === null) return;
+  
+  const newStatus = document.getElementById('newStatus').value;
+  const price = document.getElementById('servicePrice')?.value;
+  
+  if (!newStatus) {
+    showToast('Please select a new status', 'error');
+    return;
+  }
+  
+  const appointment = appointments[currentAppointmentIndex];
+  const oldStatus = appointment.status;
+  
+  // Use "Completed" instead of "Completed Repair" for consistency
+  const finalStatus = newStatus === 'Completed Repair' ? 'Completed' : newStatus;
+  appointment.status = finalStatus;
+  
+  if (finalStatus === 'Completed' && price) {
+    appointment.price = parseFloat(price);
+    appointment.completedDate = new Date().toISOString();
+  }
+  
+  // If cancelled, the technician becomes available again for this time slot
+  if (finalStatus === 'Cancelled' && oldStatus !== 'Cancelled') {
+    appointment.cancelledDate = new Date().toISOString();
+  }
+  
+  localStorage.setItem('appointments', JSON.stringify(appointments));
+  
+  bootstrap.Modal.getInstance(document.getElementById('statusModal')).hide();
+  
+  // Refresh all views to update schedule
+  loadData();
+  
+  showToast('Appointment status updated successfully!', 'success');
+}
+
+// View appointment details
+function viewAppointment(index) {
+  const app = appointments[index];
+  
+  // Check for scheduling conflicts
+  let conflictWarning = '';
+  if (app.tech && app.date && app.time) {
+    const conflicts = appointments.filter(a => 
+      a.tech === app.tech && 
+      a.date && new Date(a.date).toISOString().split('T')[0] === new Date(app.date).toISOString().split('T')[0] &&
+      a.time === app.time &&
+      a.id !== app.id &&
+      (a.status === 'Confirmed' || a.status === 'On-going Repair')
+    );
+    
+    if (conflicts.length > 0) {
+      conflictWarning = `
+        <div class="conflict-warning">
+          <h6><i class="fas fa-exclamation-triangle"></i> Scheduling Conflict Detected!</h6>
+          <p class="mb-1">This technician has ${conflicts.length} other appointment(s) at the same time:</p>
+          <ul class="small mb-0">
+            ${conflicts.map(c => `<li>${c.name || c.customerName} - ${c.service}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+    }
+  }
+  
+  const modalBody = document.getElementById('viewModalBody');
+  modalBody.innerHTML = `
+    ${conflictWarning}
+    
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card border-0 bg-light h-100">
+          <div class="card-body">
+            <h6 class="card-title text-primary"><i class="fas fa-user"></i> Customer Information</h6>
+            <hr>
+            <p><strong>Name:</strong> ${app.name || app.customerName || 'N/A'}</p>
+            <p><strong>Email:</strong> ${app.email || 'N/A'}</p>
+            <p><strong>Phone:</strong> ${app.phone || 'N/A'}</p>
+            <p><strong>Vehicle:</strong> ${app.vehicle || 'N/A'}</p>
+            ${app.downpayment ? `<p><strong>Downpayment:</strong> ${formatCurrency(app.downpayment)}</p>` : ''}
+            ${app.paymentMethod ? `<p><strong>Payment Method:</strong> ${app.paymentMethod}</p>` : ''}
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-md-6">
+        <div class="card border-0 bg-light h-100">
+          <div class="card-body">
+            <h6 class="card-title text-primary"><i class="fas fa-tools"></i> Service Details</h6>
+            <hr>
+            <p><strong>Service:</strong> ${app.service || 'N/A'}</p>
+            <p><strong>Date:</strong> ${formatDate(app.date)}</p>
+            <p><strong>Time:</strong> ${app.time || 'N/A'}</p>
+            <p><strong>Status:</strong> ${getStatusBadge(app.status)}</p>
+            <p><strong>Price:</strong> ${formatCurrency(app.price)}</p>
+            ${app.tech ? `<p><strong>Technician:</strong> ${app.tech}${app.techSkill ? ` (${app.techSkill})` : ''}</p>` : ''}
+            ${app.techAssignedDate ? `<p><strong>Assigned Date:</strong> ${formatDate(app.techAssignedDate)}</p>` : ''}
+            ${app.confirmedDate ? `<p><strong>Confirmed Date:</strong> ${formatDate(app.confirmedDate)}</p>` : ''}
+            ${app.completedDate ? `<p><strong>Completed Date:</strong> ${formatDate(app.completedDate)}</p>` : ''}
+            ${app.cancelledDate ? `<p><strong>Cancelled Date:</strong> ${formatDate(app.cancelledDate)}</p>` : ''}
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    ${app.reason ? `
+      <div class="alert alert-warning mt-3">
+        <strong><i class="fas fa-exclamation-triangle"></i> Cancellation Reason:</strong><br>
+        ${app.reason}
+      </div>
+    ` : ''}
+    
+    <div class="mt-3">
+      <button class="btn btn-danger" onclick="deleteAppointment(${index})">
+        <i class="fas fa-trash"></i> Delete Appointment
+      </button>
+    </div>
+  `;
+  
+  new bootstrap.Modal(document.getElementById('viewModal')).show();
+}
+
+// Open cancel request modal
+function openCancelModal(index) {
+  currentAppointmentIndex = index;
+  const app = appointments[index];
+  
+  const modalBody = document.getElementById('cancelModalBody');
+  modalBody.innerHTML = `
+    <p>Review cancellation request for this appointment:</p>
+    <div class="card border-0 bg-light">
+      <div class="card-body">
+        <h6 class="card-title">Appointment Details</h6>
+        <p class="mb-1"><strong>Customer:</strong> ${app.name || app.customerName}</p>
+        <p class="mb-1"><strong>Service:</strong> ${app.service}</p>
+        <p><strong>Date:</strong> ${formatDate(app.date)} ${app.time ? `at ${app.time}` : ''}</p>
+      </div>
+    </div>
+    
+    <div class="mt-3">
+      <label class="form-label fw-semibold">Cancellation Reason</label>
+      <div class="p-3 bg-light border rounded">
+        ${app.reason || 'No reason provided'}
+      </div>
+    </div>
+    
+    <div class="alert alert-warning mt-3">
+      <small><i class="fas fa-exclamation-triangle"></i> Confirming will permanently cancel this appointment.</small>
+    </div>
+  `;
+  
+  new bootstrap.Modal(document.getElementById('cancelModal')).show();
+}
+
+// Confirm cancellation
+function confirmCancellation() {
+  if (currentAppointmentIndex === null) return;
+  
+  appointments[currentAppointmentIndex].status = 'Cancelled';
+  appointments[currentAppointmentIndex].cancelledDate = new Date().toISOString();
+  localStorage.setItem('appointments', JSON.stringify(appointments));
+  
+  bootstrap.Modal.getInstance(document.getElementById('cancelModal')).hide();
+  
+  // Refresh all views to update schedule
+  loadData();
+  
+  showToast('Appointment cancelled successfully!', 'success');
+}
+
+// Delete appointment
+function deleteAppointment(index) {
+  if (!confirm('Are you sure you want to delete this appointment? This action cannot be undone.')) {
+    return;
+  }
+  
+  appointments.splice(index, 1);
+  localStorage.setItem('appointments', JSON.stringify(appointments));
+  
+  // Refresh all views
+  loadData();
+  
+  showToast('Appointment deleted successfully!', 'success');
+}
+
+// Show toast notification
+function showToast(message, type = 'info') {
+  // Create toast container if it doesn't exist
+  let toastContainer = document.querySelector('.toast-container');
+  if (!toastContainer) {
+    toastContainer = document.createElement('div');
+    toastContainer.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+    document.body.appendChild(toastContainer);
+  }
+  
+  // Create toast
+  const toastId = 'toast-' + Date.now();
+  const toast = document.createElement('div');
+  toast.className = `toast align-items-center text-white bg-${type === 'error' ? 'danger' : type} border-0`;
+  toast.id = toastId;
+  toast.setAttribute('role', 'alert');
+  toast.setAttribute('aria-live', 'assertive');
+  toast.setAttribute('aria-atomic', 'true');
+  
+  toast.innerHTML = `
+    <div class="d-flex">
+      <div class="toast-body">
+        ${message}
+      </div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  `;
+  
+  toastContainer.appendChild(toast);
+  
+  // Show toast
+  const bsToast = new bootstrap.Toast(toast, { delay: 3000 });
+  bsToast.show();
+  
+  // Remove toast after it's hidden
+  toast.addEventListener('hidden.bs.toast', () => {
+    toast.remove();
+  });
+}
+
+// Logout
+function logout() {
+  if (confirm('Are you sure you want to logout?')) {
+    window.location.href = 'login.html';
+  }
+}
+</script>
+
+</body>
+</html>

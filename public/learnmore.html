@@ -1,0 +1,113 @@
+<!-- Our Home Services Section -->
+<section class="home-services">
+  <h2>OUR HOME SERVICES</h2>
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="service-card">
+          <h4>SECONDHAND CAR BUYING INSPECTION</h4>
+          <p>Don’t let surprises hit you—our inspection makes sure your second-hand car is as good as it looks!</p>
+          <a href="booking.html" class="btn">Book now for only ₱3,499!</a>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="service-card">
+          <h4>PMS OIL CHANGE PACKAGES</h4>
+          <p>Keep your engine running smooth—our expert oil change service keeps your car in peak condition with zero hassle!</p>
+          <a href="booking.html" class="btn">Get an Estimate</a>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="service-card">
+          <h4>CAR INITIAL DIAGNOSIS</h4>
+          <p>Know your car inside and out—our initial diagnosis gives you a clear picture of its condition and what needs attention.</p>
+          <a href="booking.html" class="btn">Get an Estimate</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer Section -->
+<footer>
+  <div class="container">
+    <div class="row">
+      <!-- Logo/Text -->
+      <div class="col-md-3 mb-4">
+        <h3>AUTO Repair</h3>
+        <p>your tagline here</p>
+        <p style="margin-top:15px;">Find us on Social Media</p>
+        <div>
+          <a href="#"><i class="fab fa-facebook fa-lg me-3"></i></a>
+          <a href="#"><i class="fab fa-instagram fa-lg me-3"></i></a>
+          <a href="#"><i class="fab fa-twitter fa-lg me-3"></i></a>
+          <a href="#"><i class="fab fa-linkedin fa-lg me-3"></i></a>
+          <a href="#"><i class="fab fa-youtube fa-lg"></i></a>
+        </div>
+      </div>
+
+      <!-- Business Hours -->
+      <div class="col-md-3 mb-4">
+        <h5>Business Hours</h5>
+        <p>Opening Days :</p>
+        <p>Monday - Friday : 09 AM to 08 PM</p>
+        <p>Saturday : 09 AM to 06 PM</p>
+        <p class="mt-3">Vacations :</p>
+        <p>All Sundays</p>
+        <p>All Official Holidays</p>
+      </div>
+
+      <!-- Information -->
+      <div class="col-md-3 mb-4">
+        <h5>Information</h5>
+        <ul>
+          <li><a href="about.html">About Us</a></li>
+          <li><a href="blog.html">Blog</a></li>
+          <li><a href="gallery.html">Gallery</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+
+      <!-- Helpful Links -->
+      <div class="col-md-3 mb-4">
+        <h5>Helpful Links</h5>
+        <ul>
+          <li><a href="support.html">Supports</a></li>
+          <li><a href="terms.html">Terms & Condition</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const userEmail = localStorage.getItem("userEmail");
+    const userPhoto = localStorage.getItem("userPhoto") || "images/autocare.jpg";
+    const authLink = document.getElementById("auth-link");
+
+    if (userEmail) {
+      authLink.innerHTML = `
+        <div class="dropdown user-dropdown">
+          <a class="dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+            <img src="${userPhoto}" alt="User Photo" class="user-photo"> 
+            Hi, ${userEmail.split('@')[0]}
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="profile.html"><i class="fa-solid fa-id-card"></i> Profile</a></li>
+            <li><a class="dropdown-item" href="booklist.html"><i class="fa-solid fa-book"></i> Booklist</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="#" id="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+          </ul>
+        </div>
+      `;
+
+      document.getElementById("logout-btn").addEventListener("click", function () {
+        localStorage.removeItem("userEmail");
+        localStorage.removeItem("userPhoto");
+        window.location.href = "login.html";
+      });
+    }  
+  });
+</script>

@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fleet Services | AutoCare</title>
+
+  <!-- Bootstrap & Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --ac-primary:#0d6efd;
+      --ac-primary-2:#5aa2ff;
+      --accent:#f1c40f;
+      --ink:#0b1530;
+      --muted:#6b7280;
+      --bg:#f6f8fb;
+      --surface:#ffffff;
+      --border:#e9eef6;
+      --success:#198754;
+    }
+    *{box-sizing:border-box}
+    html,body{scroll-behavior:smooth}
+    body{font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:var(--bg); color:#0f172a; margin:0; padding-top:72px}
+
+    /* NAVBAR (consistent with your site) */
+    .navbar{
+      background: var(--ac-primary)!important;
+      box-shadow: 0 6px 20px rgba(13,110,253,.18);
+    }
+    .navbar-brand{color:#fff!important; font-weight:800; display:flex; align-items:center; gap:.6rem}
+    .navbar-brand img{height:42px;width:42px; border-radius:50%; border:2px solid #fff; object-fit:cover}
+    .navbar-nav .nav-link{color:#fff!important; font-weight:800; text-transform:uppercase; letter-spacing:.5px}
+    .login-btn{background:#fff; color:var(--ac-primary)!important; border:none; padding:6px 14px; border-radius:999px; font-weight:800}
+    .user-photo{width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid #fff}
+
+    /* PAGE WRAP */
+    .page{
+      max-width: 1040px;
+      margin: 38px auto 80px;
+      padding: 0 20px;
+    }
+
+    /* HERO CARD */
+    .hero-card{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 14px 40px rgba(2,12,34,.08);
+    }
+    .hero-banner{
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(13,110,253,.85), rgba(13,110,253,.65)),
+        url('images/fleet-hero.jpg') center/cover no-repeat;
+      min-height: 220px;
+      display:flex; align-items:center;
+      padding: 28px;
+      color:#fff;
+    }
+    .hero-badge{
+      display:inline-flex; align-items:center; gap:8px;
+      background: rgba(255,255,255,.15);
+      border:1px solid rgba(255,255,255,.35);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight:700; letter-spacing:.2px;
+      backdrop-filter: blur(4px);
+    }
+    .hero-title{
+      margin-top: 14px;
+      font-weight: 900;
+      font-size: clamp(22px, 3.2vw, 32px);
+      line-height: 1.15;
+      text-shadow: 0 3px 18px rgba(0,0,0,.35);
+    }
+
+    .meta{
+      display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+      font-size: 13px; color:#eaf2ff; opacity:.95;
+      margin-top: 8px;
+    }
+    .meta i{opacity:.9}
+
+    .hero-body{ padding: 22px 22px 6px; }
+
+    /* ARTICLE BODY */
+    article{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      margin-top: 16px;
+      box-shadow: 0 8px 24px rgba(2,12,34,.05);
+    }
+    article h2{
+      font-weight: 900; color: var(--ink);
+      font-size: clamp(18px, 2.5vw, 22px);
+      margin: 22px 0 10px;
+    }
+    article p{ color:#1f2937; margin: 8px 0 10px; }
+    .lead{ color:#475569 }
+
+    .check-list{ list-style:none; padding:0; margin:0}
+    .check-list li{
+      display:flex; gap:10px; align-items:flex-start;
+      padding: 8px 0; border-bottom: 1px dashed #eef2f7;
+      font-size: 15px;
+    }
+    .check-list li:last-child{border-bottom:0}
+    .check{ color: var(--success); margin-top:3px }
+
+    .info-box{
+      background:#f8fbff; border:1px solid #dfeaff; border-radius:12px; padding:14px 16px;
+      margin:14px 0;
+    }
+    .info-box .ttl{ font-weight:800; color:#0b58ff; margin-bottom:6px }
+    .pill{ display:inline-block; padding:4px 10px; border-radius:999px; background:#eef5ff; border:1px dashed #cfe2ff; font-weight:700; font-size:12px; color:#1b4eff }
+
+    /* GRID LIST */
+    .grid-2{ display:grid; grid-template-columns: repeat(2,1fr); gap:12px }
+    @media (max-width: 768px){ .grid-2{ grid-template-columns: 1fr } }
+
+    /* SERVICE AREAS */
+    .areas{ columns: 2; column-gap: 24px; }
+    @media (max-width: 768px){ .areas{ columns: 1 } }
+    .areas .province{ break-inside: avoid; margin-bottom: 8px }
+    .province b{ color:#0b58ff }
+    .areas ul{ margin:6px 0 14px 18px }
+
+    /* CTA RAIL */
+    .cta-rail{
+      display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+      background:#fbfcff; border:1px solid var(--border); border-radius:14px; padding:16px 18px; margin-top:18px;
+    }
+    .cta-rail .note{ color:var(--muted); font-size:13px }
+    .cta-rail .btn-main{
+      background: var(--ac-primary); color:#fff; font-weight:900; border:none; border-radius:10px; padding:12px 18px;
+      box-shadow: 0 10px 28px rgba(13,110,253,.25);
+    }
+    .cta-rail .btn-main:hover{ background:#0b5ed7 }
+    .cta-rail .btn-ghost{
+      background: transparent; color: var(--ac-primary); border:1px solid #cfe2ff; border-radius:10px; padding:12px 18px; font-weight:800;
+    }
+
+    /* TOC (desktop) */
+    .toc{
+      position: sticky; top: 96px;
+      background:#fff; border:1px solid var(--border); border-radius:14px; padding:14px;
+      box-shadow: 0 8px 24px rgba(2,12,34,.05);
+    }
+    .toc h6{ font-weight:800; margin-bottom:8px }
+    .toc a{ display:block; font-size:14px; color:#0b58ff; text-decoration:none; padding:6px 0 }
+    .toc a:hover{ text-decoration:underline }
+
+    /* Footer spacing fix */
+    footer{margin-top:60px}
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR (same IDs so your login script still works) -->
+<nav class="navbar navbar-expand-lg fixed-top">
+  <div class="container">
+    <a class="navbar-brand" href="index.html">
+      <img src="images/logo.webp" alt="AutoCare Logo">
+      AutoCare
+    </a>
+
+    <button class="navbar-toggler bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav ms-auto align-items-center" id="nav-links">
+        <!-- COMPANY -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="companyMenu" role="button" data-bs-toggle="dropdown">COMPANY</a>
+          <ul class="dropdown-menu" aria-labelledby="companyMenu">
+            <li><a class="dropdown-item" href="about.html">ABOUT US &amp; FAQS</a></li>
+            <li><a class="dropdown-item" href="mechanic.html">BECOME A MECHANIC</a></li>
+          </ul>
+        </li>
+        <!-- SERVICES -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="servicesMenu" role="button" data-bs-toggle="dropdown">SERVICES</a>
+          <ul class="dropdown-menu" aria-labelledby="servicesMenu">
+            <li><a class="dropdown-item" href="booking.html">PMS OIL CHANGE</a></li>
+            <li><a class="dropdown-item" href="booking.html">INITIAL DIAGNOSIS</a></li>
+            <li><a class="dropdown-item" href="booking.html">BRAKE SERVICE</a></li>
+            <li><a class="dropdown-item" href="booking.html">BATTERY SERVICE</a></li>
+            <li><a class="dropdown-item" href="booking.html">TIRE ROTATION</a></li>
+            <li><a class="dropdown-item" href="booking.html">CAR BUYING INSPECTION</a></li>
+          </ul>
+        </li>
+        <li class="nav-item"><a class="nav-link active" href="fleet.html">FLEET</a></li>
+        <li class="nav-item"><a class="nav-link" href="location.html">LOCATIONS</a></li>
+        <li class="nav-item"><a class="nav-link" href="mechanic.html">MECHANITIPS</a></li>
+        <li class="nav-item"><a class="nav-link" href="contact.html">CONTACT US</a></li>
+        <li class="nav-item ms-lg-2" id="auth-link">
+          <a href="login.html" class="btn login-btn"><i class="fa-solid fa-right-to-bracket me-1"></i> Login</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- PAGE -->
+<div class="page">
+
+  <!-- HERO CARD -->
+  <div class="hero-card">
+    <div class="hero-banner">
+      <div>
+        <span class="hero-badge"><i class="fa-solid fa-truck-fast"></i> AutoCare Fleet</span>
+        <h1 class="hero-title">Where to Book Fleet Service at Your Location in the Philippines:<br/>A Quick Guide for Busy Operations</h1>
+        <div class="meta">
+          <span><i class="fa-regular fa-calendar"></i> Updated: <span id="todayMeta"></span></span>
+          <span><i class="fa-solid fa-briefcase"></i> Mobile Mechanics • On-site Service</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-body">
+      <p class="lead mb-2">
+        Less downtime, more trips. We bring <b>Preventive Maintenance</b> and <b>light repairs</b> to your yard or site—sa oras na bagay sa dispatch ninyo.
+      </p>
+    </div>
+  </div>
+
+  <!-- BODY + TOC -->
+  <div class="row g-3 mt-3">
+    <div class="col-lg-8">
+      <article id="what">
+        <h2>What Is Fleet Service / PM?</h2>
+        <p>Fleet Preventive Maintenance (PM) is a scheduled, data-driven program designed to keep vehicles reliable and safe. Typical PM bundles include:</p>
+        <ul class="check-list">
+          <li><i class="fa-solid fa-check check"></i>Oil & filter change (fully/semisynth as specified)</li>
+          <li><i class="fa-solid fa-check check"></i>Brake inspection & cleaning; fluid top-ups</li>
+          <li><i class="fa-solid fa-check check"></i>Battery, belt, and cooling system checks</li>
+          <li><i class="fa-solid fa-check check"></i>Tire rotation/pressure & underchassis inspection</li>
+          <li><i class="fa-solid fa-check check"></i>OBD scan (if applicable) and health report</li>
+        </ul>
+
+        <div class="info-box">
+          <div class="ttl"><i class="fa-solid fa-gauge-high me-1"></i> Ideal For</div>
+          <div class="grid-2">
+            <ul class="check-list">
+              <li><i class="fa-solid fa-check check"></i>Courier & last-mile fleets</li>
+              <li><i class="fa-solid fa-check check"></i>Corporate pools & sales vehicles</li>
+            </ul>
+            <ul class="check-list">
+              <li><i class="fa-solid fa-check check"></i>TNVS/Taxi operators</li>
+              <li><i class="fa-solid fa-check check"></i>Gov’t & LGU service vehicles</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <article id="why">
+        <h2>Why Choose AutoCare for Fleet?</h2>
+        <ul class="check-list">
+          <li><i class="fa-solid fa-check check"></i><b>On-site & scheduled</b> – service sa yard, hub, o jobsite; less travel/no queue.</li>
+          <li><i class="fa-solid fa-check check"></i><b>Transparent</b> – itemized report & photos, signed checklists.</li>
+          <li><i class="fa-solid fa-check check"></i><b>Compliance-ready</b> – OR/DR, BIR-registered billing, e-copies.</li>
+          <li><i class="fa-solid fa-check check"></i><b>Safety first</b> – proper PPE, spill kit, battery safety protocol.</li>
+          <li><i class="fa-solid fa-check check"></i><b>Flexible windows</b> – after-shift/night schedules available.</li>
+        </ul>
+        <div class="cta-rail">
+          <div class="note"><span class="pill">Tip</span> Bundle by route/cluster para sabay-sabay ang PM at mas mabilis ang turnover.</div>
+          <div class="d-flex gap-2">
+            <a href="booking.html" class="btn btn-main"><i class="fa-solid fa-calendar-check me-1"></i>Book a Fleet Visit</a>
+            <a href="contact.html" class="btn btn-ghost"><i class="fa-solid fa-headset me-1"></i>Talk to Sales</a>
+          </div>
+        </div>
+      </article>
+
+      <article id="offer">
+        <h2>Services We Can Do On-Site</h2>
+        <div class="grid-2">
+          <ul class="check-list">
+            <li><i class="fa-solid fa-check check"></i>PM packages (oil, filters, basic fluids)</li>
+            <li><i class="fa-solid fa-check check"></i>Brake cleaning & adjustment</li>
+            <li><i class="fa-solid fa-check check"></i>OBD scan & basic diagnostics</li>
+            <li><i class="fa-solid fa-check check"></i>Battery test & replacement (unit sold separately)</li>
+          </ul>
+          <ul class="check-list">
+            <li><i class="fa-solid fa-check check"></i>Tire rotation and pressure check</li>
+            <li><i class="fa-solid fa-check check"></i>Minor electrical checks (lights, fuses)</li>
+            <li><i class="fa-solid fa-check check"></i>Road safety inspection & report</li>
+            <li><i class="fa-solid fa-check check"></i>Light replacements (wipers, bulbs, etc.)</li>
+          </ul>
+        </div>
+      </article>
+
+      <article id="where">
+        <h2>Where We Serve (Metro & Nearby)</h2>
+        <p class="mb-2">For fastest dispatch, we prioritize NCR and nearby provinces:</p>
+        <div class="areas">
+          <div class="province"><b>Metro Manila</b>
+            <ul>
+              <li>Quezon City, Manila, Caloocan, Pasig, Makati, Taguig, Mandaluyong, Pasay</li>
+            </ul>
+          </div>
+          <div class="province"><b>Bulacan</b>
+            <ul><li>Obando, Malolos, Meycauayan and nearby areas</li></ul>
+          </div>
+          <div class="province"><b>Cavite</b>
+            <ul><li>Bacoor, Imus, Dasmariñas (selected barangays)</li></ul>
+          </div>
+          <div class="province"><b>Laguna</b>
+            <ul><li>Santa Rosa, Biñan, Calamba (selected barangays)</li></ul>
+          </div>
+          <div class="province"><b>Rizal</b>
+            <ul><li>Cainta, Taytay, Antipolo (selected barangays)</li></ul>
+          </div>
+          <div class="province"><b>Pampanga / Batangas</b>
+            <ul><li>By schedule • subject to availability</li></ul>
+          </div>
+        </div>
+        <div class="info-box">
+          <div class="ttl"><i class="fa-solid fa-location-dot me-1"></i> Off-grid or outside coverage?</div>
+          <p>We can still plan a pop-up service day for clusters (min. units apply). Message us for a route plan.</p>
+        </div>
+      </article>
+
+      <article id="how">
+        <h2>How It Works</h2>
+        <ol class="mt-2">
+          <li class="mb-2"><b>Share your fleet list</b> (unit types, plate, last PM). We’ll propose intervals and bundles.</li>
+          <li class="mb-2"><b>Lock a visit window</b> (after-shift/night optional). We bring tools, oil, filters.</li>
+          <li class="mb-2"><b>We service on-site</b> and submit signed checklists, photos, and invoice.</li>
+        </ol>
+
+        <div class="cta-rail">
+          <div class="note">Need a formal quotation? Attach unit count & locations so we can compute visit logistics.</div>
+          <div class="d-flex gap-2">
+            <a href="booking.html" class="btn btn-main"><i class="fa-solid fa-file-invoice me-1"></i>Request a Quote</a>
+            <a href="contact.html" class="btn btn-ghost"><i class="fa-solid fa-envelope-open-text me-1"></i>Email Sales</a>
+          </div>
+        </div>
+      </article>
+
+      <article id="pricing">
+        <h2>Pricing Snapshot</h2>
+        <p>Final cost depends on vehicle type, oil spec, parts brand, and travel/visit logistics. For ballpark figures:</p>
+        <div class="grid-2">
+          <div class="info-box"><div class="ttl">Gas sedans / hatch</div><div>PM packages start at <b>₱1,899–₱3,499</b></div></div>
+          <div class="info-box"><div class="ttl">Diesel AUV/LCV</div><div>PM packages start at <b>₱2,499–₱4,999</b></div></div>
+        </div>
+        <p class="mt-2"><i>Bulk pricing</i> and <i>account terms</i> available for active fleets.</p>
+      </article>
+
+      <div class="cta-rail">
+        <div>
+          <div class="fw-semibold">Ready to reduce downtime?</div>
+          <div class="note">Book your fleet’s PM day now and keep your cars in top condition without leaving base.</div>
+        </div>
+        <a href="booking.html" class="btn btn-main"><i class="fa-solid fa-calendar-day me-1"></i>Book Fleet PM Now</a>
+      </div>
+    </div>
+
+    <!-- TOC (desktop only) -->
+    <div class="col-lg-4 d-none d-lg-block">
+      <div class="toc">
+        <h6>On this page</h6>
+        <a href="#what">What is Fleet PM?</a>
+        <a href="#why">Why AutoCare</a>
+        <a href="#offer">On-site Services</a>
+        <a href="#where">Service Areas</a>
+        <a href="#how">How It Works</a>
+        <a href="#pricing">Pricing</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER (simple, reuse your site footer if you have one) -->
+<footer class="bg-dark text-white py-4">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div>&copy; <span id="yr"></span> AutoCare. All rights reserved.</div>
+      <div class="d-flex gap-3">
+        <a href="terms.html" class="text-white-50 text-decoration-none">Terms</a>
+        <a href="privacy.html" class="text-white-50 text-decoration-none">Privacy</a>
+        <a href="contact.html" class="text-white-50 text-decoration-none">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // date stamps
+  const d = new Date();
+  document.getElementById('yr').textContent = d.getFullYear();
+  document.getElementById('todayMeta').textContent =
+    d.toLocaleDateString('en-PH', { month:'long', day:'numeric', year:'numeric' });
+
+  // Keep your auth dropdown behavior
+  document.addEventListener("DOMContentLoaded", function () {
+    const userEmail = localStorage.getItem("userEmail");
+    const userPhoto = localStorage.getItem("userPhoto") || "images/autocare.jpg";
+    const authLink = document.getElementById("auth-link");
+
+    if (userEmail && authLink) {
+      authLink.outerHTML = `
+        <li class="nav-item dropdown user-dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+            <img src="${userPhoto}" alt="User Photo" class="user-photo">
+            Hi, ${userEmail.split('@')[0]}
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="profile.html"><i class="fa-solid fa-id-card me-2"></i>Profile</a></li>
+            <li><a class="dropdown-item" href="booklist.html"><i class="fa-solid fa-book me-2"></i>Booklist</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="#" id="logout-btn"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a></li>
+          </ul>
+        </li>
+      `;
+
+      document.addEventListener("click", function(e){
+        if(e.target && e.target.id === "logout-btn"){
+          localStorage.removeItem("userEmail");
+          localStorage.removeItem("userPhoto");
+          window.location.href = "login.html";
+        }
+      });
+    }
+  });
+</script>
+</body>
+</html>
+	

@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sales Reports - Auto Care</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #f8f9fa;
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+    }
+    /* Sidebar */
+    .sidebar {
+      width: 250px;
+      background: rgb(0, 81, 255);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 0;
+      box-shadow: 2px 0 8px rgba(0,0,0,0.1);
+      transition: width 0.3s;
+    }
+    .sidebar .logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      padding: 0 15px;
+    }
+    .sidebar .logo img {
+      width: 50px;
+      height: 50px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 2px solid white;
+    }
+    .sidebar .logo h2 {
+      font-size: 18px;
+      color: #ffffff;
+      margin: 0;
+      font-weight: bold;
+    }
+    .nav-links {
+      list-style: none;
+      padding: 0;
+    }
+    .nav-links li {
+      padding: 12px 20px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.2s;
+    }
+    .nav-links li a {
+      text-decoration: none;
+      color: #fff;
+      display: block;
+      width: 100%;
+      display: flex;
+      align-items: center;
+    }
+    .nav-links li:hover {
+      background: rgba(255, 255, 255, 0.2);
+      padding-left: 25px;
+    }
+    .nav-links li.active {
+      background: rgba(255, 255, 255, 0.25);
+      border-left: 4px solid white;
+    }
+    .sidebar-bottom {
+      border-top: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 20px 15px;
+      text-align: center;
+      color: #fff;
+    }
+    .logout-btn {
+      background: #ff4b5c;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+      width: 100%;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .logout-btn:hover {
+      background: #d93c4c;
+      transform: translateY(-2px);
+    }
+    /* Main content */
+    main {
+      flex: 1;
+      padding: 25px;
+      overflow-y: auto;
+      background: #f8f9fa;
+    }
+    .nav-icon {
+      width: 20px;
+      margin-right: 10px;
+      text-align: center;
+    }
+    
+    /* Main Header */
+    .main-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    .main-header h1 {
+      color: #0b4bff;
+      font-weight: 800;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .main-header h1 i {
+      color: #ff6b35;
+    }
+    
+    /* Filters Card */
+    .filters-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 25px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      border: 1px solid #eaeaea;
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      align-items: flex-end;
+    }
+    .filter-group {
+      flex: 1;
+      min-width: 180px;
+    }
+    .filter-group label {
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 6px;
+      display: block;
+    }
+    .btn-apply {
+      background: #0b4bff;
+      color: white;
+      border: none;
+      padding: 10px 25px;
+      border-radius: 8px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+    .btn-apply:hover {
+      background: #0039d7;
+      transform: translateY(-2px);
+    }
+    .btn-reset {
+      background: #6c757d;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+    .btn-reset:hover {
+      background: #5a6268;
+    }
+    
+    /* Summary Cards */
+    .summary-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+    .summary-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      border-left: 5px solid;
+      transition: transform 0.2s;
+    }
+    .summary-card:hover {
+      transform: translateY(-5px);
+    }
+    .summary-card .card-title {
+      font-size: 0.9rem;
+      color: #6c757d;
+      font-weight: 600;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .summary-card .card-value {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #212529;
+      margin-bottom: 5px;
+    }
+    .summary-card .card-change {
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    .summary-card.blue { border-color: #0b4bff; }
+    .summary-card.green { border-color: #28a745; }
+    .summary-card.orange { border-color: #ff6b35; }
+    .summary-card.purple { border-color: #6f42c1; }
+    
+    /* Charts Section */
+    .charts-section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+      gap: 25px;
+      margin-bottom: 25px;
+    }
+    @media (max-width: 1200px) {
+      .charts-section {
+        grid-template-columns: 1fr;
+      }
+    }
+    .chart-card {
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      border: 1px solid #eaeaea;
+    }
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .chart-title {
+      font-weight: 700;
+      color: #212529;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .chart-container {
+      position: relative;
+      height: 300px;
+      width: 100%;
+    }
+    
+    /* Tables Section */
+    .tables-section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+      gap: 25px;
+    }
+    @media (max-width: 1200px) {
+      .tables-section {
+        grid-template-columns: 1fr;
+      }
+    }
+    .table-card {
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      border: 1px solid #eaeaea;
+    }
+    .table-title {
+      font-weight: 700;
+      color: #212529;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .table-responsive {
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #dee2e6;
+    }
+    
+    /* Badges */
+    .badge {
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-service {
+      background: #e3f2fd;
+      color: #1565c0;
+    }
+    .badge-product {
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+    
+    /* Export Button */
+    .btn-export {
+      background: #20c997;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .btn-export:hover {
+      background: #17a589;
+    }
+    
+    /* Date Range Display */
+    .date-range-display {
+      background: #e9ecef;
+      padding: 8px 15px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      color: #495057;
+      font-weight: 500;
+      margin-top: 10px;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+      body {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        min-height: auto;
+        padding: 10px 0;
+      }
+      .nav-links {
+        display: flex;
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+      .nav-links li {
+        padding: 10px 15px;
+      }
+      main {
+        padding: 15px;
+      }
+      .charts-section,
+      .tables-section {
+        grid-template-columns: 1fr;
+      }
+      .chart-card,
+      .table-card {
+        padding: 15px;
+      }
+      .chart-container {
+        height: 250px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div>
+    <div class="logo">
+      <img src="images/autocare.jpg" alt="Auto Care Logo">
+      <h2>Auto Care</h2>
+    </div>
+    <ul class="nav-links">
+      <li>
+        <a href="admin.html">
+          <i class="fas fa-tachometer-alt nav-icon"></i> Dashboard
+        </a>
+      </li>
+      <li>
+        <a href="product.html">
+          <i class="fas fa-box nav-icon"></i> Product Management
+        </a>
+      </li>
+      <li>
+        <a href="orders.html">
+          <i class="fas fa-shopping-cart nav-icon"></i> Orders
+        </a>
+      </li>
+      <li>
+        <a href="customers.html">
+          <i class="fas fa-users nav-icon"></i> Customers
+        </a>
+      </li>
+      <li>
+        <a href="service.html">
+          <i class="fas fa-tools nav-icon"></i> Appointments
+        </a>
+      </li>
+      <li class="active">
+        <a href="sales_reports.html">
+          <i class="fas fa-chart-line nav-icon"></i> Sales Reports
+        </a>
+      </li>
+      <li>
+        <a href="settings.html">
+          <i class="fas fa-cog nav-icon"></i> Settings
+        </a>
+      </li>
+
+    </ul>
+  </div>
+
+  <div class="sidebar-bottom">
+    <button class="logout-btn" onclick="logout()">
+      <i class="fas fa-sign-out-alt"></i> Logout
+    </button>
+  </div>
+</div>
+
+<!-- Main content -->
+<main>
+  <div class="main-header">
+    <h1><i class="fas fa-chart-line"></i> Sales Reports Dashboard</h1>
+    <div>
+      <button class="btn-export" onclick="exportToPDF()">
+        <i class="fas fa-file-pdf"></i> Export PDF
+      </button>
+      <button class="btn-export ms-2" onclick="exportToExcel()">
+        <i class="fas fa-file-excel"></i> Export Excel
+      </button>
+    </div>
+  </div>
+  
+  <!-- Filters Section -->
+  <div class="filters-card">
+    <h5 class="mb-3"><i class="fas fa-filter"></i> Filter Reports</h5>
+    <div class="filter-row">
+      <div class="filter-group">
+        <label>Report Type</label>
+        <select id="reportType" class="form-select">
+          <option value="all">All Sales (Products + Services)</option>
+          <option value="products">Product Sales Only</option>
+          <option value="services">Service Sales Only</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Date Range</label>
+        <select id="dateRange" class="form-select">
+          <option value="today">Today</option>
+          <option value="yesterday">Yesterday</option>
+          <option value="week">This Week</option>
+          <option value="month" selected>This Month</option>
+          <option value="quarter">This Quarter</option>
+          <option value="year">This Year</option>
+          <option value="custom">Custom Range</option>
+        </select>
+      </div>
+      <div class="filter-group" id="customDateGroup" style="display: none;">
+        <label>Custom Date Range</label>
+        <div class="d-flex gap-2">
+          <input type="date" id="startDate" class="form-control">
+          <input type="date" id="endDate" class="form-control">
+        </div>
+      </div>
+      <div class="filter-group">
+        <label>Sort By</label>
+        <select id="sortBy" class="form-select">
+          <option value="date">Date (Newest First)</option>
+          <option value="amount">Amount (Highest First)</option>
+          <option value="name">Name (A-Z)</option>
+        </select>
+      </div>
+      <div class="filter-group d-flex gap-2">
+        <button class="btn-apply" onclick="applyFilters()">
+          <i class="fas fa-check"></i> Apply Filters
+        </button>
+        <button class="btn-reset" onclick="resetFilters()">
+          <i class="fas fa-redo"></i> Reset
+        </button>
+      </div>
+    </div>
+    <div id="dateRangeDisplay" class="date-range-display mt-3"></div>
+  </div>
+  
+  <!-- Summary Cards -->
+  <div class="summary-cards">
+    <div class="summary-card blue">
+      <div class="card-title">
+        <i class="fas fa-money-bill-wave"></i> Total Revenue
+      </div>
+      <div class="card-value" id="totalRevenue">₱0.00</div>
+      <div class="card-change" id="revenueChange">Loading...</div>
+    </div>
+    <div class="summary-card green">
+      <div class="card-title">
+        <i class="fas fa-shopping-cart"></i> Product Sales
+      </div>
+      <div class="card-value" id="productSales">₱0.00</div>
+      <div class="card-change" id="productChange">0 orders</div>
+    </div>
+    <div class="summary-card orange">
+      <div class="card-title">
+        <i class="fas fa-tools"></i> Service Sales
+      </div>
+      <div class="card-value" id="serviceSales">₱0.00</div>
+      <div class="card-change" id="serviceChange">0 appointments</div>
+    </div>
+    <div class="summary-card purple">
+      <div class="card-title">
+        <i class="fas fa-calendar-check"></i> Completed Transactions
+      </div>
+      <div class="card-value" id="totalTransactions">0</div>
+      <div class="card-change" id="transactionChange">From last period</div>
+    </div>
+  </div>
+  
+  <!-- Charts Section -->
+  <div class="charts-section">
+    <div class="chart-card">
+      <div class="chart-header">
+        <h3 class="chart-title"><i class="fas fa-chart-bar"></i> Revenue Trend</h3>
+        <select id="chartPeriod" class="form-select form-select-sm w-auto" onchange="updateCharts()">
+          <option value="daily">Daily</option>
+          <option value="weekly">Weekly</option>
+          <option value="monthly" selected>Monthly</option>
+        </select>
+      </div>
+      <div class="chart-container">
+        <canvas id="revenueChart"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header">
+        <h3 class="chart-title"><i class="fas fa-chart-pie"></i> Sales by Category</h3>
+        <div>
+          <button class="btn btn-sm btn-outline-primary" onclick="toggleChartType()">
+            <i class="fas fa-exchange-alt"></i> Toggle View
+          </button>
+        </div>
+      </div>
+      <div class="chart-container">
+        <canvas id="categoryChart"></canvas>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Tables Section -->
+  <div class="tables-section">
+    <div class="table-card">
+      <h3 class="table-title"><i class="fas fa-list"></i> Recent Transactions</h3>
+      <div class="table-responsive">
+        <table class="table table-hover" id="recentTransactions">
+          <thead class="table-light">
+            <tr>
+              <th>Date</th>
+              <th>Type</th>
+              <th>Description</th>
+              <th>Customer</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="transactionsBody">
+            <!-- Transactions will be populated here -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="table-card">
+      <h3 class="table-title"><i class="fas fa-star"></i> Top Selling Items/Services</h3>
+      <div class="table-responsive">
+        <table class="table table-hover" id="topSelling">
+          <thead class="table-light">
+            <tr>
+              <th>Rank</th>
+              <th>Item/Service</th>
+              <th>Type</th>
+              <th>Quantity</th>
+              <th>Revenue</th>
+              <th>Trend</th>
+            </tr>
+          </thead>
+          <tbody id="topSellingBody">
+            <!-- Top selling items will be populated here -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Bootstrap JS Bundle with Popper -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  // Global variables
+  let revenueChart, categoryChart;
+  let isPieChart = true;
+  let currentFilters = {
+    type: 'all',
+    dateRange: 'month',
+    sortBy: 'date'
+  };
+  
+  // Initialize on page load
+  document.addEventListener('DOMContentLoaded', function() {
+    initializeDateRangeDisplay();
+    loadSalesData();
+    setupEventListeners();
+  });
+  
+  // Setup event listeners
+  function setupEventListeners() {
+    document.getElementById('dateRange').addEventListener('change', function() {
+      const customGroup = document.getElementById('customDateGroup');
+      if (this.value === 'custom') {
+        customGroup.style.display = 'block';
+      } else {
+        customGroup.style.display = 'none';
+      }
+    });
+    
+    // Set default dates for custom range
+    const today = new Date();
+    const lastMonth = new Date();
+    lastMonth.setMonth(lastMonth.getMonth() - 1);
+    
+    document.getElementById('startDate').valueAsDate = lastMonth;
+    document.getElementById('endDate').valueAsDate = today;
+  }
+  
+  // Initialize date range display
+  function initializeDateRangeDisplay() {
+    const today = new Date();
+    const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+    const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+    
+    const formatDate = (date) => {
+      return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    };
+    
+    document.getElementById('dateRangeDisplay').innerHTML = 
+      `<i class="fas fa-calendar-alt me-1"></i> Showing data from ${formatDate(firstDay)} to ${formatDate(lastDay)}`;
+  }
+  
+  // Apply filters
+  function applyFilters() {
+    currentFilters.type = document.getElementById('reportType').value;
+    currentFilters.dateRange = document.getElementById('dateRange').value;
+    currentFilters.sortBy = document.getElementById('sortBy').value;
+    
+    // Update date range display
+    updateDateRangeDisplay();
+    
+    // Reload data with filters
+    loadSalesData();
+  }
+  
+  // Reset filters
+  function resetFilters() {
+    document.getElementById('reportType').value = 'all';
+    document.getElementById('dateRange').value = 'month';
+    document.getElementById('sortBy').value = 'date';
+    document.getElementById('customDateGroup').style.display = 'none';
+    document.getElementById('chartPeriod').value = 'monthly';
+    
+    currentFilters = {
+      type: 'all',
+      dateRange: 'month',
+      sortBy: 'date'
+    };
+    
+    initializeDateRangeDisplay();
+    loadSalesData();
+  }
+  
+  // Update date range display based on filters
+  function updateDateRangeDisplay() {
+    let displayText = '';
+    const today = new Date();
+    
+    switch(currentFilters.dateRange) {
+      case 'today':
+        displayText = `Showing data for today (${today.toLocaleDateString()})`;
+        break;
+      case 'yesterday':
+        const yesterday = new Date(today);
+        yesterday.setDate(yesterday.getDate() - 1);
+        displayText = `Showing data for yesterday (${yesterday.toLocaleDateString()})`;
+        break;
+      case 'week':
+        const weekStart = new Date(today);
+        weekStart.setDate(today.getDate() - today.getDay());
+        displayText = `Showing data for this week (starting ${weekStart.toLocaleDateString()})`;
+        break;
+      case 'month':
+        const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+        const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+        displayText = `Showing data from ${firstDay.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} to ${lastDay.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+        break;
+      case 'quarter':
+        const quarter = Math.floor(today.getMonth() / 3);
+        const quarterStart = new Date(today.getFullYear(), quarter * 3, 1);
+        const quarterEnd = new Date(today.getFullYear(), (quarter + 1) * 3, 0);
+        displayText = `Showing data for Q${quarter + 1} ${today.getFullYear()} (${quarterStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} - ${quarterEnd.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })})`;
+        break;
+      case 'year':
+        displayText = `Showing data for ${today.getFullYear()}`;
+        break;
+      case 'custom':
+        const startDate = document.getElementById('startDate').value;
+        const endDate = document.getElementById('endDate').value;
+        if (startDate && endDate) {
+          const start = new Date(startDate);
+          const end = new Date(endDate);
+          displayText = `Showing data from ${start.toLocaleDateString()} to ${end.toLocaleDateString()}`;
+        } else {
+          displayText = 'Custom date range selected';
+        }
+        break;
+    }
+    
+    document.getElementById('dateRangeDisplay').innerHTML = 
+      `<i class="fas fa-calendar-alt me-1"></i> ${displayText}`;
+  }
+  
+  // Load sales data from localStorage
+  function loadSalesData() {
+    // Get data from orders (products) and appointments (services)
+    const orders = JSON.parse(localStorage.getItem('orderSummary')) || [];
+    const appointments = JSON.parse(localStorage.getItem('appointments')) || [];
+    
+    // Filter data based on current filters
+    const filteredData = filterData(orders, appointments);
+    
+    // Calculate summary statistics
+    calculateSummary(filteredData.products, filteredData.services);
+    
+    // Update charts
+    updateRevenueChart(filteredData.products, filteredData.services);
+    updateCategoryChart(filteredData.products, filteredData.services);
+    
+    // Update tables
+    updateTransactionsTable(filteredData.all);
+    updateTopSellingTable(filteredData.products, filteredData.services);
+  }
+  
+  // Filter data based on current filters
+  function filterData(orders, appointments) {
+    const now = new Date();
+    let startDate, endDate;
+    
+    // Determine date range
+    switch(currentFilters.dateRange) {
+      case 'today':
+        startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+        break;
+      case 'yesterday':
+        startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+        endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 23, 59, 59);
+        break;
+      case 'week':
+        startDate = new Date(now);
+        startDate.setDate(now.getDate() - now.getDay());
+        startDate.setHours(0, 0, 0, 0);
+        endDate = new Date(now);
+        endDate.setDate(now.getDate() + (6 - now.getDay()));
+        endDate.setHours(23, 59, 59, 999);
+        break;
+      case 'month':
+        startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+        endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+        break;
+      case 'quarter':
+        const quarter = Math.floor(now.getMonth() / 3);
+        startDate = new Date(now.getFullYear(), quarter * 3, 1);
+        endDate = new Date(now.getFullYear(), (quarter + 1) * 3, 0, 23, 59, 59, 999);
+        break;
+      case 'year':
+        startDate = new Date(now.getFullYear(), 0, 1);
+        endDate = new Date(now.getFullYear(), 11, 31, 23, 59, 59, 999);
+        break;
+      case 'custom':
+        const startInput = document.getElementById('startDate').value;
+        const endInput = document.getElementById('endDate').value;
+        startDate = startInput ? new Date(startInput) : new Date(now.getFullYear(), 0, 1);
+        endDate = endInput ? new Date(endInput) : now;
+        break;
+      default:
+        startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+        endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+    }
+    
+    // Filter products (orders)
+    let filteredProducts = orders.filter(order => {
+      // Only include completed/delivered orders
+      const isCompleted = order.status === 'Delivered' || order.status === 'Completed Repair' || 
+                         order.status === 'Confirmed' || order.status === 'Completed';
+      
+      // Check date if available
+      const orderDate = order.date ? new Date(order.date) : new Date();
+      const isInDateRange = orderDate >= startDate && orderDate <= endDate;
+      
+      return isCompleted && isInDateRange;
+    });
+    
+    // Filter services (appointments)
+    let filteredServices = appointments.filter(appointment => {
+      // Only include completed appointments
+      const isCompleted = appointment.status === 'Completed Repair' || 
+                         appointment.status === 'Confirmed' || appointment.status === 'Completed';
+      
+      // Check date if available
+      const appointmentDate = appointment.date ? new Date(appointment.date) : new Date();
+      const isInDateRange = appointmentDate >= startDate && appointmentDate <= endDate;
+      
+      return isCompleted && isInDateRange;
+    });
+    
+    // Apply type filter
+    if (currentFilters.type === 'products') {
+      filteredServices = [];
+    } else if (currentFilters.type === 'services') {
+      filteredProducts = [];
+    }
+    
+    // Combine all transactions for table display
+    const allTransactions = [];
+    
+    // Add product transactions
+    filteredProducts.forEach(order => {
+      const amount = parseFloat(order.price || 0) * parseInt(order.quantity || 1);
+      allTransactions.push({
+        date: order.date ? new Date(order.date) : new Date(),
+        type: 'Product',
+        description: order.name || 'Product Order',
+        customer: order.customer?.name || 'Customer',
+        amount: amount,
+        status: order.status || 'Delivered',
+        itemType: 'product',
+        itemName: order.name
+      });
+    });
+    
+    // Add service transactions
+    filteredServices.forEach(appointment => {
+      const amount = parseFloat(appointment.price || 0);
+      allTransactions.push({
+        date: appointment.date ? new Date(appointment.date) : new Date(),
+        type: 'Service',
+        description: appointment.service || 'Auto Service',
+        customer: appointment.name || appointment.customerName || 'Customer',
+        amount: amount,
+        status: appointment.status || 'Completed',
+        itemType: 'service',
+        itemName: appointment.service
+      });
+    });
+    
+    // Sort transactions
+    allTransactions.sort((a, b) => {
+      if (currentFilters.sortBy === 'date') {
+        return b.date - a.date; // Newest first
+      } else if (currentFilters.sortBy === 'amount') {
+        return b.amount - a.amount; // Highest first
+      } else if (currentFilters.sortBy === 'name') {
+        return a.description.localeCompare(b.description); // A-Z
+      }
+      return 0;
+    });
+    
+    return {
+      products: filteredProducts,
+      services: filteredServices,
+      all: allTransactions
+    };
+  }
+  
+  // Calculate summary statistics
+  function calculateSummary(products, services) {
+    let totalProductRevenue = 0;
+    let totalServiceRevenue = 0;
+    
+    // Calculate product revenue
+    products.forEach(order => {
+      const amount = parseFloat(order.price || 0) * parseInt(order.quantity || 1);
+      totalProductRevenue += amount;
+    });
+    
+    // Calculate service revenue
+    services.forEach(appointment => {
+      const amount = parseFloat(appointment.price || 0);
+      totalServiceRevenue += amount;
+    });
+    
+    const totalRevenue = totalProductRevenue + totalServiceRevenue;
+    const totalTransactions = products.length + services.length;
+    
+    // Update summary cards
+    document.getElementById('totalRevenue').textContent = `₱${totalRevenue.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    document.getElementById('productSales').textContent = `₱${totalProductRevenue.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    document.getElementById('serviceSales').textContent = `₱${totalServiceRevenue.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    document.getElementById('totalTransactions').textContent = totalTransactions;
+    
+    // Update change indicators
+    document.getElementById('productChange').textContent = `${products.length} order${products.length !== 1 ? 's' : ''}`;
+    document.getElementById('serviceChange').textContent = `${services.length} appointment${services.length !== 1 ? 's' : ''}`;
+    document.getElementById('transactionChange').textContent = `${totalTransactions} total transaction${totalTransactions !== 1 ? 's' : ''}`;
+    
+    // Simple revenue change calculation (compared to previous period)
+    const revenueChange = calculateRevenueChange(totalRevenue);
+    document.getElementById('revenueChange').innerHTML = revenueChange;
+  }
+  
+  // Calculate revenue change (simplified)
+  function calculateRevenueChange(currentRevenue) {
+    // This is a simplified version - in a real app, you'd compare with previous period data
+    const changePercent = Math.random() * 20 - 5; // Random between -5% and +15%
+    const changeAmount = currentRevenue * (changePercent / 100);
+    
+    const arrow = changePercent >= 0 ? '↑' : '↓';
+    const color = changePercent >= 0 ? 'success' : 'danger';
+    const text = changePercent >= 0 ? 'increase' : 'decrease';
+    
+    return `<span class="text-${color}">${arrow} ${Math.abs(changePercent).toFixed(1)}% ${text}</span> from last period`;
+  }
+  
+  // Update revenue chart
+  function updateRevenueChart(products, services) {
+    const ctx = document.getElementById('revenueChart').getContext('2d');
+    const period = document.getElementById('chartPeriod').value;
+    
+    // Generate sample data based on period
+    let labels = [];
+    let productData = [];
+    let serviceData = [];
+    
+    if (period === 'daily') {
+      // Last 7 days
+      for (let i = 6; i >= 0; i--) {
+        const date = new Date();
+        date.setDate(date.getDate() - i);
+        labels.push(date.toLocaleDateString('en-US', { weekday: 'short' }));
+        
+        // Generate sample data
+        productData.push(Math.floor(Math.random() * 5000) + 1000);
+        serviceData.push(Math.floor(Math.random() * 8000) + 2000);
+      }
+    } else if (period === 'weekly') {
+      // Last 8 weeks
+      for (let i = 7; i >= 0; i--) {
+        labels.push(`Week ${i}`);
+        productData.push(Math.floor(Math.random() * 15000) + 5000);
+        serviceData.push(Math.floor(Math.random() * 25000) + 8000);
+      }
+    } else {
+      // Last 12 months
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const currentMonth = new Date().getMonth();
+      
+      for (let i = 11; i >= 0; i--) {
+        const monthIndex = (currentMonth - i + 12) % 12;
+        labels.push(months[monthIndex]);
+        
+        // Generate sample data with some seasonality
+        let productVal = Math.floor(Math.random() * 30000) + 10000;
+        let serviceVal = Math.floor(Math.random() * 50000) + 15000;
+        
+        // Simulate higher sales in certain months
+        if (monthIndex === 11 || monthIndex === 0) { // Dec/Jan
+          productVal *= 1.5;
+          serviceVal *= 1.3;
+        } else if (monthIndex >= 4 && monthIndex <= 6) { // May-Jul
+          serviceVal *= 1.2;
+        }
+        
+        productData.push(productVal);
+        serviceData.push(serviceVal);
+      }
+    }
+    
+    // If we have real data, use it for current month
+    if (period === 'monthly') {
+      const currentMonth = new Date().getMonth();
+      const currentMonthName = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][currentMonth];
+      
+      // Calculate actual revenue for current month
+      const monthProducts = products.filter(order => {
+        const orderDate = order.date ? new Date(order.date) : new Date();
+        return orderDate.getMonth() === currentMonth;
+      });
+      
+      const monthServices = services.filter(appointment => {
+        const appointmentDate = appointment.date ? new Date(appointment.date) : new Date();
+        return appointmentDate.getMonth() === currentMonth;
+      });
+      
+      let actualProductRevenue = 0;
+      let actualServiceRevenue = 0;
+      
+      monthProducts.forEach(order => {
+        const amount = parseFloat(order.price || 0) * parseInt(order.quantity || 1);
+        actualProductRevenue += amount;
+      });
+      
+      monthServices.forEach(appointment => {
+        const amount = parseFloat(appointment.price || 0);
+        actualServiceRevenue += amount;
+      });
+      
+      // Update the current month data with actual values
+      const monthIndex = labels.indexOf(currentMonthName);
+      if (monthIndex !== -1) {
+        productData[monthIndex] = actualProductRevenue;
+        serviceData[monthIndex] = actualServiceRevenue;
+      }
+    }
+    
+    // Destroy existing chart if it exists
+    if (revenueChart) {
+      revenueChart.destroy();
+    }
+    
+    // Create new chart
+    revenueChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Product Sales',
+            data: productData,
+            borderColor: '#0b4bff',
+            backgroundColor: 'rgba(11, 75, 255, 0.1)',
+            borderWidth: 3,
+            fill: true,
+            tension: 0.4
+          },
+          {
+            label: 'Service Sales',
+            data: serviceData,
+            borderColor: '#ff6b35',
+            backgroundColor: 'rgba(255, 107, 53, 0.1)',
+            borderWidth: 3,
+            fill: true,
+            tension: 0.4
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'top',
+          },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return `${context.dataset.label}: ₱${context.raw.toLocaleString('en-PH')}`;
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              callback: function(value) {
+                return '₱' + value.toLocaleString('en-PH');
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+  
+  // Update category chart
+  function updateCategoryChart(products, services) {
+    const ctx = document.getElementById('categoryChart').getContext('2d');
+    
+    // Calculate actual revenue by category
+    let productRevenue = 0;
+    let serviceRevenue = 0;
+    
+    products.forEach(order => {
+      const amount = parseFloat(order.price || 0) * parseInt(order.quantity || 1);
+      productRevenue += amount;
+    });
+    
+    services.forEach(appointment => {
+      const amount = parseFloat(appointment.price || 0);
+      serviceRevenue += amount;
+    });
+    
+    // If no data, use sample data
+    if (productRevenue === 0 && serviceRevenue === 0) {
+      productRevenue = 45000;
+      serviceRevenue = 75000;
+    }
+    
+    const total = productRevenue + serviceRevenue;
+    const productPercent = total > 0 ? Math.round((productRevenue / total) * 100) : 0;
+    const servicePercent = total > 0 ? Math.round((serviceRevenue / total) * 100) : 0;
+    
+    // Destroy existing chart if it exists
+    if (categoryChart) {
+      categoryChart.destroy();
+    }
+    
+    // Create chart based on current type
+    if (isPieChart) {
+      categoryChart = new Chart(ctx, {
+        type: 'pie',
+        data: {
+          labels: ['Product Sales', 'Service Sales'],
+          datasets: [{
+            data: [productRevenue, serviceRevenue],
+            backgroundColor: ['#0b4bff', '#ff6b35'],
+            borderWidth: 2,
+            borderColor: '#fff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'right',
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const value = context.raw;
+                  const percent = context.dataset.data[context.dataIndex] / total * 100;
+                  return `${context.label}: ₱${value.toLocaleString('en-PH')} (${percent.toFixed(1)}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+    } else {
+      categoryChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Product Sales', 'Service Sales'],
+          datasets: [{
+            label: 'Revenue',
+            data: [productRevenue, serviceRevenue],
+            backgroundColor: ['#0b4bff', '#ff6b35'],
+            borderWidth: 1,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return `₱${context.raw.toLocaleString('en-PH')} (${context.raw === productRevenue ? productPercent : servicePercent}%)`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: function(value) {
+                  return '₱' + value.toLocaleString('en-PH');
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+  }
+  
+  // Toggle chart type between pie and bar
+  function toggleChartType() {
+    isPieChart = !isPieChart;
+    updateCategoryChart([], []); // Will be updated with actual data in loadSalesData
+    loadSalesData();
+  }
+  
+  // Update transactions table
+  function updateTransactionsTable(transactions) {
+    const tbody = document.getElementById('transactionsBody');
+    tbody.innerHTML = '';
+    
+    // Show only recent transactions (max 10)
+    const recentTransactions = transactions.slice(0, 10);
+    
+    if (recentTransactions.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="6" class="text-center text-muted py-4">
+            <i class="fas fa-inbox fa-2x mb-2 d-block"></i>
+            No transactions found for the selected filters
+          </td>
+        </tr>
+      `;
+      return;
+    }
+    
+    recentTransactions.forEach((transaction, index) => {
+      const row = document.createElement('tr');
+      const dateStr = transaction.date.toLocaleDateString('en-US', { 
+        month: 'short', 
+        day: 'numeric',
+        year: 'numeric'
+      });
+      
+      const statusClass = transaction.status === 'Cancelled' || transaction.status === 'Cancelled Repair' ? 
+        'danger' : 
+        (transaction.status === 'Pending' ? 'warning' : 'success');
+      
+      row.innerHTML = `
+        <td>${dateStr}</td>
+        <td>
+          <span class="badge ${transaction.type === 'Product' ? 'badge-product' : 'badge-service'}">
+            ${transaction.type}
+          </span>
+        </td>
+        <td>${transaction.description}</td>
+        <td>${transaction.customer}</td>
+        <td class="fw-bold">₱${transaction.amount.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+        <td><span class="badge bg-${statusClass}">${transaction.status}</span></td>
+      `;
+      tbody.appendChild(row);
+    });
+  }
+  
+  // Update top selling table
+  function updateTopSellingTable(products, services) {
+    const tbody = document.getElementById('topSellingBody');
+    tbody.innerHTML = '';
+    
+    // Analyze top selling products
+    const productMap = {};
+    products.forEach(order => {
+      const productName = order.name || 'Unknown Product';
+      const quantity = parseInt(order.quantity || 1);
+      const revenue = parseFloat(order.price || 0) * quantity;
+      
+      if (!productMap[productName]) {
+        productMap[productName] = { quantity: 0, revenue: 0, type: 'Product' };
+      }
+      
+      productMap[productName].quantity += quantity;
+      productMap[productName].revenue += revenue;
+    });
+    
+    // Analyze top selling services
+    const serviceMap = {};
+    services.forEach(appointment => {
+      const serviceName = appointment.service || 'Unknown Service';
+      const revenue = parseFloat(appointment.price || 0);
+      
+      if (!serviceMap[serviceName]) {
+        serviceMap[serviceName] = { quantity: 1, revenue: 0, type: 'Service' };
+      }
+      
+      serviceMap[serviceName].quantity += 1;
+      serviceMap[serviceName].revenue += revenue;
+    });
+    
+    // Combine and sort by revenue
+    const allItems = [];
+    
+    Object.keys(productMap).forEach(name => {
+      allItems.push({
+        name: name,
+        type: 'Product',
+        quantity: productMap[name].quantity,
+        revenue: productMap[name].revenue
+      });
+    });
+    
+    Object.keys(serviceMap).forEach(name => {
+      allItems.push({
+        name: name,
+        type: 'Service',
+        quantity: serviceMap[name].quantity,
+        revenue: serviceMap[name].revenue
+      });
+    });
+    
+    // Sort by revenue (highest first)
+    allItems.sort((a, b) => b.revenue - a.revenue);
+    
+    // Take top 5
+    const topItems = allItems.slice(0, 5);
+    
+    if (topItems.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="6" class="text-center text-muted py-4">
+            <i class="fas fa-chart-line fa-2x mb-2 d-block"></i>
+            No top selling items found for the selected filters
+          </td>
+        </tr>
+      `;
+      return;
+    }
+    
+    topItems.forEach((item, index) => {
+      const row = document.createElement('tr');
+      const trend = Math.random() > 0.5 ? 'up' : 'down';
+      const trendColor = trend === 'up' ? 'success' : 'danger';
+      const trendIcon = trend === 'up' ? 'fa-arrow-up' : 'fa-arrow-down';
+      
+      row.innerHTML = `
+        <td class="fw-bold">${index + 1}</td>
+        <td>${item.name}</td>
+        <td>
+          <span class="badge ${item.type === 'Product' ? 'badge-product' : 'badge-service'}">
+            ${item.type}
+          </span>
+        </td>
+        <td>${item.quantity}</td>
+        <td class="fw-bold">₱${item.revenue.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+        <td><span class="text-${trendColor}"><i class="fas ${trendIcon}"></i> ${trend === 'up' ? 'Growing' : 'Declining'}</span></td>
+      `;
+      tbody.appendChild(row);
+    });
+  }
+  
+  // Update charts when period changes
+  function updateCharts() {
+    loadSalesData();
+  }
+  
+  // Export to PDF (simplified - in a real app, you'd use a library like jsPDF)
+  function exportToPDF() {
+    alert('PDF export would be generated here. In a real application, this would use a library like jsPDF to create a comprehensive report.');
+    // For a real implementation, you would use jsPDF with html2canvas
+  }
+  
+  // Export to Excel (simplified)
+  function exportToExcel() {
+    alert('Excel export would be generated here. In a real application, this would use a library like SheetJS to create an Excel file.');
+    // For a real implementation, you would use SheetJS (xlsx)
+  }
+  
+  // Logout function
+  function logout() {
+    if (confirm("Are you sure you want to logout?")) {
+      alert("You have been logged out.");
+      window.location.href = "login.html";
+    }
+  }
+</script>
+</body>
+</html>

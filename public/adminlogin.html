@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Auto Care - Login Portal</title>
+  <style>
+    * { 
+      box-sizing: border-box;
+      margin: 0; 
+      padding: 0; 
+    }
+    
+    body, html {
+      height: 100%;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    /* Main Container */
+    .login-portal {
+      display: flex;
+      width: 900px;
+      height: 550px;
+      background: white;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 15px 50px rgba(0,0,0,0.25);
+      position: relative;
+    }
+
+    /* Left Side - Technician Login */
+    .tech-side {
+      flex: 1;
+      background: linear-gradient(rgba(0, 81, 255, 0.9), rgba(0, 81, 255, 0.8));
+      color: white;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      transition: all 0.5s ease;
+      overflow: hidden;
+    }
+
+    .tech-side:hover {
+      flex: 1.2;
+    }
+
+    .tech-side::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%2300c6ff" fill-opacity="0.1" d="M0,224L48,218.7C96,213,192,203,288,186.7C384,171,480,149,576,149.3C672,149,768,171,864,186.7C960,203,1056,213,1152,197.3C1248,181,1344,139,1392,117.3L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') no-repeat bottom;
+      opacity: 0.3;
+    }
+
+    .tech-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      transform: translateY(0);
+      transition: transform 0.5s ease;
+    }
+
+    .tech-side:hover .tech-content {
+      transform: translateY(-10px);
+    }
+
+    .tech-icon {
+      font-size: 70px;
+      margin-bottom: 25px;
+      display: block;
+      transform: scale(1);
+      transition: transform 0.5s ease;
+    }
+
+    .tech-side:hover .tech-icon {
+      transform: scale(1.1);
+    }
+
+    .tech-side h2 {
+      font-size: 32px;
+      margin-bottom: 15px;
+      font-weight: 700;
+    }
+
+    .tech-side p {
+      font-size: 16px;
+      line-height: 1.6;
+      margin-bottom: 25px;
+      opacity: 0.9;
+      max-width: 300px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .tech-features {
+      list-style: none;
+      margin-top: 30px;
+    }
+
+    .tech-features li {
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-content: center;
+      opacity: 0;
+      transform: translateX(-20px);
+      transition: all 0.5s ease;
+    }
+
+    .tech-side:hover .tech-features li {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .tech-features li:nth-child(1) { transition-delay: 0.1s; }
+    .tech-features li:nth-child(2) { transition-delay: 0.2s; }
+    .tech-features li:nth-child(3) { transition-delay: 0.3s; }
+
+    .tech-features li i {
+      color: #4cd964;
+      font-size: 18px;
+    }
+
+    .tech-login-btn {
+      background: transparent;
+      color: white;
+      border: 2px solid white;
+      padding: 12px 30px;
+      border-radius: 30px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 30px;
+      transition: all 0.3s ease;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    .tech-side:hover .tech-login-btn {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .tech-login-btn:hover {
+      background: white;
+      color: #0051ff;
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(255,255,255,0.2);
+    }
+
+    /* Right Side - Admin Login */
+    .admin-side {
+      flex: 1;
+      padding: 50px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: #ffffff;
+      position: relative;
+    }
+
+    .admin-logo {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 30px;
+      justify-content: center;
+    }
+
+    .admin-logo img {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #0051ff;
+    }
+
+    .admin-logo h1 {
+      font-size: 28px;
+      color: #333;
+      font-weight: 700;
+    }
+
+    .admin-side h2 {
+      font-size: 28px;
+      color: #333;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    /* Form Styles */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 8px;
+      color: #333;
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    .input-with-icon {
+      position: relative;
+    }
+
+    .input-with-icon i {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #666;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 14px 15px 14px 45px;
+      border: 2px solid #eaeaea;
+      border-radius: 10px;
+      font-size: 15px;
+      transition: all 0.3s;
+    }
+
+    .form-control:focus {
+      border-color: #0051ff;
+      box-shadow: 0 0 0 3px rgba(0, 81, 255, 0.1);
+      outline: none;
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #666;
+      cursor: pointer;
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #0051ff 0%, #0040cc 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 10px;
+    }
+
+    .btn-login:hover {
+      background: linear-gradient(135deg, #0040cc 0%, #0033aa 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 81, 255, 0.2);
+    }
+
+    .btn-login:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .back-link {
+      display: block;
+      margin-top: 20px;
+      text-align: center;
+      text-decoration: none;
+      color: #0051ff;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+
+    .back-link:hover {
+      color: #0033aa;
+      text-decoration: underline;
+    }
+
+    /* Divider */
+    .divider {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 3px;
+      height: 80%;
+      background: linear-gradient(to bottom, transparent, #0051ff, transparent);
+      z-index: 1;
+    }
+
+    /* Loading Spinner */
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 1s ease-in-out infinite;
+      vertical-align: middle;
+      margin-right: 10px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Notification */
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 15px 25px;
+      border-radius: 10px;
+      color: white;
+      font-weight: 500;
+      z-index: 1001;
+      display: none;
+      animation: slideIn 0.3s;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .notification.success {
+      background: #4cd964;
+    }
+
+    .notification.error {
+      background: #ff3b30;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .login-portal {
+        flex-direction: column;
+        width: 90%;
+        height: auto;
+        margin: 20px;
+      }
+
+      .tech-side, .admin-side {
+        padding: 30px 20px;
+      }
+
+      .divider {
+        width: 80%;
+        height: 3px;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        background: linear-gradient(to right, transparent, #0051ff, transparent);
+      }
+    }
+
+    /* Floating Elements Animation */
+    .floating-element {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .floating-element:nth-child(1) {
+      width: 80px;
+      height: 80px;
+      top: 10%;
+      left: 10%;
+      animation-delay: 0s;
+    }
+
+    .floating-element:nth-child(2) {
+      width: 60px;
+      height: 60px;
+      bottom: 15%;
+      right: 15%;
+      animation-delay: 2s;
+    }
+
+    .floating-element:nth-child(3) {
+      width: 40px;
+      height: 40px;
+      top: 60%;
+      left: 20%;
+      animation-delay: 4s;
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-20px) rotate(180deg);
+      }
+    }
+
+    /* Pulse Animation */
+    .pulse {
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.4);
+      }
+      70% {
+        box-shadow: 0 0 0 20px rgba(255, 255, 255, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+      }
+    }
+
+    /* Technician Login Modal */
+    .tech-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+      animation: fadeIn 0.3s;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .tech-modal.active {
+      display: flex;
+    }
+
+    .tech-modal-content {
+      background: white;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+      animation: modalSlideIn 0.4s;
+    }
+
+    @keyframes modalSlideIn {
+      from { transform: translateY(-50px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .tech-modal-header {
+      background: linear-gradient(135deg, #0051ff 0%, #0040cc 100%);
+      color: white;
+      padding: 25px;
+      text-align: center;
+      position: relative;
+    }
+
+    .tech-modal-header h2 {
+      font-size: 28px;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .tech-modal-header p {
+      opacity: 0.9;
+      font-size: 15px;
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: transparent;
+      border: none;
+      color: white;
+      font-size: 24px;
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+
+    .close-modal:hover {
+      transform: rotate(90deg);
+    }
+
+    .tech-modal-body {
+      padding: 30px;
+    }
+
+    .tech-form-control {
+      width: 100%;
+      padding: 14px 15px 14px 45px;
+      border: 2px solid #eaeaea;
+      border-radius: 10px;
+      font-size: 15px;
+      margin-bottom: 20px;
+      transition: all 0.3s;
+    }
+
+    .tech-form-control:focus {
+      border-color: #0051ff;
+      box-shadow: 0 0 0 3px rgba(0, 81, 255, 0.1);
+      outline: none;
+    }
+
+    .tech-btn {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #0051ff 0%, #0040cc 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 10px;
+    }
+
+    .tech-btn:hover {
+      background: linear-gradient(135deg, #0040cc 0%, #0033aa 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 81, 255, 0.2);
+    }
+
+    .tech-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .tech-form-links {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 14px;
+    }
+
+    .tech-form-link {
+      color: #0051ff;
+      text-decoration: none;
+      font-weight: 500;
+      cursor: pointer;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .tech-form-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Modal Responsive */
+    @media (max-width: 500px) {
+      .tech-modal-content {
+        margin: 20px;
+      }
+    }
+
+    /* Forgot Password Styles */
+    .forgot-password-container {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .forgot-password-btn {
+      background: none;
+      border: none;
+      color: #0051ff;
+      cursor: pointer;
+      font-size: 14px;
+      text-decoration: underline;
+      padding: 0;
+      margin-top: 10px;
+    }
+
+    .forgot-password-btn:hover {
+      color: #0033aa;
+    }
+  </style>
+  
+  <!-- Font Awesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+</head>
+<body>
+
+<!-- Notification -->
+<div id="notification" class="notification"></div>
+
+<!-- Technician Login Modal -->
+<div id="technicianModal" class="tech-modal">
+  <div class="tech-modal-content">
+    <!-- Modal Header -->
+    <div class="tech-modal-header">
+      <button class="close-modal" onclick="closeTechnicianModal()">
+        <i class="fas fa-times"></i>
+      </button>
+      <h2>Technician Login</h2>
+      <p>Sign in to your technician account</p>
+    </div>
+    
+    <!-- Modal Body - LOGIN FORM ONLY -->
+    <div class="tech-modal-body">
+      <!-- Login Form -->
+      <form id="techLoginForm" onsubmit="techLogin(event)">
+        <div class="form-group">
+          <div class="input-with-icon">
+            <i class="fas fa-envelope"></i>
+            <input type="email" id="techEmail" class="tech-form-control" placeholder="Email Address" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="input-with-icon">
+            <i class="fas fa-lock"></i>
+            <input type="password" id="techPassword" class="tech-form-control" placeholder="Password" required>
+            <button type="button" class="password-toggle" onclick="togglePassword('techPassword')">
+              <i class="fas fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="techLoginBtn" class="tech-btn">
+          <span id="techLoginBtnText">Sign In</span>
+        </button>
+
+        <div class="forgot-password-container">
+          <button type="button" class="forgot-password-btn" onclick="showForgotPassword()">
+            Forgot Password?
+          </button>
+        </div>
+
+        <div class="tech-form-links">
+          <p style="color: #666; margin-top: 20px; font-size: 13px;">
+            Need an account? Contact administration to request technician access.
+          </p>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Forgot Password Modal -->
+<div id="forgotPasswordModal" class="tech-modal">
+  <div class="tech-modal-content" style="max-width: 400px;">
+    <div class="tech-modal-header">
+      <button class="close-modal" onclick="closeForgotPasswordModal()">
+        <i class="fas fa-times"></i>
+      </button>
+      <h2>Reset Password</h2>
+      <p>Enter your email to reset password</p>
+    </div>
+    <div class="tech-modal-body">
+      <div class="form-group">
+        <div class="input-with-icon">
+          <i class="fas fa-envelope"></i>
+          <input type="email" id="resetEmail" class="tech-form-control" placeholder="Enter your email" required>
+        </div>
+      </div>
+      <button type="button" id="resetBtn" class="tech-btn" onclick="sendPasswordReset()">
+        <span id="resetBtnText">Send Reset Link</span>
+      </button>
+      <div class="tech-form-links">
+        <a href="#" class="tech-form-link" onclick="closeForgotPasswordModal()">Back to Login</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Login Portal -->
+<div class="login-portal">
+  <!-- Floating Elements -->
+  <div class="floating-element"></div>
+  <div class="floating-element"></div>
+  <div class="floating-element"></div>
+  
+  <!-- Divider -->
+  <div class="divider"></div>
+  
+  <!-- Technician Login Side -->
+  <div class="tech-side" onclick="openTechnicianModal()">
+    <div class="tech-content">
+      <i class="fas fa-user-tie tech-icon pulse"></i>
+      <h2>Technician Login</h2>
+      <p>Access your technician dashboard to manage appointments, work orders, and update job status</p>
+      
+      <ul class="tech-features">
+        <li><i class="fas fa-check-circle"></i> Manage appointments & schedule</li>
+        <li><i class="fas fa-check-circle"></i> Update work order status</li>
+        <li><i class="fas fa-check-circle"></i> Track your performance</li>
+      </ul>
+      
+      <button class="tech-login-btn">
+        <i class="fas fa-sign-in-alt"></i> Login as Technician
+      </button>
+    </div>
+  </div>
+  
+  <!-- Admin Login Side -->
+  <div class="admin-side">
+    <div class="admin-logo">
+      <img src="images/autocare.jpg" alt="Auto Care Logo">
+      <h1>Auto Care</h1>
+    </div>
+    
+    <h2>Admin Login</h2>
+    
+    <form id="adminLoginForm" onsubmit="loginAdmin(event)">
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <div class="input-with-icon">
+          <i class="fas fa-user"></i>
+          <input type="text" id="adminUser" class="form-control" placeholder="Enter admin username" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="input-with-icon">
+          <i class="fas fa-lock"></i>
+          <input type="password" id="adminPass" class="form-control" placeholder="Enter password" required>
+          <button type="button" class="password-toggle" onclick="togglePassword('adminPass')">
+            <i class="fas fa-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" id="loginBtn" class="btn-login">
+        <span id="loginBtnText">Login as Admin</span>
+      </button>
+    </form>
+    
+    <a href="login.html" class="back-link">
+      <i class="fas fa-arrow-left"></i> Back to User Login
+    </a>
+  </div>
+</div>
+
+<script>
+  // ================= FIREBASE CONFIGURATION =================
+  // TODO: Replace with your actual Firebase project configuration
+  // Get this from: Firebase Console > Project Settings > General > Your apps > Web app
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY_HERE",
+    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT_ID.appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID"
+  };
+
+  // Initialize Firebase
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+
+  // ================= AUTH STATE OBSERVER =================
+  // Check if user is already logged in
+  auth.onAuthStateChanged((user) => {
+    if (user) {
+      // User is signed in
+      console.log('User is logged in:', user.email);
+      
+      // Check if this is a technician account (based on email domain or custom claim)
+      // For now, we'll assume all Firebase authenticated users are technicians
+      // In production, you should check custom claims or user role
+      
+      // Store technician info in session
+      sessionStorage.setItem("technicianLoggedIn", "true");
+      sessionStorage.setItem("technicianEmail", user.email);
+      sessionStorage.setItem("technicianUID", user.uid);
+      
+      // If technician is already logged in, redirect to dashboard
+      if (window.location.pathname.includes('login_portal.html')) {
+        window.location.href = 'technician-dashboard.html';
+      }
+    } else {
+      // User is signed out
+      console.log('User is signed out');
+      sessionStorage.removeItem("technicianLoggedIn");
+      sessionStorage.removeItem("technicianEmail");
+      sessionStorage.removeItem("technicianUID");
+    }
+  });
+
+  // ================= UTILITY FUNCTIONS =================
+  // Toggle password visibility
+  function togglePassword(inputId) {
+    const input = document.getElementById(inputId);
+    const toggleBtn = event.target.closest('.password-toggle');
+    const icon = toggleBtn.querySelector('i');
+    
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.classList.remove('fa-eye');
+      icon.classList.add('fa-eye-slash');
+    } else {
+      input.type = 'password';
+      icon.classList.remove('fa-eye-slash');
+      icon.classList.add('fa-eye');
+    }
+  }
+
+  // Show notification
+  function showNotification(message, type = 'info') {
+    const notification = document.getElementById('notification');
+    notification.textContent = message;
+    notification.className = `notification ${type}`;
+    notification.style.display = 'block';
+    
+    // Auto hide after 5 seconds
+    setTimeout(() => {
+      notification.style.display = 'none';
+    }, 5000);
+  }
+
+  // Show loading state for buttons
+  function showLoading(isLoading, buttonId) {
+    const button = document.getElementById(buttonId);
+    const buttonText = document.getElementById(buttonId + 'Text');
+    
+    if (!button || !buttonText) return;
+    
+    if (isLoading) {
+      button.disabled = true;
+      buttonText.innerHTML = '<span class="spinner"></span>Processing...';
+    } else {
+      button.disabled = false;
+      
+      if (buttonId === 'loginBtn') {
+        buttonText.textContent = 'Login as Admin';
+      } else if (buttonId === 'techLoginBtn') {
+        buttonText.textContent = 'Sign In';
+      } else if (buttonId === 'resetBtn') {
+        buttonText.textContent = 'Send Reset Link';
+      }
+    }
+  }
+
+  // ================= MODAL FUNCTIONS =================
+  // Technician Modal Functions
+  function openTechnicianModal() {
+    document.getElementById('technicianModal').classList.add('active');
+    // Reset form
+    document.getElementById('techLoginForm').reset();
+  }
+
+  function closeTechnicianModal() {
+    document.getElementById('technicianModal').classList.remove('active');
+  }
+
+  function showForgotPassword() {
+    closeTechnicianModal();
+    document.getElementById('forgotPasswordModal').classList.add('active');
+  }
+
+  function closeForgotPasswordModal() {
+    document.getElementById('forgotPasswordModal').classList.remove('active');
+  }
+
+  // ================= FIREBASE AUTH FUNCTIONS =================
+  // Technician Login with Firebase
+  async function techLogin(event) {
+    event.preventDefault();
+    
+    const email = document.getElementById('techEmail').value.trim();
+    const password = document.getElementById('techPassword').value;
+    
+    if (!email || !password) {
+      showNotification('Please fill in all fields', 'error');
+      return;
+    }
+    
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      showNotification('Please enter a valid email address', 'error');
+      return;
+    }
+    
+    showLoading(true, 'techLoginBtn');
+    
+    try {
+      // Sign in with Firebase
+      const userCredential = await auth.signInWithEmailAndPassword(email, password);
+      const user = userCredential.user;
+      
+      showNotification('Login successful! Redirecting to dashboard...', 'success');
+      
+      // Store technician info in session
+      sessionStorage.setItem("technicianLoggedIn", "true");
+      sessionStorage.setItem("technicianEmail", user.email);
+      sessionStorage.setItem("technicianUID", user.uid);
+      sessionStorage.setItem("technicianDisplayName", user.displayName || email.split('@')[0]);
+      
+      // Close modal
+      closeTechnicianModal();
+      
+      // Redirect to technician dashboard after delay
+      setTimeout(() => {
+        window.location.href = "technician-dashboard.html";
+      }, 1500);
+      
+    } catch (error) {
+      console.error('Login error:', error);
+      showLoading(false, 'techLoginBtn');
+      
+      // Handle specific Firebase errors
+      switch (error.code) {
+        case 'auth/invalid-email':
+          showNotification('Invalid email address format', 'error');
+          break;
+        case 'auth/user-disabled':
+          showNotification('This account has been disabled. Please contact administration.', 'error');
+          break;
+        case 'auth/user-not-found':
+          showNotification('No account found with this email. Please contact administration for access.', 'error');
+          break;
+        case 'auth/wrong-password':
+          showNotification('Incorrect password. Please try again.', 'error');
+          break;
+        case 'auth/too-many-requests':
+          showNotification('Too many failed attempts. Please try again later.', 'error');
+          break;
+        case 'auth/network-request-failed':
+          showNotification('Network error. Please check your connection and try again.', 'error');
+          break;
+        default:
+          showNotification('Login failed. Please try again.', 'error');
+      }
+    }
+  }
+
+  // Send password reset email
+  async function sendPasswordReset() {
+    const email = document.getElementById('resetEmail').value.trim();
+    
+    if (!email) {
+      showNotification('Please enter your email address', 'error');
+      return;
+    }
+    
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      showNotification('Please enter a valid email address', 'error');
+      return;
+    }
+    
+    showLoading(true, 'resetBtn');
+    
+    try {
+      // Send password reset email via Firebase
+      await auth.sendPasswordResetEmail(email);
+      
+      showNotification('Password reset email sent! Check your inbox.', 'success');
+      closeForgotPasswordModal();
+      
+      // Clear the reset email field
+      document.getElementById('resetEmail').value = '';
+      
+    } catch (error) {
+      console.error('Password reset error:', error);
+      
+      // Handle specific Firebase errors
+      switch (error.code) {
+        case 'auth/invalid-email':
+          showNotification('Invalid email address format', 'error');
+          break;
+        case 'auth/user-not-found':
+          showNotification('No account found with this email address', 'error');
+          break;
+        case 'auth/too-many-requests':
+          showNotification('Too many requests. Please try again later.', 'error');
+          break;
+        case 'auth/network-request-failed':
+          showNotification('Network error. Please check your connection and try again.', 'error');
+          break;
+        default:
+          showNotification('Failed to send reset email. Please try again.', 'error');
+      }
+    } finally {
+      showLoading(false, 'resetBtn');
+    }
+  }
+
+  // Admin Login Function (unchanged from original)
+  async function loginAdmin(event) {
+    event.preventDefault();
+    
+    const user = document.getElementById('adminUser').value.trim();
+    const pass = document.getElementById('adminPass').value.trim();
+    
+    if (!user || !pass) {
+      showNotification('Please fill in all fields', 'error');
+      return;
+    }
+    
+    showLoading(true, 'loginBtn');
+    
+    // Simulate API call with delay (keeping original admin login logic)
+    setTimeout(() => {
+      // Static check for demo (you can replace this with Firebase Authentication for admin too)
+      if(user === "admin" && pass === "admin123") {
+        showNotification("Admin login successful!", 'success');
+        
+        // Store session
+        sessionStorage.setItem("adminLoggedIn", "true");
+        sessionStorage.setItem("adminUsername", user);
+        
+        // Redirect after delay
+        setTimeout(() => {
+          window.location.href = "admin.html";
+        }, 1000);
+        
+      } else {
+        showNotification("Invalid admin credentials!", 'error');
+        showLoading(false, 'loginBtn');
+      }
+    }, 1500);
+  }
+
+  // ================= INITIALIZATION =================
+  // Check if already logged in on page load
+  document.addEventListener('DOMContentLoaded', function() {
+    // Check if admin is already logged in
+    if (sessionStorage.getItem("adminLoggedIn")) {
+      window.location.href = "admin.html";
+    }
+    
+    // Check if technician is already logged in via Firebase auth state
+    // The Firebase auth state observer above will handle redirects
+    
+    // Add keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+      // Ctrl + T for technician login
+      if (e.ctrlKey && e.key === 't') {
+        e.preventDefault();
+        openTechnicianModal();
+      }
+      
+      // Ctrl + A for admin focus
+      if (e.ctrlKey && e.key === 'a') {
+        e.preventDefault();
+        document.getElementById('adminUser').focus();
+      }
+      
+      // Escape to close modals
+      if (e.key === 'Escape') {
+        closeTechnicianModal();
+        closeForgotPasswordModal();
+      }
+    });
+    
+    // Auto-focus admin username field
+    setTimeout(() => {
+      document.getElementById('adminUser').focus();
+    }, 500);
+    
+    // Add hover effects for better UX
+    const adminInputs = document.querySelectorAll('.admin-side .form-control');
+    adminInputs.forEach(input => {
+      input.addEventListener('focus', function() {
+        this.parentElement.style.transform = 'scale(1.02)';
+      });
+      
+      input.addEventListener('blur', function() {
+        this.parentElement.style.transform = 'scale(1)';
+      });
+    });
+    
+    // Add click animation to tech side
+    const techSide = document.querySelector('.tech-side');
+    techSide.addEventListener('click', function(e) {
+      // Create ripple effect
+      const ripple = document.createElement('span');
+      const rect = this.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      const x = e.clientX - rect.left - size / 2;
+      const y = e.clientY - rect.top - size / 2;
+      
+      ripple.style.cssText = `
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.3);
+        transform: scale(0);
+        animation: ripple 0.6s linear;
+        width: ${size}px;
+        height: ${size}px;
+        left: ${x}px;
+        top: ${y}px;
+        pointer-events: none;
+        z-index: 1;
+      `;
+      
+      this.appendChild(ripple);
+      
+      // Add CSS for ripple animation
+      const style = document.createElement('style');
+      style.textContent = `
+        @keyframes ripple {
+          to {
+            transform: scale(4);
+            opacity: 0;
+          }
+        }
+      `;
+      document.head.appendChild(style);
+      
+      setTimeout(() => {
+        ripple.remove();
+        style.remove();
+      }, 600);
+    });
+    
+    // Close modal when clicking outside
+    document.querySelectorAll('.tech-modal').forEach(modal => {
+      modal.addEventListener('click', function(e) {
+        if (e.target === this) {
+          if (this.id === 'technicianModal') {
+            closeTechnicianModal();
+          } else if (this.id === 'forgotPasswordModal') {
+            closeForgotPasswordModal();
+          }
+        }
+      });
+    });
+    
+    // Auto-focus email field when technician modal opens
+    document.getElementById('technicianModal').addEventListener('animationend', function() {
+      if (this.classList.contains('active')) {
+        setTimeout(() => {
+          document.getElementById('techEmail').focus();
+        }, 100);
+      }
+    });
+  });
+</script>
+
+</body>
+</html>

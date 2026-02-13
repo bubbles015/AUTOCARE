@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Login - Auto Care</title>
+  <style>
+    * { box-sizing: border-box; }
+    body, html {
+      margin: 0; padding: 0;
+      height: 100%; font-family: Arial, sans-serif;
+      background: #ffffff;
+      display: flex; justify-content: center; align-items: center;
+    }
+
+    .admin-box {
+      background: #fff;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+    }
+
+    .admin-box img {
+      width: 90px; height: 90px;
+      border-radius: 50%;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: #dc3545;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      margin-top: 10px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background-color: #a71d2a;
+    }
+
+    .back-link {
+      display: block;
+      margin-top: 15px;
+      text-decoration: none;
+      color: #007BFF;
+      font-weight: bold;
+    }
+    .back-link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<div class="admin-box">
+  <img src="images/autocare.jpg" alt="Auto Care Logo">
+  <h2>Admin Login</h2>
+  <form id="adminLoginForm">
+    <input type="text" id="adminUser" placeholder="Enter Admin Username" required>
+    <input type="password" id="adminPass" placeholder="Enter Password" required>
+    <button type="submit">Login</button>
+  </form>
+  <a href="login.html" class="back-link">← Back to User Login</a>
+</div>
+
+<script>
+  document.getElementById('adminLoginForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const user = document.getElementById('adminUser').value.trim();
+    const pass = document.getElementById('adminPass').value.trim();
+
+    // Static check (pwede mong palitan ng backend authentication)
+    if(user === "admin" && pass === "admin123") {
+      alert("Admin Login Successful!");
+      sessionStorage.setItem("loggedIn", "true"); // ✅ set session
+      window.location.href = "dashboard.html";    // redirect sa dashboard
+    } else {
+      alert("Invalid admin credentials!");
+    }
+  });
+
+  // Kung naka-login na at pumunta ulit sa login page, auto-redirect sa dashboard
+  document.addEventListener("DOMContentLoaded", function() {
+    if (sessionStorage.getItem("loggedIn")) {
+      window.location.href = "dashboard.html";
+    }
+  });
+</script>
+
+</body>
+</html>

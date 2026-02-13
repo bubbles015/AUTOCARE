@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login - Auto Care</title>
+  <style>
+    * { box-sizing: border-box; }
+    body, html { margin: 0; padding: 0; height: 100%; font-family: Arial, sans-serif; overflow: hidden; }
+
+   body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: url('images/d.jpg') no-repeat center center fixed;
+      background-size: cover;
+    }
+
+    /* DARK OVERLAY PARA MAS BASA ANG TEXT */
+    .overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: -1;
+    }
+
+    body {
+      display: flex; 
+      justify-content: flex-end; 
+      align-items: center;
+      padding-right: 80px; 
+      height: 100vh;
+    }
+
+    .login-box { 
+      background: rgba(255,255,255,0.95); 
+      padding: 40px; 
+      border-radius: 15px; 
+      width: 100%; 
+      max-width: 420px; 
+      text-align: center; 
+      z-index: 1;
+    }
+
+    .tab-buttons { display: flex; justify-content: space-around; margin-bottom: 20px; }
+    .tab-buttons button { flex: 1; padding: 10px; border: none; cursor: pointer; font-weight: bold; }
+    .tab-buttons button.active { background-color: #007BFF; color: white; }
+    input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 8px; }
+    button[type="submit"] { width: 100%; padding: 12px; background-color: #007BFF; color: white; border: none; border-radius: 8px; margin-top: 10px; cursor: pointer; }
+
+    .btn-links {
+      margin-top: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .home-button, .admin-button {
+      width: 100%; 
+      padding: 12px; 
+      border-radius: 8px; 
+      display: inline-block; 
+      text-decoration: none; 
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .home-button { background: #6c757d; color: white; }
+    .admin-button { background: #dc3545; color: white; }
+    .admin-button:hover { background: #a71d2a; }
+  </style>
+</head>
+<body>
+
+<!-- VIDEO BACKGROUND -->
+<video autoplay muted loop class="video-bg">
+  <source src="images/videomp4" type="video/mp4">
+  Your browser does not support the video tag.
+</video>
+<div class="overlay"></div>
+
+<div class="login-box">
+  <img src="images/autocare.jpg" alt="Auto Care Logo" style="width:80px; height:80px; border-radius:50%; margin-bottom:20px;">
+  <div class="tab-buttons">
+    <button id="loginTab" class="active" onclick="showForm('login')">Login</button>
+    <button id="registerTab" onclick="showForm('register')">Register</button>
+  </div>
+
+  <!-- LOGIN -->
+  <div id="loginSection" class="form-section active">
+    <form id="loginForm">
+      <input type="email" id="loginEmail" placeholder="Enter Email Address" required>
+      <input type="password" id="loginPassword" placeholder="Enter Password" required>
+      <button type="submit">Login</button>
+      <div class="btn-links">
+        <a href="index.html" class="home-button">Back to Home Page</a>
+        <a href="adminlogin.html" class="admin-button">Admin Login</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- REGISTER -->
+  <div id="registerSection" class="form-section" style="display:none;">
+    <form id="registerForm">
+      <input type="email" id="registerEmail" placeholder="Enter Email Address" required>
+      <input type="password" id="registerPassword" placeholder="Enter Password" required>
+      <input type="password" id="confirmPassword" placeholder="Confirm Password" required>
+      <button type="submit">Register</button>
+    </form>
+  </div>
+</div>
+
+<script type="module">
+  // Firebase Imports
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  // Firebase Config
+  const firebaseConfig = {
+    apiKey: "AIzaSyA9dn9nUJUyx7KZJUS8c3tIJclSOCW0bvM",
+    authDomain: "autocare-37d2e.firebaseapp.com",
+    projectId: "autocare-37d2e",
+    storageBucket: "autocare-37d2e.appspot.com",
+    messagingSenderId: "307253017906",
+    appId: "1:307253017906:web:0c16f4ef599d2a5f5dab2b",
+    measurementId: "G-2DGC41123L"
+  };
+
+  // Init Firebase
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  // Show login/register forms
+  window.showForm = function(type) {
+    document.getElementById('loginSection').style.display = (type === 'login') ? 'block' : 'none';
+    document.getElementById('registerSection').style.display = (type === 'register') ? 'block' : 'none';
+    document.getElementById('loginTab').classList.toggle('active', type === 'login');
+    document.getElementById('registerTab').classList.toggle('active', type === 'register');
+  };
+
+  // Register User (hindi auto-login)
+  document.getElementById('registerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('registerEmail').value;
+    const password = document.getElementById('registerPassword').value;
+    const confirm = document.getElementById('confirmPassword').value;
+
+    if (password !== confirm) {
+      alert("Passwords do not match!");
+      return;
+    }
+
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+
+      // Save to Firestore
+      await setDoc(doc(db, "users", user.uid), {
+        email: user.email,
+        createdAt: new Date()
+      });
+
+      alert("Registration successful! Please login with your account.");
+      showForm('login'); // balik sa login form
+    } catch (error) {
+      alert("Error: " + error.message);
+    }
+  });
+
+  // Login User
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value;
+    const password = document.getElementById('loginPassword').value;
+
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      localStorage.setItem("userEmail", email);
+      alert("Login successful!");
+      window.location.href = "index.html";
+    } catch (error) {
+      alert("Error: " + error.message);
+    }
+  });
+</script>
+</body>
+</html>

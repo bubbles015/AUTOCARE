@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoCare - Shopping Cart</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <style>
+    :root {
+      --ac-primary: #0056ff;
+      --ac-primary-dark: #0041cc;
+      --ac-primary-light: #3385ff;
+      --ac-secondary: #ffc107;
+      --ac-secondary-dark: #e0a800;
+      --ac-success: #28a745;
+      --ac-danger: #dc3545;
+      --ac-warning: #ffc107;
+      --ac-info: #17a2b8;
+      --ac-light: #f8f9fa;
+      --ac-dark: #212529;
+      --ac-gradient: linear-gradient(135deg, #0056ff 0%, #3385ff 100%);
+    }
+
+    body { 
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
+      background: linear-gradient(135deg, #f5f7ff 0%, #eef2ff 100%);
+      padding-top: 90px; 
+      min-height: 100vh;
+    }
+    
+    /* ===== ENHANCED BLUE NAVBAR ===== */
+    nav { 
+      background: var(--ac-gradient);
+      padding: 12px 40px;
+      border-bottom: 3px solid rgba(255, 255, 255, 0.2);
+      position: fixed; 
+      top: 0; 
+      width: 100%; 
+      z-index: 1000; 
+      box-shadow: 0 4px 30px rgba(0, 86, 255, 0.25);
+      backdrop-filter: blur(10px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo img { 
+      height: 48px;
+      width: 48px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.9);
+      object-fit: cover;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+      transition: all 0.3s ease;
+    }
+    
+    .logo img:hover {
+      transform: rotate(15deg);
+      box-shadow: 0 0 25px rgba(255, 255, 255, 0.7);
+    }
+
+    .logo-text {
+      color: white;
+      font-weight: 700;
+      font-size: 1.4rem;
+      letter-spacing: -0.5px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    
+    nav ul { 
+      list-style: none; 
+      margin:0; 
+      padding:0; 
+      display:flex; 
+      align-items:center; 
+      gap: 8px;
+    }
+    
+    nav ul li { 
+      position: relative;
+    }
+    
+    nav ul li a { 
+      color: rgba(255, 255, 255, 0.95);
+      text-decoration: none;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.95rem;
+      padding: 10px 18px;
+      border-radius: 50px;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    nav ul li a i {
+      font-size: 1rem;
+      transition: transform 0.3s ease;
+    }
+    
+    nav ul li a:hover { 
+      color: white;
+      background: rgba(255, 255, 255, 0.25);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(255, 255, 255, 0.2);
+    }
+    
+    nav ul li a:hover i {
+      transform: scale(1.2);
+    }
+    
+    .login-btn { 
+      background: linear-gradient(135deg, var(--ac-secondary) 0%, var(--ac-secondary-dark) 100%);
+      color: var(--ac-dark) !important;
+      padding: 10px 20px;
+      border-radius: 50px;
+      font-weight: 700;
+      border: none;
+      box-shadow: 0 6px 20px rgba(255, 193, 7, 0.4);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+    }
+    
+    .login-btn:hover { 
+      background: linear-gradient(135deg, var(--ac-secondary-dark) 0%, #d39e00 100%);
+      color: white !important;
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(255, 193, 7, 0.5);
+    }
+    
+    .user-dropdown .dropdown-toggle { 
+      color: white;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-radius: 50px;
+      padding: 8px 16px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.15);
+      transition: all 0.3s ease;
+    }
+    
+    .user-dropdown .dropdown-toggle:hover {
+      background: rgba(255, 255, 255, 0.25);
+      border-color: rgba(255, 255, 255, 0.5);
+      transform: translateY(-2px);
+    }
+    
+    .user-photo { 
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid white;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+    }
+    
+    .dropdown-menu {
+      border-radius: 16px;
+      border: 1px solid rgba(0, 86, 255, 0.1);
+      padding: 10px;
+      box-shadow: 0 20px 40px rgba(0, 86, 255, 0.2);
+      background: white;
+      min-width: 220px;
+    }
+    
+    .dropdown-item {
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 15px;
+      border-radius: 10px;
+      transition: all 0.2s ease;
+    }
+    
+    .dropdown-item:hover {
+      background: linear-gradient(135deg, var(--ac-primary-light) 0%, var(--ac-primary) 100%);
+      color: white !important;
+      transform: translateX(5px);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, var(--ac-success) 0%, #1e7e34 100%);
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 50px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .btn-success:hover {
+      background: linear-gradient(135deg, #218838 0%, #155724 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(40, 167, 69, 0.3);
+    }
+    
+    /* ===== ENHANCED CART STYLES ===== */
+    .container {
+      max-width: 1200px;
+    }
+    
+    .cart-header {
+      background: var(--ac-gradient);
+      color: white;
+      padding: 25px 30px;
+      border-radius: 20px;
+      margin-bottom: 30px;
+      box-shadow: 0 10px 30px rgba(0, 86, 255, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cart-header:before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(135deg, var(--ac-secondary) 0%, var(--ac-secondary-dark) 100%);
+    }
+    
+    .cart-header h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    
+    .cart-header p {
+      margin: 0;
+      font-size: 1.05rem;
+      opacity: 0.9;
+      max-width: 600px;
+    }
+    
+    .cart-table {
+      background: white;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 86, 255, 0.12);
+      border: 1px solid rgba(0, 86, 255, 0.1);
+      position: relative;
+    }
+
+    .cart-table:before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: var(--ac-gradient);
+    }
+    
+    .cart-table thead {
+      background: var(--ac-gradient);
+      color: white;
+    }
+    
+    .cart-table th {
+      padding: 20px 15px;
+      font-weight: 600;
+      text-align: center;
+      border: none;
+      font-size: 0.95rem;
+      position: relative;
+    }
+
+    .cart-table th:after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 20%;
+      height: 60%;
+      width: 1px;
+      background: rgba(255, 255, 255, 0.3);
+    }
+    
+    .cart-table th:last-child:after {
+      display: none;
+    }
+    
+    .cart-table td {
+      padding: 20px 15px;
+      vertical-align: middle;
+      text-align: center;
+      border-bottom: 1px solid #f1f5ff;
+      transition: all 0.2s ease;
+    }
+
+    .cart-table tbody tr:hover td {
+      background: #f8faff;
+      transform: scale(1.01);
+    }
+    
+    .cart-table img { 
+      width: 100px; 
+      height: 100px; 
+      object-fit: contain;
+      border-radius: 12px;
+      border: 2px solid #e5e7ff;
+      padding: 8px;
+      background: white;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+      transition: all 0.3s ease;
+    }
+
+    .cart-table tbody tr:hover img {
+      transform: scale(1.05);
+      box-shadow: 0 6px 20px rgba(0, 86, 255, 0.15);
+    }
+    
+    .quantity-controls { 
+      display: flex; 
+      align-items: center; 
+      justify-content: center;
+      gap: 12px; 
+    }
+    
+    .quantity-controls button { 
+      width: 36px;
+      height: 36px;
+      border: none; 
+      border-radius: 50%;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .quantity-controls .btn-outline-secondary {
+      border: 2px solid #dee2e6;
+      background: white;
+      color: #495057;
+    }
+    
+    .quantity-controls .btn-outline-secondary:hover {
+      background: var(--ac-gradient);
+      color: white;
+      border-color: var(--ac-primary);
+      transform: scale(1.1);
+    }
+    
+    .quantity-controls span {
+      min-width: 40px;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: var(--ac-dark);
+    }
+    
+    .remove-btn { 
+      background: linear-gradient(135deg, var(--ac-danger) 0%, #e57373 100%);
+      color: white; 
+      border: none; 
+      padding: 10px 20px; 
+      border-radius: 50px; 
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 15px rgba(220, 53, 69, 0.2);
+    }
+    
+    .remove-btn:hover { 
+      background: linear-gradient(135deg, #c82333 0%, var(--ac-danger) 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(220, 53, 69, 0.3);
+    }
+    
+    .cart-footer {
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      margin-top: 30px;
+      box-shadow: 0 10px 30px rgba(0, 86, 255, 0.12);
+      border: 1px solid rgba(0, 86, 255, 0.1);
+      position: relative;
+    }
+
+    .cart-footer:before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: var(--ac-gradient);
+    }
+    
+    .checkout-btn { 
+      background: linear-gradient(135deg, var(--ac-success) 0%, #1e7e34 100%); 
+      color: white; 
+      border: none; 
+      padding: 16px 32px; 
+      border-radius: 50px; 
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 1.1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 25px rgba(40, 167, 69, 0.25);
+    }
+    
+    .checkout-btn:hover { 
+      background: linear-gradient(135deg, #218838 0%, #155724 100%);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(40, 167, 69, 0.35);
+    }
+    
+    .checkout-btn:disabled {
+      background: #6c757d;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    
+    .cart-total {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--ac-dark);
+    }
+    
+    .cart-total-price {
+      color: var(--ac-primary);
+      font-size: 2.2rem;
+    }
+    
+    .cart-empty {
+      text-align: center;
+      padding: 80px 30px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 86, 255, 0.12);
+      border: 1px solid rgba(0, 86, 255, 0.1);
+      position: relative;
+    }
+
+    .cart-empty:before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: var(--ac-gradient);
+    }
+    
+    .cart-empty i {
+      font-size: 6rem;
+      color: #dbeafe;
+      margin-bottom: 25px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+    
+    .cart-empty h3 {
+      color: var(--ac-dark);
+      margin-bottom: 15px;
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+    
+    .cart-empty p {
+      color: #6b7280;
+      font-size: 1.1rem;
+      margin-bottom: 30px;
+      max-width: 400px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    
+    .continue-shopping-btn {
+      background: var(--ac-gradient);
+      color: white;
+      padding: 14px 28px;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s ease;
+      box-shadow: 0 6px 20px rgba(0, 86, 255, 0.25);
+    }
+    
+    .continue-shopping-btn:hover {
+      background: linear-gradient(135deg, var(--ac-primary-dark) 0%, var(--ac-primary) 100%);
+      color: white;
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(0, 86, 255, 0.35);
+    }
+    
+    /* Checkbox styling */
+    .checkout-select {
+      width: 22px;
+      height: 22px;
+      cursor: pointer;
+      border: 2px solid #dee2e6;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .checkout-select:checked {
+      background-color: var(--ac-primary);
+      border-color: var(--ac-primary);
+    }
+    
+    /* Modal styling */
+    .modal-content {
+      border-radius: 24px;
+      border: none;
+      overflow: hidden;
+      box-shadow: 0 25px 50px rgba(0, 86, 255, 0.25);
+    }
+
+    .modal-header {
+      background: var(--ac-gradient);
+      color: white;
+      border-radius: 24px 24px 0 0;
+      padding: 25px 30px;
+      border-bottom: 3px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .modal-body {
+      padding: 30px;
+    }
+    
+    #checkoutItemsPreview {
+      max-height: 300px;
+      overflow-y: auto;
+      border: 2px solid #e5e7ff;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 25px;
+      background: #f8faff;
+    }
+
+    #checkoutItemsPreview::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    #checkoutItemsPreview::-webkit-scrollbar-track {
+      background: #f1f5ff;
+      border-radius: 4px;
+    }
+
+    #checkoutItemsPreview::-webkit-scrollbar-thumb {
+      background: var(--ac-primary);
+      border-radius: 4px;
+    }
+    
+    .form-control {
+      padding: 14px;
+      border-radius: 12px;
+      border: 2px solid #e5e7ff;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+    
+    .form-control:focus {
+      border-color: var(--ac-primary);
+      box-shadow: 0 0 0 0.25rem rgba(0, 86, 255, 0.25);
+    }
+    
+    .form-label {
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: var(--ac-dark);
+    }
+
+    .form-select {
+      padding: 14px;
+      border-radius: 12px;
+      border: 2px solid #e5e7ff;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .form-select:focus {
+      border-color: var(--ac-primary);
+      box-shadow: 0 0 0 0.25rem rgba(0, 86, 255, 0.25);
+    }
+    
+    /* Notification styling */
+    .notification {
+      position: fixed;
+      top: 100px;
+      right: 30px;
+      z-index: 1050;
+      min-width: 300px;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      animation: slideInRight 0.3s ease-out;
+      border-left: 4px solid;
+    }
+
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .notification-success {
+      background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+      border-left-color: var(--ac-success);
+      color: #155724;
+    }
+
+    .notification-warning {
+      background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+      border-left-color: var(--ac-warning);
+      color: #856404;
+    }
+
+    .notification-info {
+      background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
+      border-left-color: var(--ac-info);
+      color: #0c5460;
+    }
+
+    .notification-danger {
+      background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+      border-left-color: var(--ac-danger);
+      color: #721c24;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 1200px) {
+      .container {
+        max-width: 95%;
+      }
+    }
+
+    @media (max-width: 992px) {
+      nav {
+        padding: 10px 20px;
+      }
+      
+      .cart-table {
+        font-size: 0.9rem;
+      }
+      
+      .cart-table img {
+        width: 80px;
+        height: 80px;
+      }
+      
+      .cart-header h1 {
+        font-size: 1.8rem;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      body {
+        padding-top: 80px;
+      }
+      
+      nav ul {
+        gap: 5px;
+      }
+      
+      nav ul li a {
+        padding: 8px 12px;
+        font-size: 0.85rem;
+      }
+      
+      .cart-header {
+        padding: 20px;
+      }
+      
+      .cart-table img {
+        width: 60px;
+        height: 60px;
+      }
+      
+      .quantity-controls {
+        flex-direction: column;
+        gap: 5px;
+      }
+      
+      .cart-footer {
+        flex-direction: column;
+        gap: 20px;
+        text-align: center;
+        padding: 20px;
+      }
+
+      .modal-dialog {
+        margin: 10px;
+      }
+    }
+    
+    @media (max-width: 576px) {
+      body {
+        padding-top: 70px;
+      }
+      
+      nav ul {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+      }
+      
+      .cart-table {
+        display: block;
+        overflow-x: auto;
+        font-size: 0.85rem;
+      }
+
+      .cart-header h1 {
+        font-size: 1.6rem;
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+      }
+
+      .cart-header p {
+        text-align: center;
+      }
+
+      .cart-empty {
+        padding: 50px 20px;
+      }
+
+      .cart-empty i {
+        font-size: 4rem;
+      }
+
+      .cart-empty h3 {
+        font-size: 1.5rem;
+      }
+    }
+
+    /* Additional enhancements */
+    .fw-semibold {
+      color: var(--ac-dark);
+    }
+
+    .text-primary {
+      color: var(--ac-primary) !important;
+    }
+
+    .bg-light {
+      background-color: #f8faff !important;
+    }
+
+    .alert-info {
+      background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
+      border: 2px solid #bee5eb;
+      border-radius: 12px;
+      color: #0c5460;
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 50px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+      background: linear-gradient(135deg, #5a6268 0%, #495057 100%);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(108, 117, 125, 0.3);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #f1f5ff;
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, var(--ac-primary) 0%, var(--ac-primary-light) 100%);
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(135deg, var(--ac-primary-dark) 0%, var(--ac-primary) 100%);
+    }
+  </style>
+</head>
+<body>
+
+<!-- Enhanced Blue Navbar -->
+<nav>
+  <div class="logo">
+    <a href="index.html"><img src="images/logo.webp" alt="AutoCare Logo"></a>
+    <span class="logo-text">AutoCare</span>
+  </div>
+  <ul id="nav-links">
+    <li><a href="index.html"><i class="fa-solid fa-house"></i> Home</a></li>
+    <li><a href="shop.html"><i class="fa-solid fa-shop"></i> Shop</a></li>
+    <li id="auth-link"><a href="login.html" class="login-btn"><i class="fa-solid fa-right-to-bracket"></i> Login</a></li>
+    <li><a href="cart.html" class="btn btn-success ms-2" id="cartBtn"><i class="fa-solid fa-cart-shopping"></i> Cart (<span id="cartCount">0</span>)</a></li>
+  </ul>
+</nav>
+
+<div class="container mt-4">
+  <div class="cart-header">
+    <h1><i class="fa-solid fa-cart-shopping me-2"></i> Your Shopping Cart</h1>
+    <p class="mb-0">Review and manage your selected items before checkout. Secure shopping guaranteed.</p>
+  </div>
+  
+  <div id="cartContainer"></div>
+</div>
+
+<!-- Checkout Form Modal -->
+<div class="modal fade" id="checkoutFormModal" tabindex="-1" aria-labelledby="checkoutFormLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="checkoutFormLabel"><i class="fa-solid fa-user me-2"></i> Checkout Information</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-info">
+          <i class="fa-solid fa-info-circle me-2"></i> Please verify your selected items and fill in your delivery details below.
+        </div>
+        
+        <div id="checkoutItemsPreview" class="mb-4"></div>
+        
+        <form id="checkoutForm">
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="customerName" class="form-label">Full Name *</label>
+              <input type="text" class="form-control" id="customerName" placeholder="Enter your full name" required>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="customerContact" class="form-label">Contact Number *</label>
+              <input type="text" class="form-control" id="customerContact" placeholder="e.g. 09123456789" required>
+            </div>
+          </div>
+          
+          <div class="mb-3">
+            <label for="customerAddress" class="form-label">Complete Delivery Address *</label>
+            <textarea class="form-control" id="customerAddress" rows="3" placeholder="Enter your complete delivery address (Street, Barangay, City, Province)" required></textarea>
+          </div>
+          
+          <div class="mb-3">
+            <label for="paymentMethod" class="form-label">Payment Method *</label>
+            <select class="form-select" id="paymentMethod" required>
+              <option value="" disabled selected>Select payment method</option>
+              <option value="Cash on Delivery">Cash on Delivery</option>
+              <option value="Credit Card">Credit Card</option>
+              <option value="GCash">GCash</option>
+              <option value="PayPal">PayPal</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+            </select>
+          </div>
+          
+          <div class="mb-3">
+            <label for="orderNotes" class="form-label">Order Notes (Optional)</label>
+            <textarea class="form-control" id="orderNotes" rows="2" placeholder="Any special instructions for your order..."></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="fa-solid fa-xmark me-1"></i> Cancel</button>
+        <button type="button" class="btn btn-success" onclick="proceedToOrderSummary()"><i class="fa-solid fa-arrow-right me-1"></i> Proceed to Order Summary</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  // Initialize authentication
+  initializeAuth();
+  
+  // Render cart contents
+  renderCart();
+  
+  // Update cart count
+  updateCartCount();
+  
+  // Add event listeners
+  document.getElementById("cartBtn").addEventListener("click", function(e) {
+    e.preventDefault();
+    window.location.href = "cart.html";
+  });
+});
+
+// ===== AUTHENTICATION =====
+function initializeAuth() {
+  const userEmail = localStorage.getItem("userEmail");
+  const userPhoto = localStorage.getItem("userPhoto") || "images/autocare.jpg";
+  const authLink = document.getElementById("auth-link");
+
+  if(userEmail) {
+    authLink.innerHTML = `
+      <div class="dropdown user-dropdown">
+        <a class="dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+          <img src="${userPhoto}" alt="Profile" class="user-photo"> 
+          <span>${userEmail.split('@')[0]}</span>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" href="profile.html"><i class="fa-solid fa-user me-2"></i>My Profile</a></li>
+          <li><a class="dropdown-item" href="ordersum.html"><i class="fa-solid fa-clipboard-list me-2"></i>My Orders</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item text-danger" href="#" id="logout-btn"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a></li>
+        </ul>
+      </div>
+    `;
+    
+    document.getElementById("logout-btn").addEventListener("click", function(e){
+      e.preventDefault();
+      localStorage.removeItem("userEmail");
+      localStorage.removeItem("userPhoto");
+      window.location.href = "login.html";
+    });
+  } else {
+    // If not logged in, redirect to login when trying to checkout
+    document.querySelector('.checkout-btn')?.addEventListener('click', function(e) {
+      if(!localStorage.getItem("userEmail")) {
+        e.preventDefault();
+        showNotification("Please login first to proceed with checkout.", "warning");
+        setTimeout(() => {
+          window.location.href = "login.html";
+        }, 2000);
+      }
+    });
+  }
+}
+
+// ===== CART MANAGEMENT =====
+function renderCart() {
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+  const container = document.getElementById("cartContainer");
+  container.innerHTML = "";
+  
+  // Empty cart message
+  if(cart.length === 0) {
+    container.innerHTML = `
+      <div class="cart-empty">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <h3>Your cart is empty</h3>
+        <p>Looks like you haven't added any items to your cart yet. Start shopping to find amazing auto care products!</p>
+        <a href="shop.html" class="continue-shopping-btn">
+          <i class="fa-solid fa-arrow-left me-2"></i> Continue Shopping
+        </a>
+      </div>
+    `;
+    return;
+  }
+  
+  // Create cart table
+  let table = document.createElement("table");
+  table.className = "table table-bordered cart-table";
+  table.innerHTML = `
+    <thead>
+      <tr>
+        <th style="width: 60px;">Select</th>
+        <th>Product Image</th>
+        <th>Product Name</th>
+        <th>Price</th>
+        <th>Quantity</th>
+        <th>Subtotal</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="cartBody"></tbody>
+  `;
+  container.appendChild(table);
+  
+  // Populate cart items
+  const tbody = document.getElementById("cartBody");
+  cart.forEach((item, index) => {
+    // Ensure quantity is valid
+    item.quantity = item.quantity && item.quantity > 0 ? item.quantity : 1;
+    const subtotal = item.price * item.quantity;
+    
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>
+        <input type="checkbox" class="checkout-select form-check-input" data-index="${index}" checked>
+      </td>
+      <td>
+        <img src="${item.image || 'images/default_product.png'}" alt="${item.name}" class="img-thumbnail">
+      </td>
+      <td class="fw-semibold">${item.name}</td>
+      <td class="fw-bold">₱${parseFloat(item.price).toFixed(2)}</td>
+      <td>
+        <div class="quantity-controls">
+          <button class="btn btn-sm btn-outline-secondary" onclick="changeQuantity(${index}, -1)">
+            <i class="fa-solid fa-minus"></i>
+          </button>
+          <span class="quantity-display">${item.quantity}</span>
+          <button class="btn btn-sm btn-outline-secondary" onclick="changeQuantity(${index}, 1)">
+            <i class="fa-solid fa-plus"></i>
+          </button>
+        </div>
+      </td>
+      <td class="fw-bold text-primary">₱${subtotal.toFixed(2)}</td>
+      <td>
+        <button class="remove-btn" onclick="removeItem(${index})">
+          <i class="fa-solid fa-trash-can me-2"></i> Remove
+        </button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+  
+  // Add cart footer with total and checkout button
+  const footer = document.createElement("div");
+  footer.className = "cart-footer d-flex justify-content-between align-items-center";
+  footer.innerHTML = `
+    <div>
+      <h4 class="cart-total">Total Amount: <span class="cart-total-price" id="cartTotal">₱0.00</span></h4>
+      <p class="text-muted mb-0"><i class="fa-solid fa-circle-info me-1"></i> Select items you want to checkout</p>
+    </div>
+    <div>
+      <button class="checkout-btn" onclick="openCheckoutForm()" id="checkoutButton">
+        <i class="fa-solid fa-credit-card me-2"></i> Proceed to Checkout
+      </button>
+    </div>
+  `;
+  container.appendChild(footer);
+  
+  // Add event listeners to checkboxes
+  document.querySelectorAll(".checkout-select").forEach(checkbox => {
+    checkbox.addEventListener("change", function() {
+      updateTotal();
+      updateCheckoutButton();
+    });
+  });
+  
+  // Initial calculations
+  updateTotal();
+  updateCheckoutButton();
+  
+  // Save cart to localStorage
+  localStorage.setItem("cart", JSON.stringify(cart));
+}
+
+function updateTotal() {
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+  let checkboxes = document.querySelectorAll(".checkout-select:checked");
+  let total = 0;
+  
+  checkboxes.forEach(cb => {
+    const index = parseInt(cb.getAttribute("data-index"));
+    const item = cart[index];
+    if(item) {
+      total += item.price * item.quantity;
+    }
+  });
+  
+  document.getElementById("cartTotal").textContent = `₱${total.toFixed(2)}`;
+}
+
+function updateCheckoutButton() {
+  let checkboxes = document.querySelectorAll(".checkout-select:checked");
+  const checkoutButton = document.getElementById("checkoutButton");
+  
+  if(checkboxes.length === 0) {
+    checkoutButton.disabled = true;
+    checkoutButton.innerHTML = '<i class="fa-solid fa-ban me-2"></i> Select Items First';
+  } else {
+    checkoutButton.disabled = false;
+    checkoutButton.innerHTML = '<i class="fa-solid fa-credit-card me-2"></i> Proceed to Checkout';
+  }
+}
+
+function openCheckoutForm() {
+  // Check if user is logged in
+  if(!localStorage.getItem("userEmail")) {
+    showNotification("Please login first to proceed with checkout.", "warning");
+    setTimeout(() => {
+      window.location.href = "login.html";
+    }, 2000);
+    return;
+  }
+  
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+  const selectedIndexes = Array.from(document.querySelectorAll(".checkout-select:checked"))
+                              .map(cb => parseInt(cb.getAttribute("data-index")));
+  
+  if(selectedIndexes.length === 0) {
+    showNotification("Please select at least one item to checkout!", "warning");
+    return;
+  }
+  
+  // Build checkout preview
+  let preview = `
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Product</th>
+            <th>Qty</th>
+            <th>Price</th>
+            <th>Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>`;
+  
+  let total = 0;
+  selectedIndexes.forEach(index => {
+    const item = cart[index];
+    const subtotal = item.price * item.quantity;
+    total += subtotal;
+    
+    preview += `
+      <tr>
+        <td>
+          <div class="d-flex align-items-center">
+            <img src="${item.image || 'images/default_product.png'}" width="45" height="45" class="me-3 rounded" style="border: 2px solid #e5e7ff;">
+            <span class="fw-medium">${item.name}</span>
+          </div>
+        </td>
+        <td>${item.quantity}</td>
+        <td>₱${parseFloat(item.price).toFixed(2)}</td>
+        <td class="fw-bold text-primary">₱${subtotal.toFixed(2)}</td>
+      </tr>`;
+  });
+  
+  preview += `
+        </tbody>
+      </table>
+    </div>
+    <div class="mt-3 p-3 bg-light border-top">
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="fw-bold">Total Amount:</span>
+        <span class="fs-4 fw-bold text-primary">₱${total.toFixed(2)}</span>
+      </div>
+    </div>`;
+  
+  document.getElementById("checkoutItemsPreview").innerHTML = preview;
+  
+  // Pre-fill form if customer info exists
+  const savedInfo = JSON.parse(localStorage.getItem("customerInfo")) || {};
+  document.getElementById("customerName").value = savedInfo.name || "";
+  document.getElementById("customerAddress").value = savedInfo.address || "";
+  document.getElementById("customerContact").value = savedInfo.contact || "";
+  document.getElementById("paymentMethod").value = savedInfo.paymentMethod || "";
+  
+  // Show modal
+  const checkoutModal = new bootstrap.Modal(document.getElementById("checkoutFormModal"));
+  checkoutModal.show();
+}
+
+function proceedToOrderSummary() {
+  // Get form values
+  const name = document.getElementById("customerName").value.trim();
+  const address = document.getElementById("customerAddress").value.trim();
+  const contact = document.getElementById("customerContact").value.trim();
+  const paymentMethod = document.getElementById("paymentMethod").value;
+  const orderNotes = document.getElementById("orderNotes").value.trim();
+  
+  // Validation
+  if(!name || !address || !contact || !paymentMethod) {
+    showNotification("Please fill in all required fields (marked with *)", "warning");
+    return;
+  }
+  
+  // Validate contact number (basic validation)
+  if(contact.length < 10 || contact.length > 15) {
+    showNotification("Please enter a valid contact number (10-15 digits)", "warning");
+    return;
+  }
+  
+  // Validate name
+  if(name.length < 2) {
+    showNotification("Please enter a valid name", "warning");
+    return;
+  }
+  
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+  const selectedIndexes = Array.from(document.querySelectorAll(".checkout-select:checked"))
+                              .map(cb => parseInt(cb.getAttribute("data-index")));
+  
+  if(selectedIndexes.length === 0) {
+    showNotification("No items selected for checkout!", "warning");
+    return;
+  }
+  
+  // Prepare order data for order summary
+  const orderData = {
+    customer: {
+      name: name,
+      address: address,
+      contact: contact
+    },
+    paymentMethod: paymentMethod,
+    orderNotes: orderNotes,
+    items: [],
+    total: 0,
+    date: new Date().toLocaleString(),
+    status: "Pending",
+    orderId: "ORD" + Date.now() + Math.floor(Math.random() * 1000)
+  };
+  
+  // Add selected items to order data
+  selectedIndexes.forEach(index => {
+    const item = cart[index];
+    if(item) {
+      orderData.items.push({
+        name: item.name,
+        price: item.price,
+        quantity: item.quantity,
+        image: item.image || 'images/default_product.png',
+        subtotal: item.price * item.quantity
+      });
+      
+      orderData.total += item.price * item.quantity;
+    }
+  });
+  
+  // Save order data to localStorage (this will be used by ordersum.html)
+  localStorage.setItem("currentOrder", JSON.stringify(orderData));
+  
+  // Save customer info for future use
+  localStorage.setItem("customerInfo", JSON.stringify({
+    name: name,
+    address: address,
+    contact: contact,
+    paymentMethod: paymentMethod
+  }));
+  
+  // Remove purchased items from cart
+  // Sort indexes in descending order to avoid re-indexing issues
+  selectedIndexes.sort((a, b) => b - a).forEach(index => {
+    cart.splice(index, 1);
+  });
+  
+  localStorage.setItem("cart", JSON.stringify(cart));
+  
+  // Close modal
+  bootstrap.Modal.getInstance(document.getElementById("checkoutFormModal")).hide();
+  
+  // Show success notification
+  showNotification("Order placed successfully! Redirecting to order summary...", "success");
+  
+  // Update cart count immediately
+  updateCartCount();
+  
+  // Redirect to order summary page after a short delay
+  setTimeout(() => {
+    window.location.href = "ordersum.html";
+  }, 1500);
+}
+
+function changeQuantity(index, delta) {
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+  
+  if(cart[index]) {
+    cart[index].quantity = cart[index].quantity || 1;
+    cart[index].quantity += delta;
+    
+    if(cart[index].quantity <= 0) {
+      if(confirm("Remove this item from cart?")) {
+        cart.splice(index, 1);
+        showNotification("Item removed from cart", "info");
+      } else {
+        cart[index].quantity = 1;
+      }
+    }
+    
+    localStorage.setItem("cart", JSON.stringify(cart));
+    renderCart();
+    updateCartCount();
+  }
+}
+
+function removeItem(index) {
+  if(!confirm("Are you sure you want to remove this item from your cart?")) {
+    return;
+  }
+  
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+  const removedItem = cart[index];
+  cart.splice(index, 1);
+  localStorage.setItem("cart", JSON.stringify(cart));
+  
+  // Show notification
+  showNotification(`"${removedItem.name}" removed from cart`, "info");
+  
+  renderCart();
+  updateCartCount();
+}
+
+function updateCartCount() {
+  const cart = JSON.parse(localStorage.getItem("cart")) || [];
+  const totalItems = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+  document.getElementById("cartCount").textContent = totalItems;
+}
+
+// Enhanced notification function
+function showNotification(message, type = "info") {
+  // Remove existing notifications
+  const existingNotifications = document.querySelectorAll('.notification');
+  existingNotifications.forEach(notification => {
+    notification.remove();
+  });
+  
+  // Create notification element
+  const notification = document.createElement("div");
+  notification.className = `notification notification-${type}`;
+  
+  let icon = 'info-circle';
+  switch(type) {
+    case 'success': icon = 'check-circle'; break;
+    case 'warning': icon = 'exclamation-triangle'; break;
+    case 'danger': icon = 'times-circle'; break;
+    default: icon = 'info-circle';
+  }
+  
+  notification.innerHTML = `
+    <i class="fa-solid fa-${icon} fa-xl"></i>
+    <div class="flex-grow-1">
+      <div class="fw-bold">${type.charAt(0).toUpperCase() + type.slice(1)}</div>
+      <div class="small">${message}</div>
+    </div>
+    <button type="button" class="btn-close" onclick="this.parentElement.remove()"></button>
+  `;
+  
+  document.body.appendChild(notification);
+  
+  // Auto remove after 4 seconds
+  setTimeout(() => {
+    if(notification.parentNode) {
+      notification.remove();
+    }
+  }, 4000);
+}
+</script>
+</body>
+</html>

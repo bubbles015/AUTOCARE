@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Book Appointment | AutoCare</title>
+
+  <!-- Bootstrap & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --ac-primary:#0d6efd; --ac-primary-100:#cfe2ff; --ac-dark:#0b1530; --ac-muted:#6c757d;
+      --ac-success:#198754; --ac-surface:#ffffff; --ac-bg:#f6f8fb; --ac-border:#e9ecef; --rail:#e9eef8;
+    }
+    *{box-sizing:border-box}
+    body{background:var(--ac-bg);font-family:'Poppins',sans-serif;color:#222;overflow-x:hidden;min-height:100vh;margin:0}
+
+    /* Navbar */
+    .navbar{background:var(--ac-primary);box-shadow:0 2px 6px rgba(13,110,253,.15)}
+    .navbar-brand{color:#fff!important;font-weight:700;letter-spacing:.2px}
+    .navbar-brand i{margin-right:.5rem}
+    .nav-link{color:#fff!important;font-weight:500;opacity:.95}
+    .nav-link:hover{opacity:1}
+    .btn-login{background:#fff;color:var(--ac-primary);border-radius:999px;padding:.45rem 1rem;font-weight:600}
+    .user-photo{width:35px;height:35px;border-radius:50%;object-fit:cover;margin-right:.5rem}
+
+    /* Page wrapper - centered with max width */
+    .page-wrap{margin:110px auto 60px;padding:0 20px;max-width:1100px;width:100%}
+    .page-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem}
+    .page-title h1{font-size:32px;font-weight:700;margin:0;color:var(--ac-dark)}
+    .step-indicator{font-size:13px;color:var(--ac-muted)}
+    .progress-thin{height:8px;background:var(--rail);border-radius:8px;overflow:hidden;margin:10px 0 28px}
+    .bar{height:100%;background:linear-gradient(90deg,var(--ac-primary),#5aa2ff);width:70%;transition:width .4s ease}
+
+    .section-title{text-align:center;margin:6px 0 22px}
+    .section-title h2{font-size:24px;font-weight:700;color:var(--ac-dark)}
+
+    .content-card{background:var(--ac-surface);border:1px solid var(--ac-border);border-radius:14px;padding:22px;margin-bottom:26px}
+
+    .form-label{font-weight:600;font-size:14px;margin-bottom:6px}
+    .form-select,.form-control{padding:.7rem .9rem;border-radius:10px;border:1px solid var(--ac-border)}
+
+    .btn-secondary-pill{padding:.9rem 1.4rem;border-radius:999px;font-weight:700;border:none}
+    .btn-secondary-pill{background:#0f1a49;color:#fff}
+    .btn-secondary-pill:hover{opacity:.9}
+    .back-btn{background:#ffd84d;color:#000}
+    .back-btn:hover{background:#ffc107}
+
+    /* Disabled states */
+    .btn-secondary-pill:disabled{
+      opacity:.6;
+      cursor:not-allowed;
+    }
+
+    footer{background:var(--ac-primary);color:#fff;text-align:center;padding:16px 0;margin-top:50px}
+
+    /* Calendar styles */
+    .calendar{
+      max-width:320px;
+      background:#fff;
+      border:1px solid var(--ac-border);
+      border-radius:12px;
+      padding:12px 12px 10px;
+    }
+    .cal-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:6px;
+      font-size:14px;
+      font-weight:600;
+    }
+    .cal-nav-btn{
+      border:none;
+      background:transparent;
+      padding:2px 6px;
+      cursor:pointer;
+      font-size:16px;
+      line-height:1;
+    }
+    .cal-nav-btn:focus{outline:none}
+    .cal-weekdays{
+      display:grid;
+      grid-template-columns:repeat(7,1fr);
+      font-size:11px;
+      text-align:center;
+      margin-bottom:4px;
+      color:var(--ac-muted);
+    }
+    .cal-weekdays span{padding:2px 0}
+    .cal-grid{
+      display:grid;
+      grid-template-columns:repeat(7,1fr);
+      gap:2px;
+      font-size:13px;
+    }
+    .cal-cell{
+      height:32px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border-radius:6px;
+      cursor:pointer;
+      user-select:none;
+    }
+    .cal-cell.empty{
+      cursor:default;
+    }
+    .cal-cell.disabled{
+      cursor:not-allowed;
+      color:#adb5bd;
+    }
+    .cal-cell.available{
+      background:#d4edda;
+      color:#155724;
+    }
+    .cal-cell.full{
+      background:#f8d7da;
+      color:#721c24;
+    }
+    .cal-cell.available:hover{
+      filter:brightness(0.95);
+    }
+    .cal-cell.full:hover{
+      filter:brightness(0.97);
+    }
+    .cal-cell.selected{
+      outline:2px solid #0d6efd;
+      outline-offset:1px;
+      font-weight:700;
+    }
+
+    .calendar-legend{
+      font-size:11px;
+      margin-top:6px;
+    }
+    .legend-box{
+      display:inline-block;
+      width:14px;
+      height:10px;
+      border-radius:3px;
+      margin-right:4px;
+    }
+    .legend-available{background:#d4edda}
+    .legend-full{background:#f8d7da}
+    .legend-disabled{background:#e9ecef}
+
+    /* Time list */
+    .time-row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      width:100%;
+      max-width:420px;
+      padding:4px 0;
+      border-bottom:1px solid #f1f3f5;
+      font-size:14px;
+    }
+    .time-row:last-child{
+      border-bottom:none;
+    }
+    .time-row.disabled{
+      opacity:.5;
+      cursor:not-allowed;
+    }
+    .time-left{
+      color:#198754;
+      font-weight:600;
+      font-size:13px;
+      white-space:nowrap;
+    }
+    .time-left.full{
+      color:#dc3545;
+    }
+
+    /* Order summary */
+    .order-summary{
+      background:#f8f9fa;
+      border:1px solid var(--ac-border);
+      border-radius:12px;
+      padding:16px;
+      margin-bottom:20px;
+    }
+    .order-item{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:10px 0;
+      border-bottom:1px solid #eee;
+    }
+    .order-item:last-child{border-bottom:none}
+    .order-total{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding-top:12px;
+      margin-top:12px;
+      border-top:2px solid var(--ac-border);
+      font-weight:700;
+      font-size:18px;
+    }
+
+    /* Loading overlay */
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      display: none;
+    }
+
+    /* Slot counter badge */
+    .slot-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 10px;
+      background: #e8f4ff;
+      color: #0d6efd;
+      font-weight: 600;
+    }
+
+    .slot-badge.full {
+      background: #f8d7da;
+      color: #dc3545;
+    }
+
+    /* Slot indicator */
+    .slot-indicator {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-left: 5px;
+    }
+    .slot-indicator.available {
+      background: #d4edda;
+      color: #155724;
+    }
+    .slot-indicator.full {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    @media (min-width:1200px){
+      .page-wrap{max-width:1200px}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="text-center">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <p class="mt-2">Checking availability...</p>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg fixed-top">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="index.html"><i class="fa-solid fa-car"></i> AutoCare</a>
+      <button class="navbar-toggler bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto align-items-center">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+          <li class="nav-item"><a class="nav-link" href="shop.html">Shop</a></li>
+          <li class="nav-item"><a class="nav-link" href="Booklist.html">Booklist</a></li>
+
+          <li class="nav-item dropdown" id="userDropdown" style="display:none;">
+            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+              <img id="userPhoto" src="" alt="User Photo" class="user-photo"><span id="userEmail"></span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="profile.html">Profile</a></li>
+              <li><a class="dropdown-item" href="#" id="logoutBtn">Logout</a></li>
+            </ul>
+          </li>
+          <li class="nav-item" id="loginNav"><a href="login.html" class="btn btn-login ms-2">Login</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Header + Main centered container -->
+  <div class="page-wrap">
+    <div class="page-title">
+      <h1>BOOK A SERVICE</h1>
+      <div class="step-indicator" id="stepText">Step 2 of 3</div>
+    </div>
+    <div class="progress-thin"><div class="bar" id="progressBar"></div></div>
+    <div class="section-title"><h2 id="sectionTitle">APPOINTMENT</h2></div>
+
+    <!-- Order Summary -->
+    <div class="order-summary" id="orderSummary">
+      <!-- Order items will be loaded here -->
+    </div>
+
+    <div class="content-card">
+      <h6 class="mb-3">Where are you located?</h6>
+
+      <!-- REGION selector: default to CALABARZON but loaded from Firestore -->
+      <div class="row g-3 mb-3">
+        <div class="col-md-4">
+          <label class="form-label">Region <span class="text-danger">*</span></label>
+          <select id="regionSelect" class="form-select" required></select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Province <span class="text-danger">*</span></label>
+          <select id="provinceSelect" class="form-select" required></select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">City/Municipality <span class="text-danger">*</span></label>
+          <select id="citySelect" class="form-select" required disabled></select>
+        </div>
+        <div class="col-md-4 mt-3">
+          <label class="form-label">Barangay <span class="text-danger">*</span></label>
+          <select id="barangaySelect" class="form-select" required disabled></select>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-card">
+      <h6 class="mb-2">When do you need the service?</h6>
+
+      <div class="d-flex gap-4">
+        <!-- LEFT SIDE: CALENDAR -->
+        <div style="width: 300px;">
+          <div id="calendar" class="calendar mb-2"></div>
+          <div class="calendar-legend">
+            <span class="legend-box legend-available"></span>Available
+            <span class="ms-3 legend-box legend-full"></span>Fully Booked
+            <span class="ms-3 legend-box legend-disabled"></span>Not Selectable
+          </div>
+          <div class="mt-2">
+            <small class="text-muted"><i class="fas fa-info-circle"></i> Each day has limited slots. Book early to secure your spot.</small>
+          </div>
+        </div>
+
+        <!-- RIGHT SIDE: TIME SLOTS -->
+        <div style="flex: 1;">
+          <div class="mt-3 fw-semibold small">Time</div>
+          <div class="d-flex flex-column mt-1" id="timeChips"></div>
+
+          <div id="noTechNote" class="text-danger small mt-2" style="display:none;">
+            Fully booked (no technicians). Please try another day or add technicians in the Admin page.
+          </div>
+
+          <!-- Available Slots Counter -->
+          <div id="slotCounter" class="alert alert-info p-2 mt-3" style="display:none;">
+            <div class="d-flex align-items-center justify-content-between">
+              <span>
+                <i class="fas fa-users me-1"></i>
+                <span id="availableTechsCount">0</span> technicians available at <strong id="selectedTimeDisplay"></strong>
+              </span>
+              <span class="slot-badge" id="slotBadge">
+                <i class="fas fa-calendar-check"></i>
+                <span id="slotCount">0/0</span> slots
+              </span>
+            </div>
+          </div>
+
+          <div class="form-check mt-3">
+            <input class="form-check-input" type="checkbox" id="earlyReq">
+            <label class="form-check-label" for="earlyReq">Request an earlier time slot</label>
+            <div class="text-muted small">If you need service earlier than the available time slots</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-card">
+      <h6 class="mb-3">Personal Information</h6>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">First Name <span class="text-danger">*</span></label>
+          <input id="fn" class="form-control" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Last Name <span class="text-danger">*</span></label>
+          <input id="ln" class="form-control" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Contact Number</label>
+          <input id="contact" class="form-control">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Email <span class="text-danger">*</span></label>
+          <input id="email" class="form-control" required>
+        </div>
+        <div class="col-12">
+          <label class="form-label">House #, street, village/subdivision <span class="text-danger">*</span></label>
+          <input id="addr" class="form-control" required>
+        </div>
+        <div class="col-12">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="billCompany">
+            <label class="form-check-label" for="billCompany">Bill to company? (Optional)</label>
+          </div>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Nearest landmark or pin location <span class="text-danger">*</span></label>
+          <input id="landmark" class="form-control" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Property Type</label>
+          <select class="form-select" id="propType">
+            <option selected disabled value="">Select Property Type</option>
+            <option>Office Building</option><option>House</option><option>Condo</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Do you have an available parking space? <span class="text-danger">*</span></label>
+          <select id="parking" class="form-select" required>
+            <option selected disabled value="">Select Parking Option</option>
+            <option>Yes, I have an uncovered parking space</option>
+            <option>No, street parking only</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between mt-4">
+        <button class="btn btn-secondary-pill back-btn" id="backBtn" type="button" onclick="goBackToStep1()">Back</button>
+        <button class="btn btn-secondary-pill" id="proceedBtn" type="button" disabled onclick="proceedToStep3()">Proceed To Checkout</button>
+      </div>
+    </div>
+  </div>
+
+  <footer><p class="mb-0">&copy; 2025 AutoCare. All Rights Reserved.</p></footer>
+
+  <!-- Firebase (compat) SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    /*******************************
+     * FIRESTORE CONFIGURATION
+     *******************************/
+    const firebaseConfig = {
+      apiKey: "AIzaSyA9dn9nUJUyx7KZJUS8c3tIJclSOCW0bvM",
+      authDomain: "autocare-37d2e.firebaseapp.com",
+      databaseURL: "https://autocare-37d2e-default-rtdb.firebaseio.com",
+      projectId: "autocare-37d2e",
+      storageBucket: "autocare-37d2e.firebasestorage.app",
+      messagingSenderId: "307253017906",
+      appId: "1:307253017906:web:0c16f4ef599d2a5f5dab2b",
+      measurementId: "G-2DGC41123L"
+    };
+
+    // Initialize Firebase
+    let db = null;
+    try{
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+      console.log('Firestore initialized (compat)');
+    }catch(err){
+      console.warn('Firebase not initialized — falling back to local data. Error:', err);
+    }
+
+    /* ========= APPOINTMENT STORAGE SYSTEM ========= */
+    const APPOINTMENTS_KEY = 'autocare_appointments';
+    const MAX_TECHNICIANS_PER_SLOT = 3; // Maximum technicians available per time slot
+    const TIME_SLOTS = ["9:00 AM","1:00 PM","3:00 PM"];
+    
+    // Initialize appointments storage if not exists
+    function initAppointmentsStorage() {
+      if (!localStorage.getItem(APPOINTMENTS_KEY)) {
+        localStorage.setItem(APPOINTMENTS_KEY, JSON.stringify([]));
+      }
+    }
+    
+    // Get all appointments
+    function getAllAppointments() {
+      try {
+        const appointments = localStorage.getItem(APPOINTMENTS_KEY);
+        return JSON.parse(appointments) || [];
+      } catch (error) {
+        console.error('Error reading appointments:', error);
+        return [];
+      }
+    }
+    
+    // Save appointments
+    function saveAppointments(appointments) {
+      try {
+        localStorage.setItem(APPOINTMENTS_KEY, JSON.stringify(appointments));
+        return true;
+      } catch (error) {
+        console.error('Error saving appointments:', error);
+        return false;
+      }
+    }
+    
+    // Add new appointment
+    function addAppointment(appointmentData) {
+      try {
+        const appointments = getAllAppointments();
+        appointmentData.id = Date.now().toString() + Math.random().toString(36).substr(2, 9);
+        appointmentData.createdAt = new Date().toISOString();
+        appointmentData.status = 'Pending';
+        appointments.push(appointmentData);
+        const success = saveAppointments(appointments);
+        
+        // After adding appointment, immediately refresh the availability display
+        if (success) {
+          setTimeout(() => {
+            renderTimeChips();
+            updateSlotCounter();
+            renderCalendar();
+          }, 100);
+        }
+        
+        return success;
+      } catch (error) {
+        console.error('Error adding appointment:', error);
+        return false;
+      }
+    }
+    
+    // Check if slot is available
+    function isSlotAvailable(date, time) {
+      const appointments = getAllAppointments();
+      const bookedCount = appointments.filter(app => {
+        // Check if same date and time, and not cancelled
+        return app.selectedDateYMD === date && app.selectedTimeLabel === time && app.status !== 'Cancelled';
+      }).length;
+      
+      const totalTechs = getTotalAvailableTechnicians();
+      const maxSlots = Math.min(totalTechs, MAX_TECHNICIANS_PER_SLOT);
+      
+      return bookedCount < maxSlots;
+    }
+    
+    // Get available slots count
+    function getAvailableSlots(date, time) {
+      const appointments = getAllAppointments();
+      const bookedCount = appointments.filter(app => {
+        return app.selectedDateYMD === date && app.selectedTimeLabel === time && app.status !== 'Cancelled';
+      }).length;
+      
+      const totalTechs = getTotalAvailableTechnicians();
+      const maxSlots = Math.min(totalTechs, MAX_TECHNICIANS_PER_SLOT);
+      const available = Math.max(maxSlots - bookedCount, 0);
+      
+      return {
+        total: maxSlots,
+        booked: bookedCount,
+        available: available,
+        isFullyBooked: available <= 0
+      };
+    }
+    
+    // Get all bookings for a specific date
+    function getBookingsForDate(date) {
+      const appointments = getAllAppointments();
+      return appointments.filter(app => {
+        return app.selectedDateYMD === date && app.status !== 'Cancelled';
+      });
+    }
+
+    /* ========= Auth UI ========= */
+    document.addEventListener('DOMContentLoaded', function(){
+      // Initialize appointments storage
+      initAppointmentsStorage();
+      
+      const userEmail = localStorage.getItem('userEmail');
+      const userPhoto = localStorage.getItem('userPhoto');
+      if (userEmail){
+        document.getElementById('userDropdown').style.display='block';
+        document.getElementById('loginNav').style.display='none';
+        document.getElementById('userEmail').textContent=userEmail;
+        document.getElementById('userPhoto').src=userPhoto||'https://via.placeholder.com/35';
+        
+        // Auto-fill email if logged in
+        document.getElementById('email').value = userEmail;
+      }
+      document.getElementById('logoutBtn')?.addEventListener('click',e=>{e.preventDefault(); localStorage.removeItem('userEmail'); localStorage.removeItem('userPhoto'); location.href='index.html';});
+      
+      // Load order summary
+      loadOrderSummary();
+      
+      // Check if coming from estimate
+      checkIfFromEstimate();
+    });
+
+    function checkIfFromEstimate() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const fromEstimate = urlParams.get('fromEstimate');
+      
+      if (fromEstimate) {
+        // Pre-fill data from estimate if available
+        const estimateData = JSON.parse(localStorage.getItem('estimateData') || '{}');
+        if (estimateData.car) {
+          // You can pre-fill vehicle info or other fields here
+          console.log('Coming from estimate with vehicle:', estimateData.car);
+        }
+      }
+    }
+
+    /* ========= Order Summary ========= */
+    function loadOrderSummary() {
+      const cart = JSON.parse(localStorage.getItem('serviceCart')) || {};
+      const vehicleDetails = JSON.parse(localStorage.getItem('vehicleDetails')) || {};
+      
+      const orderSummary = document.getElementById('orderSummary');
+      
+      if (Object.keys(cart).length === 0) {
+        orderSummary.innerHTML = '<div class="text-center py-3"><p>No services selected. Please go back to step 1.</p></div>';
+        return;
+      }
+      
+      let html = '<h6 class="mb-3">Your Order Summary</h6>';
+      let subtotal = 0;
+      
+      Object.values(cart).forEach(item => {
+        const itemTotal = item.price * item.quantity;
+        subtotal += itemTotal;
+        
+        html += `
+          <div class="order-item">
+            <div>
+              <div class="fw-semibold">${item.name}</div>
+              <div class="small text-muted">${item.quantity}x @ ₱${item.price.toLocaleString()}</div>
+            </div>
+            <div class="fw-semibold">₱${itemTotal.toLocaleString()}</div>
+          </div>
+        `;
+      });
+      
+      // Add vehicle info if available
+      if (vehicleDetails.car) {
+        html += `
+          <div class="order-item">
+            <div class="small text-muted">Vehicle</div>
+            <div class="small">${vehicleDetails.car} • ${vehicleDetails.year} • ${vehicleDetails.fuel} • ${vehicleDetails.transmission}</div>
+          </div>
+        `;
+      }
+      
+      html += `
+        <div class="order-total">
+          <span>Total:</span>
+          <span>₱${subtotal.toLocaleString()}</span>
+        </div>
+      `;
+      
+      orderSummary.innerHTML = html;
+    }
+
+    /* ========= Navigation ========= */
+    function goBackToStep1() {
+      window.location.href = 'step1-service.html';
+    }
+
+    function proceedToStep3() {
+      if (!validateStep2()) {
+        alert('Please fill in all required fields and select an appointment time.');
+        return;
+      }
+      
+      // Check if selected slot is still available
+      if (!isSlotAvailable(selectedDateYMD, selectedTimeLabel)) {
+        alert('Sorry, this time slot is no longer available. Please select another time.');
+        renderTimeChips(); // Refresh time slots
+        updateSlotCounter();
+        return;
+      }
+      
+      // Get the availability before booking
+      const availabilityBefore = getAvailableSlots(selectedDateYMD, selectedTimeLabel);
+      
+      // Create appointment data
+      const appointmentData = {
+        // Location details
+        region: document.getElementById('regionSelect').value,
+        province: document.getElementById('provinceSelect').value,
+        city: document.getElementById('citySelect').value,
+        barangay: document.getElementById('barangaySelect').value,
+        
+        // Appointment time
+        selectedDateYMD: selectedDateYMD,
+        selectedDate: formatDateForDisplay(selectedDateYMD),
+        selectedTimeLabel: selectedTimeLabel,
+        
+        // Service details
+        services: JSON.parse(localStorage.getItem('serviceCart')) || {},
+        vehicleDetails: JSON.parse(localStorage.getItem('vehicleDetails')) || {},
+        
+        // Personal information
+        firstName: document.getElementById('fn').value,
+        lastName: document.getElementById('ln').value,
+        contact: document.getElementById('contact').value,
+        email: document.getElementById('email').value,
+        address: document.getElementById('addr').value,
+        landmark: document.getElementById('landmark').value,
+        propertyType: document.getElementById('propType').value,
+        parking: document.getElementById('parking').value,
+        earlyRequest: document.getElementById('earlyReq').checked,
+        billCompany: document.getElementById('billCompany').checked,
+        
+        // Availability tracking
+        bookedSlots: availabilityBefore.booked + 1,
+        totalSlots: availabilityBefore.total,
+        
+        // Payment info (to be added in step 3)
+        paymentMethod: '',
+        paymentStatus: 'Pending',
+        
+        // Tracking
+        createdAt: new Date().toISOString()
+      };
+      
+      console.log('Saving appointment data:', appointmentData);
+      
+      // Save to appointments storage
+      const success = addAppointment(appointmentData);
+      
+      if (success) {
+        // Save to localStorage for step 3
+        localStorage.setItem('appointmentDetails', JSON.stringify(appointmentData));
+        
+        // Show success message with slot info
+        alert(`Booking confirmed! You have successfully booked a slot for ${formatDateForDisplay(selectedDateYMD)} at ${selectedTimeLabel}. Slots remaining: ${availabilityBefore.available - 1}/${availabilityBefore.total}`);
+        
+        // Navigate to step 3
+        window.location.href = 'step3-checkout.html';
+      } else {
+        alert('Error saving appointment. Please try again.');
+      }
+    }
+    
+    function formatDateForDisplay(ymd) {
+      const [year, month, day] = ymd.split('-');
+      const monthNames = ["January", "February", "March", "April", "May", "June",
+                         "July", "August", "September", "October", "November", "December"];
+      return `${monthNames[parseInt(month)-1]} ${parseInt(day)}, ${year}`;
+    }
+
+    /* ========= Slot Management System ========= */
+    let selectedDateYMD = null;
+    let selectedTimeLabel = null;
+    let currentMonthDate = new Date();
+    currentMonthDate.setDate(1);
+
+    // Function to get all hired technicians
+    function getAllHiredTechnicians() {
+      try {
+        const mechanicApplications = JSON.parse(localStorage.getItem('mechanic_applications')) || [];
+        return mechanicApplications.filter(app => app.status === 'hired');
+      } catch (error) {
+        console.error('Error getting hired technicians:', error);
+        return [];
+      }
+    }
+
+    // Function to get total available technicians (hired technicians count)
+    function getTotalAvailableTechnicians() {
+      const hiredTechs = getAllHiredTechnicians();
+      console.log(`Total hired technicians: ${hiredTechs.length}`);
+      return hiredTechs.length;
+    }
+
+    // Function to check if a date has any availability
+    function hasAnyAvailability(date) {
+      const hasAvailability = TIME_SLOTS.some(slot => {
+        const availability = getAvailableSlots(date, slot);
+        console.log(`Date ${date}, Slot ${slot}: ${availability.available} available out of ${availability.total}`);
+        return availability.available > 0;
+      });
+      console.log(`Date ${date} has any availability: ${hasAvailability}`);
+      return hasAvailability;
+    }
+
+    // Function to update slot counter display
+    function updateSlotCounter() {
+      const slotCounter = document.getElementById('slotCounter');
+      const slotBadge = document.getElementById('slotBadge');
+      const slotCount = document.getElementById('slotCount');
+      const availableTechsCount = document.getElementById('availableTechsCount');
+      const selectedTimeDisplay = document.getElementById('selectedTimeDisplay');
+      
+      if (!selectedDateYMD || !selectedTimeLabel) {
+        slotCounter.style.display = 'none';
+        return;
+      }
+      
+      const availability = getAvailableSlots(selectedDateYMD, selectedTimeLabel);
+      
+      console.log(`Slot counter update: ${selectedDateYMD} ${selectedTimeLabel} - ${availability.available}/${availability.total} slots`);
+      
+      // Update display
+      selectedTimeDisplay.textContent = selectedTimeLabel;
+      availableTechsCount.textContent = availability.available;
+      slotCount.textContent = `${availability.available}/${availability.total}`;
+      
+      // Update badge styling
+      if (availability.isFullyBooked) {
+        slotBadge.className = 'slot-badge full';
+        slotBadge.innerHTML = `<i class="fas fa-ban"></i> <span id="slotCount">FULL</span>`;
+      } else {
+        slotBadge.className = 'slot-badge';
+        slotBadge.innerHTML = `<i class="fas fa-calendar-check"></i> <span id="slotCount">${availability.available}/${availability.total}</span>`;
+      }
+      
+      // Show/hide counter
+      slotCounter.style.display = 'block';
+    }
+
+    /* ========= Calendar ========= */
+    const calendarEl = document.getElementById('calendar');
+    const timeChips = document.getElementById('timeChips');
+    const noTechNote = document.getElementById('noTechNote');
+
+    function renderCalendar(){
+      showLoading();
+      
+      setTimeout(() => {
+        const year = currentMonthDate.getFullYear();
+        const month = currentMonthDate.getMonth();
+        const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+        const firstDay = new Date(year, month, 1);
+        const startWeekday = firstDay.getDay();
+        const daysInMonth = new Date(year, month+1, 0).getDate();
+
+        const today = new Date();
+        today.setHours(0,0,0,0);
+
+        let html = `
+          <div class="cal-header">
+            <button type="button" class="cal-nav-btn cal-prev">&laquo;</button>
+            <div>${monthNames[month]} ${year}</div>
+            <button type="button" class="cal-nav-btn cal-next">&raquo;</button>
+          </div>
+          <div class="cal-weekdays">
+            <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+          </div>
+          <div class="cal-grid">
+        `;
+
+        for(let i=0;i<startWeekday;i++){
+          html += `<div class="cal-cell empty"></div>`;
+        }
+
+        for(let d=1; d<=daysInMonth; d++){
+          const cellDate = new Date(year, month, d);
+          cellDate.setHours(0,0,0,0);
+          const y = cellDate.getFullYear();
+          const m = String(cellDate.getMonth()+1).padStart(2,'0');
+          const day = String(cellDate.getDate()).padStart(2,'0');
+          const ymd = `${y}-${m}-${day}`;
+
+          const isPast = cellDate < today;
+          const anyAvail = hasAnyAvailability(ymd);
+
+          let cls = 'cal-cell';
+          if(isPast){
+            cls += ' disabled';
+          }else if(!anyAvail){
+            cls += ' full';
+          }else{
+            cls += ' available';
+          }
+
+          if (ymd === selectedDateYMD){
+            cls += ' selected';
+          }
+
+          html += `<div class="${cls}" data-ymd="${ymd}">${d}</div>`;
+        }
+
+        html += `</div>`;
+        calendarEl.innerHTML = html;
+
+        const prevBtn = calendarEl.querySelector('.cal-prev');
+        const nextBtn = calendarEl.querySelector('.cal-next');
+        prevBtn.addEventListener('click', ()=>{
+          currentMonthDate.setMonth(currentMonthDate.getMonth()-1);
+          renderCalendar();
+          renderTimeChips();
+        });
+        nextBtn.addEventListener('click', ()=>{
+          currentMonthDate.setMonth(currentMonthDate.getMonth()+1);
+          renderCalendar();
+          renderTimeChips();
+        });
+
+        calendarEl.querySelectorAll('.cal-cell').forEach(cell=>{
+          const ymd = cell.getAttribute('data-ymd');
+          if(!ymd) return;
+          cell.addEventListener('click', ()=>{
+            if(cell.classList.contains('disabled') || cell.classList.contains('full')) return;
+            selectedDateYMD = ymd;
+            selectedTimeLabel = null;
+            renderCalendar();
+            renderTimeChips();
+            updateSlotCounter();
+          });
+        });
+        
+        hideLoading();
+      }, 300);
+    }
+
+    function timeRangeLabel(label){
+      const map = {
+        "9:00 AM":"09:00-10:00",
+        "1:00 PM":"13:00-14:00",
+        "3:00 PM":"15:00-16:00"
+      };
+      return map[label] || label;
+    }
+
+    function renderTimeChips(){
+      showLoading();
+      
+      setTimeout(() => {
+        // Get hired technicians count
+        const hiredTechnicians = getAllHiredTechnicians();
+        
+        timeChips.innerHTML = '';
+
+        if(!selectedDateYMD){
+          noTechNote.style.display = 'none';
+          timeChips.innerHTML = '<span class="text-muted small">Please select an available date.</span>';
+          validateStep2();
+          updateSlotCounter();
+          hideLoading();
+          return;
+        }
+
+        noTechNote.style.display = (hiredTechnicians.length===0) ? 'block' : 'none';
+
+        TIME_SLOTS.forEach(slot=>{
+          const availability = getAvailableSlots(selectedDateYMD, slot);
+          const disabled = availability.isFullyBooked;
+          const row = document.createElement('label');
+          row.className = 'time-row' + (disabled?' disabled':'');
+          
+          const timeLeftClass = availability.available > 0 ? 'time-left' : 'time-left full';
+          const timeLeftText = availability.available > 0 ? 
+            `${availability.available} slot${availability.available !== 1 ? 's' : ''} available` : 
+            'Fully booked';
+          
+          row.innerHTML = `
+            <span>
+              <input type="radio" class="form-check-input me-2 time-radio" name="timeSlot" value="${slot}" ${disabled?'disabled':''}>
+              <strong>${timeRangeLabel(slot)}</strong>
+              <span class="slot-indicator ${availability.available > 0 ? 'available' : 'full'}">
+                ${availability.available}/${availability.total}
+              </span>
+            </span>
+            <span class="${timeLeftClass}">
+              ${timeLeftText}
+            </span>
+          `;
+          timeChips.appendChild(row);
+        });
+
+        const firstAvailRadio = timeChips.querySelector('input.time-radio:not([disabled])');
+        if(firstAvailRadio){
+          firstAvailRadio.checked = true;
+          selectedTimeLabel = firstAvailRadio.value;
+        }else{
+          selectedTimeLabel = null;
+        }
+        
+        validateStep2();
+        updateSlotCounter();
+        
+        hideLoading();
+      }, 200);
+    }
+
+    timeChips.addEventListener('change', e=>{
+      const radio = e.target.closest('.time-radio');
+      if(!radio) return;
+      selectedTimeLabel = radio.value;
+      validateStep2();
+      updateSlotCounter();
+    });
+
+    /* ========= STEP 2 VALIDATION ========= */
+    function validateStep2(){
+      const fn = document.getElementById('fn');
+      const ln = document.getElementById('ln');
+      const email = document.getElementById('email');
+      const addr = document.getElementById('addr');
+      const landmark = document.getElementById('landmark');
+      const parking = document.getElementById('parking');
+
+      const requiredFields = [
+        provinceSelect,
+        citySelect,
+        barangaySelect,
+        fn,
+        ln,
+        email,
+        addr,
+        landmark,
+        parking
+      ];
+
+      const allFilled = requiredFields.every(el => el && el.value && el.value.trim() !== '');
+      const hasSlot = !!(selectedDateYMD && selectedTimeLabel);
+
+      // Additional check: verify slot is still available
+      let slotAvailable = true;
+      if (hasSlot) {
+        slotAvailable = isSlotAvailable(selectedDateYMD, selectedTimeLabel);
+        
+        // Disable proceed button if slot is no longer available
+        if (!slotAvailable) {
+          const proceedBtn = document.getElementById('proceedBtn');
+          proceedBtn.disabled = true;
+          proceedBtn.title = "This time slot is no longer available. Please select another time.";
+        }
+      }
+
+      const proceedBtn = document.getElementById('proceedBtn');
+      proceedBtn.disabled = !(allFilled && hasSlot && slotAvailable);
+      
+      return allFilled && hasSlot && slotAvailable;
+    }
+
+    ['fn','ln','email','addr','landmark','parking'].forEach(id=>{
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', validateStep2);
+        el.addEventListener('change', validateStep2);
+      }
+    });
+
+    /* ========= LOCATIONS: Firestore-backed (with local fallback) ========= */
+    const fallbackRegionDoc = {
+      regionId: 'CALABARZON',
+      name: 'CALABARZON (Region IV-A)',
+      provinces: {
+        "Cavite": {
+          "Bacoor":["Mambog","Molino I","Bayanan"],
+          "Imus":["Buhay na Tubig","Anabu I-A","Medicion I-A"],
+          "Dasmariñas":["San Luis I","Santa Cristina","Zone IV"]
+        },
+        "Laguna": {
+          "Calamba":["Canlubang","Real","Halang","Looc"],
+          "Biñan":["San Antonio","San Francisco","Sto. Tomas"],
+          "Santa Rosa":["Balibago","Tagapo","Dila"]
+        },
+        "Batangas": {
+          "Batangas City":["Alangilan","Balagtas","Kumintang Ilaya","Bolbok"],
+          "Lipa City":["Balintawak","Sabang","Marawoy","Tambo"],
+          "Tanauan City":["Poblacion","Sambat","Sala","Ulango"]
+        },
+        "Rizal": {
+          "Antipolo":["Mayamot","San Roque","Bagong Nayon"],
+          "Cainta":["San Andres","Sto. Niño","San Isidro"],
+          "Taytay":["Dolores","San Juan","Santa Ana"]
+        },
+        "Quezon": {
+          "Lucena City":["I-A","I-B","I-C"],
+          "Tayabas":["Poblacion","Concepcion"]
+        }
+      }
+    };
+
+    // Firestore helpers (compat)
+    async function ensureRegionSeeded(regionId='CALABARZON'){
+      if(!db) return false;
+      try{
+        const docRef = db.collection('regions').doc(regionId);
+        const snap = await docRef.get();
+        if(!snap.exists){
+          await docRef.set(fallbackRegionDoc);
+          console.log('Seeded region document for', regionId);
+        } else {
+          console.log('Region doc exists:', regionId);
+        }
+        return true;
+      }catch(err){
+        console.error('Error ensuring region seeded:', err);
+        return false;
+      }
+    }
+
+    async function fetchRegionList(){
+      if(!db){
+        return [{id: fallbackRegionDoc.regionId, name: fallbackRegionDoc.name}];
+      }
+      try{
+        const snap = await db.collection('regions').get();
+        const arr = [];
+        snap.forEach(d=>arr.push({id: d.id, name: d.data().name || d.id}));
+        if(arr.length===0){
+          await ensureRegionSeeded();
+          arr.push({id: fallbackRegionDoc.regionId, name: fallbackRegionDoc.name});
+        }
+        return arr;
+      }catch(err){
+        console.warn('fetchRegionList failed, using fallback', err);
+        return [{id: fallbackRegionDoc.regionId, name: fallbackRegionDoc.name}];
+      }
+    }
+
+    async function fetchProvincesForRegion(regionId='CALABARZON'){
+      if(!db){
+        return Object.keys(fallbackRegionDoc.provinces);
+      }
+      try{
+        const snap = await db.collection('regions').doc(regionId).get();
+        if(!snap.exists) {
+          console.warn('Region doc missing, falling back');
+          return Object.keys(fallbackRegionDoc.provinces);
+        }
+        const data = snap.data();
+        return Object.keys(data.provinces || {});
+      }catch(err){
+        console.warn('fetchProvincesForRegion error, fallback', err);
+        return Object.keys(fallbackRegionDoc.provinces);
+      }
+    }
+
+    async function fetchCitiesForProvince(regionId, province){
+      if(!db){
+        return Object.keys(fallbackRegionDoc.provinces[province] || {});
+      }
+      try{
+        const snap = await db.collection('regions').doc(regionId).get();
+        if(!snap.exists) return Object.keys(fallbackRegionDoc.provinces[province] || {});
+        const provinces = snap.data().provinces || {};
+        return Object.keys(provinces[province] || {});
+      }catch(err){
+        console.warn('fetchCitiesForProvince error, fallback', err);
+        return Object.keys(fallbackRegionDoc.provinces[province] || {});
+      }
+    }
+
+    async function fetchBarangaysFor(regionId, province, city){
+      if(!db){
+        return fallbackRegionDoc.provinces[province] && fallbackRegionDoc.provinces[province][city] ? fallbackRegionDoc.provinces[province][city] : [];
+      }
+      try{
+        const snap = await db.collection('regions').doc(regionId).get();
+        if(!snap.exists) return fallbackRegionDoc.provinces[province] && fallbackRegionDoc.provinces[province][city] ? fallbackRegionDoc.provinces[province][city] : [];
+        const provinces = snap.data().provinces || {};
+        return provinces[province] && provinces[province][city] ? provinces[province][city] : [];
+      }catch(err){
+        console.warn('fetchBarangaysFor error, fallback', err);
+        return fallbackRegionDoc.provinces[province] && fallbackRegionDoc.provinces[province][city] ? fallbackRegionDoc.provinces[province][city] : [];
+      }
+    }
+
+    /* ========= UI: Populate selects using Firestore ========= */
+    const regionSelect = document.getElementById('regionSelect');
+    const provinceSelect=document.getElementById('provinceSelect');
+    const citySelect=document.getElementById('citySelect');
+    const barangaySelect=document.getElementById('barangaySelect');
+
+    function resetSelect(sel,placeholder,disabled=true){sel.innerHTML=`<option selected disabled value="">${placeholder}</option>`;sel.disabled=disabled;}
+    function fillOptions(sel,arr,placeholder='Select'){
+      let html = `<option selected disabled value="">${placeholder}</option>`;
+      html += arr.map(v=>`<option>${v}</option>`).join('');
+      sel.innerHTML = html;
+      sel.disabled=false;
+    }
+
+    async function populateRegions(){
+      resetSelect(regionSelect,'Select Region',false);
+      const regions = await fetchRegionList();
+      regions.forEach(r=>{
+        const opt = document.createElement('option');
+        opt.value = r.id;
+        opt.textContent = r.name;
+        regionSelect.appendChild(opt);
+      });
+      const hasCAL = Array.from(regionSelect.options).some(o=>o.value==='CALABARZON');
+      if(hasCAL){
+        regionSelect.value='CALABARZON';
+      } else if(regionSelect.options.length>1){
+        regionSelect.selectedIndex = 1;
+      }
+      if(regionSelect.value) populateProvinces();
+    }
+
+    async function populateProvinces(){
+      resetSelect(provinceSelect,'Select Province');
+      resetSelect(citySelect,'Select City/Municipality');
+      resetSelect(barangaySelect,'Select Barangay');
+
+      const regionId = regionSelect.value || 'CALABARZON';
+      const provs = await fetchProvincesForRegion(regionId);
+      if(provs && provs.length){
+        fillOptions(provinceSelect, provs, 'Select Province');
+        provinceSelect.selectedIndex = 1;
+        populateCities();
+      }else{
+        resetSelect(provinceSelect,'Select Province');
+      }
+      validateStep2();
+    }
+
+    async function populateCities(){
+      resetSelect(citySelect,'Select City/Municipality');
+      resetSelect(barangaySelect,'Select Barangay');
+
+      const regionId = regionSelect.value || 'CALABARZON';
+      const prov = provinceSelect.value;
+      if(!prov){ validateStep2(); return; }
+      const cities = await fetchCitiesForProvince(regionId, prov);
+      if(cities && cities.length){
+        fillOptions(citySelect, cities, 'Select City/Municipality');
+        citySelect.selectedIndex = 1;
+        populateBarangays();
+      }else{
+        resetSelect(citySelect,'Select City/Municipality');
+      }
+      validateStep2();
+    }
+
+    async function populateBarangays(){
+      resetSelect(barangaySelect,'Select Barangay');
+      const regionId = regionSelect.value || 'CALABARZON';
+      const prov = provinceSelect.value;
+      const city = citySelect.value;
+      if(!prov || !city){ validateStep2(); return; }
+      const brgys = await fetchBarangaysFor(regionId, prov, city);
+      if(brgys && brgys.length){
+        fillOptions(barangaySelect, brgys, 'Select Barangay');
+        barangaySelect.selectedIndex = 1;
+      }else{
+        resetSelect(barangaySelect,'Select Barangay');
+      }
+      validateStep2();
+    }
+
+    regionSelect.addEventListener('change', populateProvinces);
+    provinceSelect.addEventListener('change', populateCities);
+    citySelect.addEventListener('change', populateBarangays);
+    barangaySelect.addEventListener('change', validateStep2);
+
+    /* ========= Loading Overlay ========= */
+    function showLoading() {
+      document.getElementById('loadingOverlay').style.display = 'flex';
+    }
+
+    function hideLoading() {
+      document.getElementById('loadingOverlay').style.display = 'none';
+    }
+
+    /* ========= Real-time Availability Check ========= */
+    // Function to refresh availability every 15 seconds
+    function startAvailabilityRefresh() {
+      setInterval(() => {
+        if (selectedDateYMD) {
+          // Update time chips to reflect current availability
+          renderTimeChips();
+          updateSlotCounter();
+        }
+      }, 15000); // Refresh every 15 seconds
+    }
+
+    // Initial render
+    (async function initRegions(){
+      showLoading();
+      try {
+        if(db){
+          await ensureRegionSeeded('CALABARZON');
+        }
+        await populateRegions();
+        renderCalendar();
+        renderTimeChips();
+        
+        // Start periodic availability refresh
+        startAvailabilityRefresh();
+        
+        // Add event listener for form inputs to enable/disable proceed button
+        document.querySelectorAll('#fn, #ln, #email, #addr, #landmark, #parking').forEach(input => {
+          input.addEventListener('input', validateStep2);
+        });
+        
+      } catch (error) {
+        console.error('Error during initialization:', error);
+      } finally {
+        hideLoading();
+      }
+    })();
+  </script>
+</body>
+</html>

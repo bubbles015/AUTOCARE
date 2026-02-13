@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoCare - My Orders</title>
+
+  <!-- Bootstrap & Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+  <style>
+    :root {
+      --ac-primary: #0056ff;
+      --ac-primary-dark: #0041cc;
+      --ac-primary-light: #3385ff;
+      --ac-secondary: #ffc107;
+      --ac-secondary-dark: #e0a800;
+      --ac-success: #28a745;
+      --ac-danger: #dc3545;
+      --ac-warning: #ffc107;
+      --ac-info: #17a2b8;
+      --ac-light: #f8f9fa;
+      --ac-dark: #212529;
+      --ac-gradient: linear-gradient(135deg, #0056ff 0%, #3385ff 100%);
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding-top: 80px;
+      background: linear-gradient(135deg, #f5f7ff 0%, #eef2ff 100%);
+      min-height: 100vh;
+    }
+
+    /* ===== ENHANCED BLUE NAVBAR ===== */
+    nav {
+      background: var(--ac-gradient);
+      padding: 12px 40px;
+      border-bottom: 3px solid rgba(255, 255, 255, 0.2);
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 30px rgba(0, 86, 255, 0.25);
+      backdrop-filter: blur(10px);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo img {
+      height: 48px;
+      width: 48px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.9);
+      object-fit: cover;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+      transition: all 0.3s ease;
+    }
+
+    .logo:hover img {
+      transform: rotate(15deg);
+      box-shadow: 0 0 25px rgba(255, 255, 255, 0.7);
+    }
+
+    .logo-text {
+      color: white;
+      font-weight: 700;
+      font-size: 1.4rem;
+      letter-spacing: -0.5px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    nav ul li {
+      position: relative;
+    }
+
+    nav ul li a {
+      color: rgba(255, 255, 255, 0.95);
+      text-decoration: none;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.95rem;
+      padding: 10px 18px;
+      border-radius: 50px;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    nav ul li a i {
+      font-size: 1rem;
+      transition: transform 0.3s ease;
+    }
+
+    nav ul li a:hover {
+      color: white;
+      background: rgba(255, 255, 255, 0.25);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(255, 255, 255, 0.2);
+    }
+
+    nav ul li a:hover i {
+      transform: scale(1.2);
+    }
+
+    .login-btn {
+      background: linear-gradient(135deg, var(--ac-secondary) 0%, var(--ac-secondary-dark) 100%);
+      color: var(--ac-dark) !important;
+      padding: 10px 20px;
+      border-radius: 50px;
+      font-weight: 700;
+      border: none;
+      box-shadow: 0 6px 20px rgba(255, 193, 7, 0.4);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .login-btn:hover {
+      background: linear-gradient(135deg, var(--ac-secondary-dark) 0%, #d39e00 100%);
+      color: white !important;
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(255, 193, 7, 0.5);
+    }
+
+    .user-dropdown .dropdown-toggle {
+      color: white;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-radius: 50px;
+      padding: 8px 16px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.15);
+      transition: all 0.3s ease;
+    }
+
+    .user-dropdown .dropdown-toggle:hover {
+      background: rgba(255, 255, 255, 0.25);
+      border-color: rgba(255, 255, 255, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .user-photo {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid white;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+    }
+
+    .dropdown-menu {
+      border-radius: 16px;
+      border: 1px solid rgba(0, 86, 255, 0.1);
+      padding: 10px;
+      box-shadow: 0 20px 40px rgba(0, 86, 255, 0.2);
+      background: white;
+      min-width: 220px;
+    }
+
+    .dropdown-item {
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 15px;
+      border-radius: 10px;
+      transition: all 0.2s ease;
+    }
+
+    .dropdown-item:hover {
+      background: linear-gradient(135deg, var(--ac-primary-light) 0%, var(--ac-primary) 100%);
+      color: white !important;
+      transform: translateX(5px);
+    }
+
+    /* ===== ENHANCED PAGE LAYOUT ===== */
+    .page-wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 30px 20px 50px;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 30px;
+      position: relative;
+    }
+
+    .page-header h2 {
+      font-weight: 800;
+      font-size: 2.2rem;
+      margin-bottom: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 15px;
+      color: var(--ac-dark);
+      position: relative;
+    }
+
+    .page-header h2:before {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100px;
+      height: 4px;
+      background: var(--ac-gradient);
+      border-radius: 2px;
+    }
+
+    .page-header h2 i {
+      color: var(--ac-primary);
+      background: linear-gradient(135deg, var(--ac-primary) 0%, var(--ac-primary-light) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-size: 2.5rem;
+    }
+
+    .page-header p {
+      margin: 20px auto 0;
+      font-size: 1.05rem;
+      color: #6b7280;
+      max-width: 600px;
+      line-height: 1.6;
+    }
+
+    .card-shell {
+      background: white;
+      border-radius: 24px;
+      padding: 25px 30px;
+      box-shadow: 0 20px 50px rgba(0, 86, 255, 0.12);
+      border: 1px solid rgba(0, 86, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-shell:before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: var(--ac-gradient);
+    }
+
+    .status-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 25px;
+      font-size: 0.85rem;
+      color: #6b7280;
+      align-items: center;
+      background: #f8faff;
+      padding: 15px 20px;
+      border-radius: 16px;
+      border: 1px solid #e5e7ff;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      background: white;
+      border-radius: 50px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    /* ===== ENHANCED FILTER TABS ===== */
+    .order-filter {
+      background: #f8faff;
+      padding: 10px;
+      border-radius: 16px;
+      margin-bottom: 25px;
+      border: 1px solid #e5e7ff;
+    }
+
+    .order-filter .nav-link {
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: 50px;
+      padding: 10px 20px;
+      border: 2px solid transparent;
+      color: #5a67d8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+      margin: 0 5px;
+    }
+
+    .order-filter .nav-link:hover {
+      background: rgba(0, 86, 255, 0.1);
+      color: var(--ac-primary);
+      border-color: rgba(0, 86, 255, 0.2);
+    }
+
+    .order-filter .nav-link.active {
+      background: var(--ac-gradient);
+      color: white;
+      border-color: var(--ac-primary);
+      box-shadow: 0 8px 20px rgba(0, 86, 255, 0.3);
+      transform: translateY(-2px);
+    }
+
+    /* ===== ENHANCED TABLE ===== */
+    .table-wrapper {
+      margin-top: 10px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #e5e7ff;
+    }
+
+    .table {
+      font-size: 0.9rem;
+      margin-bottom: 0;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    .table thead th {
+      text-align: center;
+      vertical-align: middle;
+      background: var(--ac-gradient);
+      color: white;
+      border: none;
+      font-weight: 600;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      padding: 18px 15px;
+      position: relative;
+    }
+
+    .table thead th:after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 20%;
+      height: 60%;
+      width: 1px;
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .table thead th:last-child:after {
+      display: none;
+    }
+
+    .table tbody td {
+      text-align: center;
+      vertical-align: middle;
+      background: white;
+      padding: 16px 15px;
+      border-bottom: 1px solid #f1f5ff;
+      transition: all 0.2s ease;
+    }
+
+    .table tbody tr:hover td {
+      background: #f8faff;
+      transform: scale(1.01);
+    }
+
+    .table-striped>tbody>tr:nth-of-type(odd)>* {
+      background-color: #fafbff;
+    }
+
+    .order-img {
+      width: 65px;
+      height: 65px;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 2px solid #e5e7ff;
+      background: white;
+      padding: 5px;
+      transition: all 0.3s ease;
+    }
+
+    .table tbody tr:hover .order-img {
+      transform: scale(1.1);
+      box-shadow: 0 5px 15px rgba(0, 86, 255, 0.2);
+    }
+
+    .cancelled {
+      background-color: #fff5f5 !important;
+    }
+
+    .cancelled:hover td {
+      background-color: #ffeaea !important;
+    }
+
+    .pending-cancel {
+      background-color: #fff8e6 !important;
+    }
+
+    .pending-cancel:hover td {
+      background-color: #fff4d4 !important;
+    }
+
+    /* ENHANCED BADGES */
+    .badge-status {
+      padding: 8px 16px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+    }
+
+    .badge-status:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.12);
+    }
+
+    .status-pending {
+      background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+      color: #856404;
+      border-left: 3px solid #ffc107;
+    }
+
+    .status-confirmed {
+      background: linear-gradient(135deg, #28a745 0%, #5cb85c 100%);
+      color: white;
+      border-left: 3px solid #218838;
+    }
+
+    .status-cancelled {
+      background: linear-gradient(135deg, #dc3545 0%, #e57373 100%);
+      color: white;
+      border-left: 3px solid #c82333;
+    }
+
+    .status-pending-cancel {
+      background: linear-gradient(135deg, #fd7e14 0%, #ffa94d 100%);
+      color: white;
+      border-left: 3px solid #e8590c;
+    }
+
+    .status-to-ship {
+      background: linear-gradient(135deg, #4dabf7 0%, #74c0fc 100%);
+      color: white;
+      border-left: 3px solid #339af0;
+    }
+
+    .status-to-receive {
+      background: linear-gradient(135deg, #9775fa 0%, #b197fc 100%);
+      color: white;
+      border-left: 3px solid #7950f2;
+    }
+
+    .status-delivered {
+      background: linear-gradient(135deg, #20c997 0%, #51cf99 100%);
+      color: white;
+      border-left: 3px solid #12b886;
+    }
+
+    /* ENHANCED BUTTONS */
+    .btn-sm {
+      border-radius: 50px;
+      font-size: 0.8rem;
+      padding: 8px 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+    }
+
+    .btn-sm:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-info {
+      background: linear-gradient(135deg, var(--ac-primary) 0%, var(--ac-primary-light) 100%);
+      color: white;
+      border-color: var(--ac-primary);
+    }
+
+    .btn-info:hover {
+      background: linear-gradient(135deg, var(--ac-primary-dark) 0%, var(--ac-primary) 100%);
+      color: white;
+    }
+
+    .btn-warning {
+      background: linear-gradient(135deg, var(--ac-warning) 0%, #ffda6a 100%);
+      color: var(--ac-dark);
+      border-color: var(--ac-warning);
+    }
+
+    .btn-warning:hover {
+      background: linear-gradient(135deg, #e0a800 0%, var(--ac-warning) 100%);
+      color: white;
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, var(--ac-danger) 0%, #e57373 100%);
+      color: white;
+      border-color: var(--ac-danger);
+    }
+
+    .btn-danger:hover {
+      background: linear-gradient(135deg, #c82333 0%, var(--ac-danger) 100%);
+      color: white;
+    }
+
+    /* ENHANCED MODALS */
+    .modal-content {
+      border-radius: 24px;
+      border: none;
+      overflow: hidden;
+      box-shadow: 0 25px 50px rgba(0, 86, 255, 0.25);
+    }
+
+    .modal-header.bg-primary {
+      background: var(--ac-gradient) !important;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      padding: 25px 30px;
+      border-bottom: 3px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .modal-header.bg-warning {
+      background: linear-gradient(135deg, var(--ac-warning) 0%, var(--ac-secondary-dark) 100%) !important;
+    }
+
+    .modal-img {
+      width: 140px;
+      height: 140px;
+      object-fit: contain;
+      margin-bottom: 20px;
+      border-radius: 16px;
+      border: 3px solid #e5e7ff;
+      padding: 10px;
+      background: white;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .modal-body.text-center {
+      padding: 30px;
+    }
+
+    /* SUCCESS MESSAGE */
+    .success-message {
+      background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+      border: 2px solid #b7d9be;
+      border-radius: 20px;
+      padding: 25px;
+      margin-bottom: 30px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 15px 35px rgba(40, 167, 69, 0.2);
+      position: relative;
+      overflow: hidden;
+      animation: slideIn 0.5s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .success-message:before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(135deg, #28a745 0%, #5cb85c 100%);
+    }
+
+    .success-message i {
+      font-size: 3rem;
+      color: #28a745;
+      filter: drop-shadow(0 3px 5px rgba(40, 167, 69, 0.3));
+    }
+
+    .success-message h4 {
+      color: #155724;
+      margin: 0;
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .success-message p {
+      margin: 8px 0 0 0;
+      color: #0f5132;
+      font-size: 1rem;
+    }
+
+    .success-message .btn-close {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+    }
+
+    /* EMPTY STATE */
+    .empty-state {
+      text-align: center;
+      padding: 60px 30px;
+    }
+
+    .empty-state i {
+      font-size: 5rem;
+      color: #dbeafe;
+      margin-bottom: 25px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-15px);
+      }
+    }
+
+    .empty-state h5 {
+      font-size: 1.5rem;
+      color: var(--ac-dark);
+      margin-bottom: 15px;
+      font-weight: 700;
+    }
+
+    .empty-state p {
+      color: #6b7280;
+      font-size: 1.05rem;
+      max-width: 400px;
+      margin: 0 auto 25px;
+      line-height: 1.6;
+    }
+
+    .empty-state .btn {
+      background: var(--ac-gradient);
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 1rem;
+      box-shadow: 0 8px 20px rgba(0, 86, 255, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .empty-state .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 25px rgba(0, 86, 255, 0.4);
+    }
+
+    /* RESPONSIVE DESIGN */
+    @media (max-width: 1200px) {
+      .page-wrapper {
+        max-width: 95%;
+      }
+    }
+
+    @media (max-width: 992px) {
+      nav {
+        padding: 10px 20px;
+      }
+      
+      .table-responsive {
+        font-size: 0.85rem;
+      }
+      
+      .page-header h2 {
+        font-size: 1.8rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding-top: 70px;
+      }
+      
+      nav ul {
+        gap: 5px;
+      }
+      
+      nav ul li a {
+        padding: 8px 12px;
+        font-size: 0.85rem;
+      }
+      
+      .page-header h2 {
+        font-size: 1.6rem;
+        flex-direction: column;
+        gap: 10px;
+      }
+      
+      .status-legend {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      
+      .card-shell {
+        padding: 20px;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .page-wrapper {
+        padding: 20px 15px;
+      }
+      
+      .page-header h2 {
+        font-size: 1.4rem;
+      }
+      
+      .table thead {
+        display: none;
+      }
+      
+      .table tbody tr {
+        display: block;
+        margin-bottom: 20px;
+        border: 2px solid #e5e7ff;
+        border-radius: 16px;
+        padding: 15px;
+        background: white;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      }
+      
+      .table tbody td {
+        display: block;
+        text-align: left;
+        border: none;
+        padding: 10px 0;
+        position: relative;
+        padding-left: 50%;
+      }
+      
+      .table tbody td:before {
+        content: attr(data-label);
+        position: absolute;
+        left: 15px;
+        width: 45%;
+        padding-right: 10px;
+        font-weight: 600;
+        color: var(--ac-primary);
+      }
+      
+      .order-img {
+        width: 100%;
+        height: auto;
+        max-width: 200px;
+        margin: 0 auto 15px;
+        display: block;
+      }
+      
+      .table tbody td:first-child {
+        text-align: center;
+      }
+      
+      .table tbody td:first-child:before {
+        display: none;
+      }
+    }
+
+    /* ADDITIONAL ENHANCEMENTS */
+    .badge-dark {
+      background: linear-gradient(135deg, #343a40 0%, #495057 100%);
+      color: white;
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .fw-bold {
+      color: var(--ac-primary);
+    }
+
+    hr {
+      border: none;
+      height: 2px;
+      background: linear-gradient(to right, transparent, #e5e7ff, transparent);
+      margin: 20px 0;
+    }
+
+    /* SCROLLBAR STYLING */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #f1f5ff;
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, var(--ac-primary) 0%, var(--ac-primary-light) 100%);
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(135deg, var(--ac-primary-dark) 0%, var(--ac-primary) 100%);
+    }
+  </style>
+</head>
+<body>
+
+<!-- Enhanced Blue Navbar -->
+<nav>
+  <div class="logo">
+    <a href="index.html"><img src="images/logo.webp" alt="AutoCare Logo"></a>
+    <span class="logo-text">AutoCare</span>
+  </div>
+  <ul id="nav-links">
+    <li><a href="index.html"><i class="fa-solid fa-house"></i> Home</a></li>
+    <li><a href="shop.html"><i class="fa-solid fa-shop"></i> Shop</a></li>
+    <li><a href="cart.html"><i class="fa-solid fa-cart-shopping"></i> Cart</a></li>
+    <li><a href="contact.html"><i class="fa-solid fa-phone"></i> Contact</a></li>
+    <li id="auth-link"></li>
+  </ul>
+</nav>
+
+<div class="page-wrapper">
+  <div class="page-header">
+    <h2><i class="fa-solid fa-clipboard-list"></i> My Orders</h2>
+    <p>Track your purchases, view order status, and manage your requests. Stay updated on your AutoCare journey.</p>
+  </div>
+
+  <!-- Success Message (only shows after checkout) -->
+  <div id="successMessage" style="display: none;"></div>
+
+  <div class="card-shell">
+    <div class="status-legend mb-2">
+      <span class="me-2"><strong>Order Status Guide:</strong></span>
+      <span class="legend-item"><span class="badge-status status-pending">Pending</span> Awaiting approval</span>
+      <span class="legend-item"><span class="badge-status status-confirmed">Confirmed</span> Order approved</span>
+      <span class="legend-item"><span class="badge-status status-to-ship">To Ship</span> Ready for dispatch</span>
+      <span class="legend-item"><span class="badge-status status-to-receive">To Receive</span> Out for delivery</span>
+      <span class="legend-item"><span class="badge-status status-delivered">Delivered</span> Order completed</span>
+      <span class="legend-item"><span class="badge-status status-pending-cancel">Pending Cancel</span> Awaiting review</span>
+      <span class="legend-item"><span class="badge-status status-cancelled">Cancelled</span> Order closed</span>
+    </div>
+
+    <!-- Enhanced Filter Tabs -->
+    <div class="order-filter mb-4">
+      <ul class="nav nav-pills justify-content-center">
+        <li class="nav-item">
+          <button class="nav-link active" data-status="All">
+            <i class="fa-solid fa-layer-group"></i> All Orders
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" data-status="Pending">
+            <i class="fa-solid fa-clock"></i> Pending
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" data-status="Confirmed">
+            <i class="fa-solid fa-check-circle"></i> Confirmed
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" data-status="To Ship">
+            <i class="fa-solid fa-truck"></i> To Ship
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" data-status="To Receive">
+            <i class="fa-solid fa-box-open"></i> To Receive
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" data-status="Delivered">
+            <i class="fa-solid fa-home"></i> Delivered
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" data-status="Cancelled">
+            <i class="fa-solid fa-ban"></i> Cancelled
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    <div class="table-wrapper table-responsive">
+      <table class="table table-bordered table-striped table-hover align-middle">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Product Name</th>
+            <th>Address</th>
+            <th>Contact</th>
+            <th>Payment Method</th>
+            <th>Order ID</th>
+            <th>Date</th>
+            <th>Total Price</th>
+            <th>Quantity</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="ordersTable"></tbody>
+      </table>
+    </div>
+    
+    <!-- Order Statistics -->
+    <div class="mt-4 text-center text-muted">
+      <small><i class="fa-solid fa-chart-line me-2"></i>Showing <span id="orderCount">0</span> orders</small>
+    </div>
+  </div>
+</div>
+
+<!-- Enhanced View Order Modal -->
+<div class="modal fade" id="editOrderModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title"><i class="fa-solid fa-file-invoice me-2"></i> Order Details</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-center">
+        <div class="row align-items-center mb-4">
+          <div class="col-md-4">
+            <img id="modalProductImage" class="modal-img" src="" alt="Product Image">
+          </div>
+          <div class="col-md-8 text-start">
+            <h4 id="modalProductName" class="mb-3"></h4>
+            <div class="row">
+              <div class="col-6">
+                <p class="mb-2"><strong>Quantity:</strong> <span id="modalProductQuantity"></span></p>
+                <p class="mb-2"><strong>Unit Price:</strong> ₱<span id="modalProductPrice"></span></p>
+              </div>
+              <div class="col-6">
+                <p class="mb-2"><strong>Total Price:</strong> ₱<span id="modalTotalPrice" class="text-primary fw-bold"></span></p>
+                <p class="mb-0"><strong>Payment:</strong> <span id="modalPaymentMethod"></span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <hr>
+        
+        <div class="row mt-4">
+          <div class="col-md-6">
+            <h6 class="mb-3"><i class="fa-solid fa-user me-2"></i>Customer Details</h6>
+            <div class="card border-0 bg-light p-3">
+              <p class="mb-2"><strong>Name:</strong> <span id="modalCustomerName"></span></p>
+              <p class="mb-2"><strong>Contact:</strong> <span id="modalCustomerContact"></span></p>
+              <p class="mb-0"><strong>Address:</strong> <span id="modalCustomerAddress"></span></p>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <h6 class="mb-3"><i class="fa-solid fa-receipt me-2"></i>Order Information</h6>
+            <div class="card border-0 bg-light p-3">
+              <p class="mb-2"><strong>Order ID:</strong> <span id="modalOrderId" class="badge-dark"></span></p>
+              <p class="mb-2"><strong>Date:</strong> <span id="modalOrderDate"></span></p>
+              <p class="mb-0"><strong>Status:</strong> <span id="modalOrderStatus" class="badge-status"></span></p>
+            </div>
+          </div>
+        </div>
+        
+        <div id="modalCancelReason" class="alert alert-warning mt-4" style="display: none;">
+          <i class="fa-solid fa-exclamation-triangle me-2"></i>
+          <strong>Cancellation Reason:</strong> <span id="cancelReasonText"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Enhanced Cancel Reason Modal -->
+<div class="modal fade" id="cancelReasonModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-warning text-dark">
+        <h5 class="modal-title"><i class="fa-solid fa-ban me-2"></i> Request Cancellation</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="cancelOrderIndex">
+        <div class="alert alert-info border-0 mb-4">
+          <i class="fa-solid fa-info-circle me-2"></i>
+          Please provide a reason for cancellation. This will be reviewed by our team.
+        </div>
+        <div class="mb-4">
+          <label for="cancelReason" class="form-label fw-bold">Reason for Cancellation:</label>
+          <textarea id="cancelReason" class="form-control p-3" rows="4" 
+                    placeholder="Please describe why you want to cancel this order..."
+                    style="border-radius: 12px; border: 2px solid #e5e7ff;"></textarea>
+          <div class="form-text">Your request will be processed within 24 hours.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">
+          <i class="fa-solid fa-times me-1"></i> Cancel
+        </button>
+        <button class="btn btn-warning" onclick="submitCancelRequest()">
+          <i class="fa-solid fa-paper-plane me-1"></i> Submit Request
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentFilter = "All";
+
+// Authentication Navbar
+function checkAuth(){
+  const email = localStorage.getItem("userEmail");
+  const userPhoto = localStorage.getItem("userPhoto") || "images/autocare.jpg";
+  const authLink = document.getElementById("auth-link");
+  
+  if(email){
+    authLink.innerHTML = `
+      <div class="dropdown user-dropdown">
+        <a class="dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+          <img src="${userPhoto}" alt="User Photo" class="user-photo"> 
+          <span>${email.split("@")[0]}</span>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" href="profile.html"><i class="fa-solid fa-user me-2"></i>My Profile</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item text-danger" href="#" onclick="logout()"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a></li>
+        </ul>
+      </div>`;
+  } else {
+    authLink.innerHTML = `<a href="login.html" class="login-btn"><i class="fa-solid fa-right-to-bracket"></i> Login</a>`;
+  }
+}
+
+function logout(){ 
+  localStorage.removeItem("userEmail"); 
+  localStorage.removeItem("userPhoto"); 
+  window.location.href = "login.html"; 
+}
+
+// Check if we just completed a checkout
+function checkForNewOrder() {
+  const currentOrder = localStorage.getItem("currentOrder");
+  if (currentOrder) {
+    try {
+      const orderData = JSON.parse(currentOrder);
+      
+      // Process each item in the order
+      orderData.items.forEach(item => {
+        saveOrderToSummary({
+          name: item.name,
+          price: item.price,
+          quantity: item.quantity,
+          image: item.image,
+          customer: orderData.customer,
+          paymentMethod: orderData.paymentMethod,
+          date: orderData.date,
+          status: "Pending",
+          id: orderData.orderId + "-" + Math.random().toString(36).substr(2, 9),
+          orderNotes: orderData.orderNotes || ""
+        });
+      });
+      
+      // Show success message
+      showSuccessMessage(orderData);
+      
+      // Clear current order from localStorage
+      localStorage.removeItem("currentOrder");
+    } catch (error) {
+      console.error("Error processing order:", error);
+    }
+  }
+}
+
+// Save individual order to orderSummary
+function saveOrderToSummary(order) {
+  let orders = JSON.parse(localStorage.getItem("orderSummary")) || [];
+  
+  // Create order object matching your table structure
+  const orderObj = {
+    id: order.id,
+    name: order.name,
+    price: parseFloat(order.price),
+    quantity: parseInt(order.quantity),
+    image: order.image || 'images/logo.webp',
+    customer: {
+      name: order.customer.name,
+      address: order.customer.address,
+      contact: order.customer.contact
+    },
+    paymentMethod: order.paymentMethod,
+    date: order.date,
+    status: order.status,
+    orderNotes: order.orderNotes || ""
+  };
+  
+  orders.push(orderObj);
+  localStorage.setItem("orderSummary", JSON.stringify(orders));
+}
+
+// Show success message after checkout
+function showSuccessMessage(orderData) {
+  const successDiv = document.getElementById("successMessage");
+  if (successDiv) {
+    const total = orderData.items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    
+    successDiv.style.display = "block";
+    successDiv.className = "success-message";
+    successDiv.innerHTML = `
+      <i class="fa-solid fa-check-circle"></i>
+      <div class="flex-grow-1">
+        <h4>🎉 Order Placed Successfully!</h4>
+        <p>Your order <strong>${orderData.orderId}</strong> has been received. Total: <strong>₱${total.toFixed(2)}</strong></p>
+        <p class="mb-0">We'll contact you at <strong>${orderData.customer.contact}</strong> for updates. Track your order here.</p>
+      </div>
+      <button type="button" class="btn-close" onclick="this.parentElement.style.display='none'"></button>
+    `;
+    
+    // Auto-hide after 15 seconds
+    setTimeout(() => {
+      successDiv.style.display = "none";
+    }, 15000);
+  }
+}
+
+// Render Orders with filter
+function renderOrders(filterStatus){
+  if(filterStatus){
+    currentFilter = filterStatus;
+  }
+
+  const orders = JSON.parse(localStorage.getItem("orderSummary")) || [];
+  const tbody = document.getElementById("ordersTable");
+  tbody.innerHTML = "";
+
+  // Update order count
+  document.getElementById('orderCount').textContent = orders.length;
+
+  if(orders.length===0){
+    tbody.innerHTML = `<tr><td colspan="11">
+      <div class="empty-state">
+        <i class="fa-regular fa-clipboard"></i>
+        <h5>No Orders Yet</h5>
+        <p>You haven't placed any orders yet. Start shopping to see your orders here!</p>
+        <a href="shop.html" class="btn">
+          <i class="fa-solid fa-shop me-2"></i>Start Shopping
+        </a>
+      </div>
+    </td></tr>`;
+    return;
+  }
+
+  // Filter by currentFilter
+  const filteredOrders = orders.filter(order => {
+    const status = order.status || "Pending";
+    switch(currentFilter){
+      case "All": return true;
+      case "Pending": return status === "Pending";
+      case "Confirmed": return status === "Confirmed";
+      case "To Ship": return status === "To Ship";
+      case "To Receive": return status === "To Receive";
+      case "Delivered": return status === "Delivered";
+      case "Cancelled": return status === "Cancelled";
+      default: return true;
+    }
+  });
+
+  // Update order count for filtered results
+  document.getElementById('orderCount').textContent = filteredOrders.length;
+
+  if(filteredOrders.length === 0){
+    tbody.innerHTML = `<tr><td colspan="11">
+      <div class="empty-state">
+        <i class="fa-solid fa-filter"></i>
+        <h5>No Orders Found</h5>
+        <p>No orders match the selected filter "<strong>${currentFilter}</strong>".</p>
+        <button class="btn" onclick="setActiveFilter('All')">
+          <i class="fa-solid fa-eye me-2"></i>View All Orders
+        </button>
+      </div>
+    </td></tr>`;
+    return;
+  }
+
+  // For mobile view, we need to add data labels
+  const isMobile = window.innerWidth <= 576;
+  
+  filteredOrders.forEach((order,index)=>{
+    const totalPrice = parseFloat(order.price) * parseInt(order.quantity);
+    const status = order.status || "Pending";
+    const orderDate = order.date ? new Date(order.date) : new Date();
+    const formattedDate = orderDate.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric'
+    });
+
+    // Status badge
+    let statusBadge = "";
+    switch(status){
+      case "Confirmed":
+        statusBadge = `<span class="badge-status status-confirmed"><i class="fa-solid fa-check"></i> Confirmed</span>`; break;
+      case "Cancelled":
+        statusBadge = `<span class="badge-status status-cancelled"><i class="fa-solid fa-ban"></i> Cancelled</span>`; break;
+      case "Pending Cancellation":
+        statusBadge = `<span class="badge-status status-pending-cancel"><i class="fa-solid fa-exclamation-triangle"></i> Pending Cancellation</span>`; break;
+      case "To Ship":
+        statusBadge = `<span class="badge-status status-to-ship"><i class="fa-solid fa-truck"></i> To Ship</span>`; break;
+      case "To Receive":
+        statusBadge = `<span class="badge-status status-to-receive"><i class="fa-solid fa-box-open"></i> To Receive</span>`; break;
+      case "Delivered":
+        statusBadge = `<span class="badge-status status-delivered"><i class="fa-solid fa-home"></i> Delivered</span>`; break;
+      default:
+        statusBadge = `<span class="badge-status status-pending"><i class="fa-solid fa-clock"></i> Pending</span>`;
+    }
+
+    // We still allow cancel for Pending + Confirmed only (as before)
+    let actions = `<button class="btn btn-sm btn-info mb-1" onclick="viewOrderById('${order.id}')"><i class="fa-solid fa-eye"></i> View</button>`;
+    if(status === "Pending" || status === "Confirmed"){
+      actions += ` <button class="btn btn-sm btn-warning mb-1" onclick="openCancelModalById('${order.id}')"><i class="fa-solid fa-ban"></i> Cancel</button>`;
+    }
+    if(status === "Cancelled"){
+      actions += ` <button class="btn btn-sm btn-danger mb-1" onclick="deleteOrderById('${order.id}')"><i class="fa-solid fa-trash"></i> Delete</button>`;
+    }
+
+    const row = document.createElement("tr");
+    if(status === "Cancelled") row.className="cancelled";
+    else if(status === "Pending Cancellation") row.className="pending-cancel";
+
+    if (isMobile) {
+      row.innerHTML = `
+        <td data-label="Product">
+          <img src="${order.image || 'images/logo.webp'}" class="order-img" alt="${order.name}">
+        </td>
+        <td data-label="Product Name">${order.name}</td>
+        <td data-label="Address">${order.customer.address}</td>
+        <td data-label="Contact">${order.customer.contact}</td>
+        <td data-label="Payment Method">${order.paymentMethod || "Cash on Delivery"}</td>
+        <td data-label="Order ID"><span class="badge-dark">${order.id || 'ORD'+Date.now()}</span></td>
+        <td data-label="Date">${formattedDate}</td>
+        <td data-label="Total Price" class="fw-bold">₱${totalPrice.toFixed(2)}</td>
+        <td data-label="Quantity">${order.quantity}</td>
+        <td data-label="Status">${statusBadge}</td>
+        <td data-label="Actions">${actions}</td>
+      `;
+    } else {
+      row.innerHTML = `
+        <td><img src="${order.image || 'images/logo.webp'}" class="order-img" alt="${order.name}"></td>
+        <td>${order.name}</td>
+        <td>${order.customer.address}</td>
+        <td>${order.customer.contact}</td>
+        <td>${order.paymentMethod || "Cash on Delivery"}</td>
+        <td><span class="badge-dark">${order.id || 'ORD'+Date.now()}</span></td>
+        <td>${formattedDate}</td>
+        <td class="fw-bold">₱${totalPrice.toFixed(2)}</td>
+        <td>${order.quantity}</td>
+        <td>${statusBadge}</td>
+        <td>${actions}</td>
+      `;
+    }
+    
+    tbody.appendChild(row);
+  });
+}
+
+// Helper function to set active filter
+function setActiveFilter(filter) {
+  currentFilter = filter;
+  const buttons = document.querySelectorAll(".order-filter .nav-link");
+  buttons.forEach(btn => {
+    btn.classList.remove("active");
+    if (btn.getAttribute("data-status") === filter) {
+      btn.classList.add("active");
+    }
+  });
+  renderOrders(filter);
+}
+
+// Helper: find index by ID
+function findOrderIndexById(orderId){
+  const orders = JSON.parse(localStorage.getItem("orderSummary")) || [];
+  return orders.findIndex(o => o.id === orderId);
+}
+
+// View Order Modal (by index wrapper)
+function viewOrder(index){
+  const orders = JSON.parse(localStorage.getItem("orderSummary")) || [];
+  const order = orders[index];
+  showOrderInModal(order);
+}
+
+// New: view by ID (for filtered list)
+function viewOrderById(orderId){
+  const orders = JSON.parse(localStorage.getItem("orderSummary")) || [];
+  const order = orders.find(o => o.id === orderId);
+  if(order){
+    showOrderInModal(order);
+  }
+}
+
+function showOrderInModal(order){
+  const totalPrice = parseFloat(order.price) * parseInt(order.quantity);
+  const orderDate = order.date ? new Date(order.date) : new Date();
+  const formattedDate = orderDate.toLocaleDateString('en-US', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+  
+  document.getElementById("modalProductImage").src = order.image || "images/logo.webp";
+  document.getElementById("modalProductName").textContent = order.name || "";
+  document.getElementById("modalProductQuantity").textContent = order.quantity || 1;
+  document.getElementById("modalProductPrice").textContent = parseFloat(order.price).toFixed(2);
+  document.getElementById("modalTotalPrice").textContent = totalPrice.toFixed(2);
+  document.getElementById("modalCustomerName").textContent = order.customer.name || "";
+  document.getElementById("modalCustomerContact").textContent = order.customer.contact || "";
+  document.getElementById("modalCustomerAddress").textContent = order.customer.address || "";
+  document.getElementById("modalPaymentMethod").textContent = order.paymentMethod || "Cash on Delivery";
+  document.getElementById("modalOrderId").textContent = order.id || 'ORD'+Date.now();
+  document.getElementById("modalOrderDate").textContent = formattedDate;
+
+  const modalStatus = document.getElementById("modalOrderStatus");
+  const status = order.status || "Pending";
+  modalStatus.textContent = status;
+  modalStatus.className = "badge-status";
+  
+  switch(status){
+    case "Confirmed": 
+      modalStatus.classList.add("status-confirmed");
+      modalStatus.innerHTML = '<i class="fa-solid fa-check me-1"></i> Confirmed';
+      break;
+    case "Cancelled": 
+      modalStatus.classList.add("status-cancelled");
+      modalStatus.innerHTML = '<i class="fa-solid fa-ban me-1"></i> Cancelled';
+      break;
+    case "Pending Cancellation": 
+      modalStatus.classList.add("status-pending-cancel");
+      modalStatus.innerHTML = '<i class="fa-solid fa-exclamation-triangle me-1"></i> Pending Cancellation';
+      break;
+    case "To Ship": 
+      modalStatus.classList.add("status-to-ship");
+      modalStatus.innerHTML = '<i class="fa-solid fa-truck me-1"></i> To Ship';
+      break;
+    case "To Receive": 
+      modalStatus.classList.add("status-to-receive");
+      modalStatus.innerHTML = '<i class="fa-solid fa-box-open me-1"></i> To Receive';
+      break;
+    case "Delivered": 
+      modalStatus.classList.add("status-delivered");
+      modalStatus.innerHTML = '<i class="fa-solid fa-home me-1"></i> Delivered';
+      break;
+    default: 
+      modalStatus.classList.add("status-pending");
+      modalStatus.innerHTML = '<i class="fa-solid fa-clock me-1"></i> Pending';
+  }
+
+  if(order.cancelReason) {
+    document.getElementById("modalCancelReason").style.display = "block";
+    document.getElementById("cancelReasonText").textContent = order.cancelReason;
+  } else {
+    document.getElementById("modalCancelReason").style.display = "none";
+  }
+
+  new bootstrap.Modal(document.getElementById("editOrderModal")).show();
+}
+
+// Open Cancel Modal (by index – old)
+function openCancelModal(index){
+  document.getElementById("cancelOrderIndex").value = index;
+  document.getElementById("cancelReason").value = "";
+  new bootstrap.Modal(document.getElementById("cancelReasonModal")).show();
+}
+
+// New: open cancel modal by order ID (for filtered table)
+function openCancelModalById(orderId){
+  const idx = findOrderIndexById(orderId);
+  if(idx !== -1){
+    openCancelModal(idx);
+  }
+}
+
+// Submit cancellation request
+function submitCancelRequest(){
+  const index = document.getElementById("cancelOrderIndex").value;
+  const reason = document.getElementById("cancelReason").value.trim();
+  
+  if(!reason){
+    alert("Please provide a reason for cancellation.");
+    return;
+  }
+
+  if(reason.length < 10){
+    alert("Please provide a more detailed reason (at least 10 characters).");
+    return;
+  }
+
+  const orders = JSON.parse(localStorage.getItem("orderSummary")) || [];
+  orders[index].status = "Pending Cancellation";
+  orders[index].cancelReason = reason;
+  localStorage.setItem("orderSummary", JSON.stringify(orders));
+
+  bootstrap.Modal.getInstance(document.getElementById("cancelReasonModal")).hide();
+  
+  // Show success message
+  const successDiv = document.getElementById("successMessage");
+  if (successDiv) {
+    successDiv.style.display = "block";
+    successDiv.className = "success-message";
+    successDiv.innerHTML = `
+      <i class="fa-solid fa-hourglass-half"></i>
+      <div class="flex-grow-1">
+        <h4>Cancellation Request Submitted</h4>
+        <p>Your cancellation request has been received and is under review.</p>
+        <p class="mb-0">We'll notify you once your request has been processed.</p>
+      </div>
+      <button type="button" class="btn-close" onclick="this.parentElement.style.display='none'"></button>
+    `;
+    
+    setTimeout(() => {
+      successDiv.style.display = "none";
+    }, 8000);
+  }
+  
+  renderOrders(currentFilter);
+}
+
+// Delete order (by index – old)
+function deleteOrder(index){
+  if(!confirm("Are you sure you want to delete this order? This action cannot be undone.")) return;
+  
+  const orders = JSON.parse(localStorage.getItem("orderSummary")) || [];
+  const orderToDelete = orders[index];
+  orders.splice(index,1);
+  localStorage.setItem("orderSummary", JSON.stringify(orders));
+  
+  // Show delete confirmation
+  const successDiv = document.getElementById("successMessage");
+  if (successDiv) {
+    successDiv.style.display = "block";
+    successDiv.className = "success-message";
+    successDiv.style.background = "linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%)";
+    successDiv.style.borderColor = "#f1b0b7";
+    successDiv.innerHTML = `
+      <i class="fa-solid fa-trash-can text-danger"></i>
+      <div class="flex-grow-1">
+        <h4 class="text-danger">Order Deleted</h4>
+        <p>Order <strong>${orderToDelete.id}</strong> has been permanently deleted from your history.</p>
+      </div>
+      <button type="button" class="btn-close" onclick="this.parentElement.style.display='none'"></button>
+    `;
+    
+    setTimeout(() => {
+      successDiv.style.display = "none";
+    }, 5000);
+  }
+  
+  renderOrders();
+}
+
+// New: delete order by ID (for filtered list)
+function deleteOrderById(orderId){
+  const orders = JSON.parse(localStorage.getItem("orderSummary")) || [];
+  const idx = orders.findIndex(o => o.id === orderId);
+  if(idx === -1) return;
+  deleteOrder(idx);
+}
+
+// Setup filter tabs (top nav-pills)
+function setupFilterTabs(){
+  const buttons = document.querySelectorAll(".order-filter .nav-link");
+  buttons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      buttons.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const status = btn.getAttribute("data-status");
+      renderOrders(status);
+    });
+  });
+}
+
+// Handle window resize for responsive design
+window.addEventListener('resize', function() {
+  renderOrders(currentFilter);
+});
+
+document.addEventListener("DOMContentLoaded", function(){
+  checkAuth();
+  setupFilterTabs();
+  checkForNewOrder(); // Check for new orders from cart
+  renderOrders("All");
+});
+</script>
+
+</body>
+</html>

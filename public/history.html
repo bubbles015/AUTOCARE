@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order History - AutoCare</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<style>
+  body { font-family: Arial, sans-serif; margin:0; background:#f8f9fa; padding-top:90px; }
+  nav { background: rgba(0,0,0,0.85); padding:15px 40px; border-bottom:1px solid #333; position:fixed; top:0; width:100%; z-index:1000; }
+  nav ul { list-style:none; margin:0; padding:0; display:flex; align-items:center; }
+  nav ul li { margin-left:25px; }
+  nav ul li a { color:#fff; text-decoration:none; font-weight:600; display:flex; align-items:center; gap:6px; }
+  nav ul li a:hover { color:#d4a017; }
+  .login-btn { background:#d4a017; color:#000 !important; padding:6px 12px; border-radius:4px; }
+  .login-btn:hover { background:#b8860b; color:#fff !important; }
+  .user-dropdown .dropdown-toggle { color:#f1c40f; font-weight:bold; }
+  .order-container { max-width:1100px; margin:30px auto; padding:25px; background:#fff; border-radius:10px; box-shadow:0 4px 10px rgba(0,0,0,0.1); }
+  .order-container h2 { font-weight:bold; margin-bottom:20px; color:#333; }
+  .order-card { margin-bottom:20px; border:1px solid #ddd; border-radius:8px; }
+  .order-header { background:#f1f1f1; padding:10px 15px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #ddd; }
+  .order-body { padding:15px; }
+  .order-footer { padding:10px 15px; border-top:1px solid #ddd; display:flex; justify-content:space-between; align-items:center; }
+  .item-img { width:60px; height:60px; object-fit:contain; margin-right:10px; }
+  .status-badge { padding:4px 10px; border-radius:6px; font-weight:bold; }
+  .status-Pending { background:#ffc107; color:#212529; }
+  .status-Confirmed { background:#28a745; color:#fff; }
+  .status-ToShip { background:#0dcaf0; color:#fff; }
+  .status-OutForDelivery { background:#6f42c1; color:#fff; }
+  .status-ToReceive { background:#20c997; color:#fff; }
+  .status-Delivered { background:#198754; color:#fff; }
+</style>
+</head>
+<body>
+
+<nav class="d-flex justify-content-between align-items-center">
+  <div class="logo"><a href="index.html"><img src="images/logo.webp" alt="AutoCare Logo" height="40"></a></div>
+  <ul class="d-flex align-items-center" id="nav-links">
+    <li><a href="index.html"><i class="fa-solid fa-house"></i> Home</a></li>
+    <li><a href="shop.html"><i class="fa-solid fa-shop"></i> Shop</a></li>
+    <li><a href="contact.html"><i class="fa-solid fa-phone"></i> Contact</a></li>
+    <li id="auth-link"></li>
+  </ul>
+</nav>
+
+<div class="order-container">
+  <h2><i class="fa-solid fa-clock-rotate-left"></i> Your Orders</h2>
+  <div id="ordersList"></div>
+</div>
+
+<script>
+// Authentication
+function checkAuth(){
+  const email = localStorage.getItem("userEmail");
+  const authLink = document.getElementById("auth-link");
+  if(email){
+    authLink.innerHTML = `
+      <div class="dropdown user-dropdown">
+        <a class="dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+          <i class="fa-solid fa-user-circle"></i> Hi, ${email.split("@")[0]}
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" href="profile.html"><i class="fa-solid fa-id-card"></i> Profile</a></li>
+          <li><a class="dropdown-item" href="history.html"><i class="fa-solid fa-clock-rotate-left"></i> Order History</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item text-danger" href="#" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+        </ul>
+      </div>`;
+  } else {
+    authLink.innerHTML = `<a href="login.html" class="login-btn"><i class="fa-solid fa-right-to-bracket"></i> Login</a>`;
+  }
+}
+
+function logout(){ 
+  localStorage.removeItem("userEmail"); 
+  window.location.href="login.html"; 
+}
+
+// Render Orders
+function renderOrders(){
+  const orders = JSON.parse(localStorage.getItem("orders")) || [];
+  const email = localStorage.getItem("userEmail");
+  const container = document.getElementById("ordersList");
+  container.innerHTML = "";
+
+  if(!email){ container.innerHTML="<p class='text-center'>Please login to see your orders.</p>"; return; }
+
+  const userOrders = orders.filter(o => o.customer.email === email);
+
+  if(userOrders.length === 0){
+    container.innerHTML="<p class='text-center'>No orders found.</p>";
+    return;
+  }
+
+  userOrders.forEach(order => {
+    const card = document.createElement("div");
+    card.className = "order-card";
+
+    let itemsHTML = "";
+    let total = 0;
+
+    order.items.forEach(item=>{
+      const subtotal = item.price * item.quantity;
+      total += subtotal;
+      itemsHTML += `
+        <div class="d-flex align-items-center mb-2">
+          <img src="${item.image}" class="item-img">
+          <div>
+            <strong>${item.name}</strong><br>
+            Qty: ${item.quantity} | ₱${subtotal.toFixed(2)}
+          </div>
+        </div>
+      `;
+    });
+
+    const statusClass = order.status.replace(/\s/g,"").replace(/[^a-zA-Z]/g,"");
+
+    card.innerHTML = `
+      <div class="order-header">
+        <span><strong>Order ID:</strong> ${order.id}</span>
+        <span class="status-badge status-${statusClass}">${order.status}</span>
+      </div>
+      <div class="order-body">
+        <p><strong>Customer Info:</strong><br>
+          Name: ${order.customer.name}<br>
+          Contact: ${order.customer.contact}<br>
+          Address: ${order.customer.address}</p>
+        ${itemsHTML}
+      </div>
+      <div class="order-footer">
+        <strong>Total: ₱${total.toFixed(2)}</strong>
+        <span>${order.date}</span>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+document.addEventListener("DOMContentLoaded", function(){
+  checkAuth();
+  renderOrders();
+});
+</script>
+
+</body>
+</html>

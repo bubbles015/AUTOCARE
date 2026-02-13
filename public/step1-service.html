@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Book a Service | AutoCare</title>
+
+  <!-- Bootstrap & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --ac-primary:#0d6efd; --ac-primary-100:#cfe2ff; --ac-dark:#0b1530; --ac-muted:#6c757d;
+      --ac-success:#198754; --ac-surface:#ffffff; --ac-bg:#f6f8fb; --ac-border:#e9ecef; --rail:#e9eef8;
+    }
+    *{box-sizing:border-box}
+    body{background:var(--ac-bg);font-family:'Poppins',sans-serif;color:#222;overflow-x:hidden;min-height:100vh;margin:0}
+
+    /* Navbar */
+    .navbar{background:var(--ac-primary);box-shadow:0 2px 6px rgba(13,110,253,.15)}
+    .navbar-brand{color:#fff!important;font-weight:700;letter-spacing:.2px}
+    .navbar-brand i{margin-right:.5rem}
+    .nav-link{color:#fff!important;font-weight:500;opacity:.95}
+    .nav-link:hover{opacity:1}
+    .btn-login{background:#fff;color:var(--ac-primary);border-radius:999px;padding:.45rem 1rem;font-weight:600}
+    .user-photo{width:35px;height:35px;border-radius:50%;object-fit:cover;margin-right:.5rem}
+
+    /* Page wrapper - centered with max width */
+    .page-wrap{margin:110px auto 60px;padding:0 20px;max-width:1100px;width:100%}
+    .page-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem}
+    .page-title h1{font-size:32px;font-weight:700;margin:0;color:var(--ac-dark)}
+    .step-indicator{font-size:13px;color:var(--ac-muted)}
+    .progress-thin{height:8px;background:var(--rail);border-radius:8px;overflow:hidden;margin:10px 0 28px}
+    .bar{height:100%;background:linear-gradient(90deg,var(--ac-primary),#5aa2ff);width:35%;transition:width .4s ease}
+
+    .section-title{text-align:center;margin:6px 0 22px}
+    .section-title h2{font-size:24px;font-weight:700;color:var(--ac-dark)}
+
+    .content-card{background:var(--ac-surface);border:1px solid var(--ac-border);border-radius:14px;padding:22px;margin-bottom:26px}
+
+    /* Service picker (Step 1) */
+    .svc-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+    @media (max-width:992px){.svc-grid{grid-template-columns:repeat(6,1fr)}}
+    @media (max-width:576px){.svc-grid{grid-template-columns:repeat(2,1fr)}}
+    .svc-card{grid-column:span 4;background:#fff;border:1px solid var(--ac-border);border-radius:14px;padding:14px;cursor:pointer;transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;position:relative}
+    .svc-card:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.06)}
+    .svc-card.active{border-color:var(--ac-primary);box-shadow:0 0 0 3px rgba(13,110,253,.12)}
+    .svc-card.in-cart{border-color:var(--ac-success);background:rgba(25,135,84,.03)}
+    .svc-name{font-weight:700;font-size:14.5px;margin:0}
+    .svc-price{font-weight:800;font-size:18px;color:#1d3a8a}
+    .svc-desc{font-size:12.5px;color:var(--ac-muted);margin:4px 0 0}
+    .svc-radio{display:none}
+    .cart-badge{position:absolute;top:-8px;right:-8px;background:var(--ac-success);color:white;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+    .svc-quantity{display:none;margin-top:8px}
+    .svc-card.in-cart .svc-quantity{display:flex;align-items:center;gap:8px}
+    .qty-btn{width:28px;height:28px;border-radius:50%;border:1px solid var(--ac-border);background:white;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:bold}
+    .qty-btn:hover{background:var(--ac-bg)}
+    .qty-value{min-width:30px;text-align:center;font-weight:600}
+
+    /* Cart Summary */
+    .cart-summary{background:#f8f9fa;border:1px solid var(--ac-border);border-radius:12px;padding:16px;margin-bottom:20px}
+    .cart-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #eee}
+    .cart-item:last-child{border-bottom:none}
+    .cart-item-name{font-weight:600;font-size:14px}
+    .cart-item-qty{display:flex;align-items:center;gap:8px}
+    .cart-item-price{font-weight:700;color:var(--ac-primary)}
+    .cart-total{display:flex;justify-content:space-between;align-items:center;padding-top:12px;margin-top:12px;border-top:2px solid var(--ac-border);font-weight:700;font-size:18px}
+    .empty-cart{text-align:center;padding:30px;color:var(--ac-muted)}
+
+    .pkg-intro h5{font-weight:700;margin-bottom:.35rem}
+    .pkg-intro p{font-size:13.5px;color:var(--ac-muted);margin:0;max-width:640px}
+    .inclusions{border:1px solid var(--ac-border);border-radius:12px;padding:18px}
+    .inclusions h6{font-weight:700;margin-bottom:10px}
+    .check{color:var(--ac-success);margin-right:.5rem}
+    .inclusions ul{list-style:none;padding:0;margin:0}
+    .inclusions li{padding:6px 0;font-size:14px;border-bottom:1px dashed #f0f2f6}
+    .inclusions li:last-child{border-bottom:0}
+
+    .form-label{font-weight:600;font-size:14px;margin-bottom:6px}
+    .form-select,.form-control{padding:.7rem .9rem;border-radius:10px;border:1px solid var(--ac-border)}
+
+    .price-rail{background:#fbfcff;border:1px solid var(--ac-border);border-radius:14px;padding:18px;display:flex;align-items:center;gap:18px}
+    .price-rail .note{font-size:13px;color:var(--ac-muted)}
+    .price-pill{margin-left:auto;min-width:230px;text-align:center;background:#eef5ff;border:1px dashed #b7d0ff;border-radius:12px;padding:14px 10px;font-weight:800;font-size:26px;color:#1d3a8a}
+
+    .cta-wrap{display:flex;justify-content:flex-end;gap:10px}
+    .btn-next,.btn-secondary-pill{padding:.9rem 1.4rem;border-radius:999px;font-weight:700;border:none}
+    .btn-next{background:var(--ac-primary);color:#fff}
+    .btn-next:hover{background:#0b5ed7}
+    .btn-secondary-pill{background:#0f1a49;color:#fff}
+    .btn-secondary-pill:hover{opacity:.9}
+    .back-btn{background:#ffd84d;color:#000}
+    .back-btn:hover{background:#ffc107}
+    .btn-view-cart{background:var(--ac-success);color:white}
+    .btn-view-cart:hover{background:#157347}
+
+    /* Disabled states */
+    .btn-next:disabled{
+      opacity:.6;
+      cursor:not-allowed;
+      background:#6c757d;
+    }
+    .btn-secondary-pill:disabled{
+      opacity:.6;
+      cursor:not-allowed;
+    }
+
+    footer{background:var(--ac-primary);color:#fff;text-align:center;padding:16px 0;margin-top:50px}
+
+    /* Modal styles */
+    .modal-header{background:var(--ac-primary);color:white}
+    .cart-modal-item{display:flex;justify-content:space-between;align-items:center;padding:12px;border-bottom:1px solid #eee}
+    .cart-modal-qty{display:flex;align-items:center;gap:10px}
+    .modal-total{font-size:20px;font-weight:700;color:var(--ac-primary)}
+
+    @media (min-width:1200px){
+      .page-wrap{max-width:1200px}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg fixed-top">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="index.html"><i class="fa-solid fa-car"></i> AutoCare</a>
+      <button class="navbar-toggler bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto align-items-center">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+          <li class="nav-item"><a class="nav-link" href="shop.html">Shop</a></li>
+          <li class="nav-item"><a class="nav-link" href="Booklist.html">Booklist</a></li>
+
+          <li class="nav-item dropdown" id="userDropdown" style="display:none;">
+            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+              <img id="userPhoto" src="" alt="User Photo" class="user-photo"><span id="userEmail"></span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="profile.html">Profile</a></li>
+              <li><a class="dropdown-item" href="#" id="logoutBtn">Logout</a></li>
+            </ul>
+          </li>
+          <li class="nav-item" id="loginNav"><a href="login.html" class="btn btn-login ms-2">Login</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Cart Modal -->
+  <div class="modal fade" id="cartModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="fa-solid fa-cart-shopping me-2"></i>Your Service Cart</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div id="cartModalContent">
+            <!-- Cart items will be loaded here -->
+          </div>
+          <div class="modal-total text-end mt-3 pt-3 border-top">
+            Total: <span id="modalTotalPrice">₱0</span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Continue Shopping</button>
+          <button type="button" class="btn btn-primary" onclick="proceedToStep2()">Proceed to Appointment</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header + Main centered container -->
+  <div class="page-wrap">
+    <div class="page-title">
+      <h1>BOOK A SERVICE</h1>
+      <div class="step-indicator" id="stepText">Step 1 of 3</div>
+    </div>
+    <div class="progress-thin"><div class="bar" id="progressBar"></div></div>
+    <div class="section-title"><h2 id="sectionTitle">VEHICLE AND PRICING</h2></div>
+
+    <div class="content-card">
+      <!-- Cart Summary -->
+      <div class="cart-summary" id="cartSummary">
+        <!-- Cart items will be loaded here -->
+      </div>
+
+      <h6 class="mb-3">Choose services to book (click to add, click again to remove):</h6>
+      <div class="svc-grid" id="svcGrid"></div>
+    </div>
+
+    <div class="content-card">
+      <div class="row g-3 align-items-stretch">
+        <div class="col-lg-5">
+          <div class="pkg-intro">
+            <h5 id="pkgTitle">All-In PMS Oil Change</h5>
+            <p id="pkgDesc">Keep your engine in peak condition with fully synthetic oil, filters, and multi-point checks.</p>
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <div class="inclusions">
+            <h6>Package Inclusions</h6>
+            <div class="row" id="incWrap"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <form id="serviceForm" class="content-card">
+      <h6 class="mb-3">Enter vehicle details for accurate pricing:</h6>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Car Make/Model <span class="text-danger">*</span></label>
+          <select class="form-select" id="carSelect" required>
+            <option selected disabled value="">Select Car</option>
+            <option>TOYOTA VIOS</option>
+            <option>HONDA CIVIC</option>
+            <option>CHEVROLET SUBURBAN</option>
+            <option>MITSUBISHI MIRAGE</option>
+            <option>NISSAN ALMERA</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Year <span class="text-danger">*</span></label>
+          <select class="form-select" id="yearSelect" required>
+            <option selected disabled value="">Select Year</option>
+            <option>2025</option><option>2024</option><option>2023</option><option>2022</option><option>2021</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Fuel Type <span class="text-danger">*</span></label>
+          <select class="form-select" id="fuelSelect" required>
+            <option selected disabled value="">Select Fuel Type</option>
+            <option>Gas</option><option>Diesel</option><option>Hybrid</option><option>Electric</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Transmission <span class="text-danger">*</span></label>
+          <select class="form-select" id="transSelect" required>
+            <option selected disabled value="">Select Transmission</option>
+            <option>Manual</option><option>Automatic</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Odometer *</label>
+          <select class="form-select" id="odoSelect" required>
+            <option selected disabled value="">Select Odometer Range</option>
+            <option>0–5,000 KM</option><option>6,000–10,000 KM</option><option>16,000–35,000 KM</option><option>36,000–60,000 KM</option><option>60,000+ KM</option>
+          </select>
+        </div>
+      </div>
+    </form>
+
+    <div class="price-rail content-card">
+      <div>
+        <div class="fw-semibold mb-1">Your Total Price</div>
+        <div class="note">Price updates based on selected services.</div>
+      </div>
+      <div class="price-pill" id="pricePill">₱0</div>
+    </div>
+
+    <div class="cta-wrap">
+      <button type="button" class="btn btn-view-cart btn-lg" onclick="openCartModal()">
+        <i class="fa-solid fa-cart-shopping me-2"></i>View Cart
+      </button>
+      <button type="button" class="btn btn-next btn-lg" id="nextBtn" disabled onclick="proceedToStep2()">Check Available Date</button>
+    </div>
+  </div>
+
+  <footer><p class="mb-0">&copy; 2025 AutoCare. All Rights Reserved.</p></footer>
+
+  <!-- Firebase (compat) SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    /*******************************
+     * FIRESTORE CONFIGURATION
+     * Using autocare-37d2e config
+     *******************************/
+    const firebaseConfig = {
+      apiKey: "AIzaSyA9dn9nUJUyx7KZJUS8c3tIJclSOCW0bvM",
+      authDomain: "autocare-37d2e.firebaseapp.com",
+      databaseURL: "https://autocare-37d2e-default-rtdb.firebaseio.com",
+      projectId: "autocare-37d2e",
+      storageBucket: "autocare-37d2e.firebasestorage.app",
+      messagingSenderId: "307253017906",
+      appId: "1:307253017906:web:0c16f4ef599d2a5f5dab2b",
+      measurementId: "G-2DGC41123L"
+    };
+
+    // Initialize Firebase
+    let db = null;
+    try{
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+      console.log('Firestore initialized (compat)');
+    }catch(err){
+      console.warn('Firebase not initialized — falling back to local data. Error:', err);
+    }
+
+    /* ========= Auth UI ========= */
+    document.addEventListener('DOMContentLoaded', function(){
+      const userEmail = localStorage.getItem('userEmail');
+      const userPhoto = localStorage.getItem('userPhoto');
+      if (userEmail){
+        document.getElementById('userDropdown').style.display='block';
+        document.getElementById('loginNav').style.display='none';
+        document.getElementById('userEmail').textContent=userEmail;
+        document.getElementById('userPhoto').src=userPhoto||'https://via.placeholder.com/35';
+      }
+      document.getElementById('logoutBtn')?.addEventListener('click',e=>{e.preventDefault(); localStorage.removeItem('userEmail'); localStorage.removeItem('userPhoto'); location.href='index.html';});
+    });
+
+    /* ========= CART SYSTEM ========= */
+    let cart = JSON.parse(localStorage.getItem('serviceCart')) || {};
+
+    // Services data
+    const services={
+      pms:{name:"All-In PMS Oil Change",price:5699,desc:"Keep your engine in peak condition with fully synthetic oil, filters, and multi-point checks.",inc:["Engine Oil Change (Fully Synthetic Oil)","Oil Filter Replacement","Brakes Cleaning & Adjustment","Brake/Coolant/Washer Fluid Top-ups (up to 500 ml if applicable)","Air & Cabin Filter Check","Spark Plugs & Battery Health Check","Tires Rotation (If Applicable)","Car Inspection (Multi-Point)"]},
+      diag:{name:"Initial Diagnosis / On-site Check",price:1999,desc:"Comprehensive on-site inspection with OBD scan and mechanic assessment.",inc:["Visual & Functional Inspection","OBD-II Scan (if applicable)","Road-test (short)","Written Findings & Recommendations"]},
+      brake:{name:"Brake Service (Clean & Adjust)",price:2499,desc:"Brake cleaning, adjustment, and fluid top-up for safer stops.",inc:["Front/Rear Brake Cleaning","Brake Adjustment","Brake Fluid Top-up (up to 300 ml)","Rotor/Drum Visual Check"]},
+      battery:{name:"Battery Check & Replacement (Labor)",price:1499,desc:"On-site battery testing and installation (battery unit billed separately).",inc:["Battery Load Test","Terminal Cleaning","Installation of New Battery","Charging System Check"]},
+      tires:{name:"Tire Rotation & Balance",price:1799,desc:"Even-out tire wear and improve ride comfort.",inc:["Cross/Front-Back Rotation","Wheel Balancing (2 wheels)","Tire Pressure & Tread Check","Lug Nut Torque Check"]},
+      inspect:{name:"Secondhand Car Buying Inspection",price:3499,desc:"Pre-purchase assessment so you know exactly what you're buying.",inc:["Exterior & Interior Inspection","Engine & Underchassis Check","OBD Scan (if applicable)","Report Summary with Photos"] }
+    };
+
+    const currency=n=>`₱${n.toLocaleString('en-PH',{minimumFractionDigits:0})}`;
+    const svcOrder=['pms','diag','brake','battery','tires','inspect'];
+
+    function saveCart(){
+      localStorage.setItem('serviceCart', JSON.stringify(cart));
+      updateCartUI();
+      updateTotalPrice();
+      validateStep1();
+    }
+
+    function addToCart(serviceKey){
+      if(cart[serviceKey]){
+        cart[serviceKey].quantity += 1;
+      } else {
+        cart[serviceKey] = {
+          quantity: 1,
+          ...services[serviceKey]
+        };
+      }
+      saveCart();
+    }
+
+    function removeFromCart(serviceKey){
+      if(cart[serviceKey]){
+        cart[serviceKey].quantity -= 1;
+        if(cart[serviceKey].quantity <= 0){
+          delete cart[serviceKey];
+        }
+        saveCart();
+      }
+    }
+
+    function updateQuantity(serviceKey, newQuantity){
+      if(newQuantity <= 0){
+        delete cart[serviceKey];
+      } else {
+        cart[serviceKey].quantity = newQuantity;
+      }
+      saveCart();
+    }
+
+    function getCartTotal(){
+      let total = 0;
+      Object.values(cart).forEach(item => {
+        total += item.price * item.quantity;
+      });
+      return total;
+    }
+
+    function getCartCount(){
+      let count = 0;
+      Object.values(cart).forEach(item => {
+        count += item.quantity;
+      });
+      return count;
+    }
+
+    function updateCartUI(){
+      // Update service cards
+      document.querySelectorAll('.svc-card').forEach(card => {
+        const key = card.dataset.key;
+        if(cart[key]){
+          card.classList.add('in-cart');
+          card.querySelector('.cart-badge')?.remove();
+          const badge = document.createElement('div');
+          badge.className = 'cart-badge';
+          badge.textContent = cart[key].quantity;
+          card.appendChild(badge);
+          
+          // Update quantity controls
+          const qtyDiv = card.querySelector('.svc-quantity') || createQuantityControls(card);
+          qtyDiv.querySelector('.qty-value').textContent = cart[key].quantity;
+        } else {
+          card.classList.remove('in-cart');
+          card.querySelector('.cart-badge')?.remove();
+        }
+      });
+
+      // Update cart summary
+      const cartSummary = document.getElementById('cartSummary');
+      const cartCount = getCartCount();
+      
+      if(cartCount > 0){
+        let html = '<div class="d-flex justify-content-between align-items-center mb-3"><h6 class="mb-0">Selected Services</h6><button class="btn btn-sm btn-outline-primary" onclick="openCartModal()">Edit Cart</button></div>';
+        
+        Object.entries(cart).forEach(([key, item]) => {
+          html += `
+            <div class="cart-item">
+              <div class="cart-item-name">${item.name}</div>
+              <div class="cart-item-qty">
+                <button class="btn btn-sm btn-outline-secondary" onclick="updateQuantity('${key}', ${item.quantity - 1})">-</button>
+                <span class="cart-item-count">${item.quantity}x</span>
+                <button class="btn btn-sm btn-outline-secondary" onclick="updateQuantity('${key}', ${item.quantity + 1})">+</button>
+              </div>
+              <div class="cart-item-price">${currency(item.price * item.quantity)}</div>
+            </div>
+          `;
+        });
+        
+        html += `
+          <div class="cart-total">
+            <span>Total:</span>
+            <span>${currency(getCartTotal())}</span>
+          </div>
+        `;
+        
+        cartSummary.innerHTML = html;
+      } else {
+        cartSummary.innerHTML = '<div class="empty-cart"><i class="fa-solid fa-cart-shopping fa-2x mb-3"></i><p>No services selected yet.<br>Click on services to add them to your cart.</p></div>';
+      }
+    }
+
+    function createQuantityControls(card){
+      const qtyDiv = document.createElement('div');
+      qtyDiv.className = 'svc-quantity';
+      qtyDiv.innerHTML = `
+        <button class="qty-btn minus">-</button>
+        <span class="qty-value">1</span>
+        <button class="qty-btn plus">+</button>
+      `;
+      
+      qtyDiv.querySelector('.minus').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const key = card.dataset.key;
+        if(cart[key] && cart[key].quantity > 1){
+          updateQuantity(key, cart[key].quantity - 1);
+        } else {
+          removeFromCart(key);
+        }
+      });
+      
+      qtyDiv.querySelector('.plus').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const key = card.dataset.key;
+        if(cart[key]){
+          updateQuantity(key, cart[key].quantity + 1);
+        } else {
+          addToCart(key);
+        }
+      });
+      
+      card.appendChild(qtyDiv);
+      return qtyDiv;
+    }
+
+    function openCartModal(){
+      const modalContent = document.getElementById('cartModalContent');
+      const cartCount = getCartCount();
+      
+      if(cartCount > 0){
+        let html = '';
+        Object.entries(cart).forEach(([key, item]) => {
+          html += `
+            <div class="cart-modal-item">
+              <div>
+                <div class="fw-semibold">${item.name}</div>
+                <div class="small text-muted">${currency(item.price)} each</div>
+              </div>
+              <div class="cart-modal-qty">
+                <button class="btn btn-sm btn-outline-secondary" onclick="updateQuantity('${key}', ${item.quantity - 1})">-</button>
+                <span class="fw-semibold">${item.quantity}</span>
+                <button class="btn btn-sm btn-outline-secondary" onclick="updateQuantity('${key}', ${item.quantity + 1})">+</button>
+              </div>
+              <div class="fw-semibold">${currency(item.price * item.quantity)}</div>
+              <button class="btn btn-sm btn-danger ms-2" onclick="updateQuantity('${key}', 0)">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          `;
+        });
+        modalContent.innerHTML = html;
+        document.getElementById('modalTotalPrice').textContent = currency(getCartTotal());
+      } else {
+        modalContent.innerHTML = '<div class="text-center py-4"><i class="fa-solid fa-cart-shopping fa-3x text-muted mb-3"></i><p>Your cart is empty</p></div>';
+        document.getElementById('modalTotalPrice').textContent = '₱0';
+      }
+      
+      const modal = new bootstrap.Modal(document.getElementById('cartModal'));
+      modal.show();
+    }
+
+    function updateTotalPrice(){
+      const total = getCartTotal();
+      document.getElementById('pricePill').textContent = currency(total);
+    }
+
+    /* ========= Initialize service cards ========= */
+    const svcGrid=document.getElementById('svcGrid');
+    const pkgTitle=document.getElementById('pkgTitle');
+    const pkgDesc=document.getElementById('pkgDesc');
+    const incWrap=document.getElementById('incWrap');
+
+    svcGrid.innerHTML=svcOrder.map(key=>{
+      const s=services[key];
+      return `
+        <div class="svc-card" data-key="${key}">
+          <div class="d-flex justify-content-between align-items-start">
+            <p class="svc-name">${s.name}</p>
+            <span class="svc-price">${currency(s.price)}</span>
+          </div>
+          <p class="svc-desc">${s.desc}</p>
+        </div>
+      `;
+    }).join('');
+
+    // Initialize with first service
+    (function initPreview(){
+      const s = services['pms'];
+      pkgTitle.textContent = s.name;
+      pkgDesc.textContent = s.desc;
+      renderInclusions(s.inc);
+    })();
+
+    function renderInclusions(list){
+      const mid=Math.ceil(list.length/2);
+      const col=arr=>`<ul>${arr.map(i=>`<li><i class="fa-solid fa-check check"></i>${i}</li>`).join('')}</ul>`;
+      incWrap.innerHTML=`<div class="col-md-6">${col(list.slice(0,mid))}</div><div class="col-md-6">${col(list.slice(mid))}</div>`;
+    }
+
+    // Add click handlers to service cards
+    svcGrid.addEventListener('click', e=>{
+      const card = e.target.closest('.svc-card');
+      if(card){
+        const key = card.dataset.key;
+        const service = services[key];
+        
+        // Update preview
+        pkgTitle.textContent = service.name;
+        pkgDesc.textContent = service.desc;
+        renderInclusions(service.inc);
+        
+        // Toggle cart
+        if(cart[key]){
+          removeFromCart(key);
+        } else {
+          addToCart(key);
+        }
+      }
+    });
+
+    /* ========= Step 1 validation ========= */
+    const serviceForm = document.getElementById('serviceForm');
+    const nextBtn = document.getElementById('nextBtn');
+
+    function validateStep1(){
+      const formValid = serviceForm.checkValidity();
+      const hasServices = getCartCount() > 0;
+      nextBtn.disabled = !(formValid && hasServices);
+    }
+
+    // Initialize cart UI
+    updateCartUI();
+    validateStep1();
+
+    Array.from(serviceForm.querySelectorAll('select, input')).forEach(el=>{
+      el.addEventListener('change', validateStep1);
+      el.addEventListener('input', validateStep1);
+    });
+
+    /* ========= Proceed to Step 2 ========= */
+    function proceedToStep2(){
+      if(getCartCount() === 0){
+        alert('Please add at least one service to your cart.');
+        return;
+      }
+      
+      // Save vehicle details to localStorage for next step
+      const vehicleDetails = {
+        car: document.getElementById('carSelect').value,
+        year: document.getElementById('yearSelect').value,
+        fuel: document.getElementById('fuelSelect').value,
+        transmission: document.getElementById('transSelect').value,
+        odometer: document.getElementById('odoSelect').value,
+        total: getCartTotal()
+      };
+      
+      localStorage.setItem('vehicleDetails', JSON.stringify(vehicleDetails));
+      
+      // Navigate to step 2
+      window.location.href = 'step2-sppointment.html';
+    }
+
+    /* ========= AUTO-SELECT SERVICE FROM URL PARAMETER ========= */
+    function getUrlParameter(name) {
+      name = name.replace(/[\[\]]/g, '\\$&');
+      const regex = new RegExp('[?&]' + name + '(=([^&#]*)|&|#|$)');
+      const results = regex.exec(window.location.search);
+      if (!results) return null;
+      if (!results[2]) return '';
+      return decodeURIComponent(results[2].replace(/\+/g, ' '));
+    }
+
+    // Auto-select service if URL parameter exists
+    document.addEventListener('DOMContentLoaded', function() {
+      const serviceParam = getUrlParameter('service');
+      if (serviceParam && services[serviceParam]) {
+        // Add service to cart
+        if (!cart[serviceParam]) {
+          addToCart(serviceParam);
+        }
+        
+        // Scroll to service
+        const serviceCard = document.querySelector(`[data-key="${serviceParam}"]`);
+        if (serviceCard) {
+          serviceCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          
+          // Update preview
+          pkgTitle.textContent = services[serviceParam].name;
+          pkgDesc.textContent = services[serviceParam].desc;
+          renderInclusions(services[serviceParam].inc);
+        }
+      }
+    });
+  </script>
+</body>
+</html>

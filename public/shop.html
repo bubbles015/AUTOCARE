@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AutoCare - Shop</title>
+
+  <!-- Bootstrap & Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --ac-primary:#0d6efd;
+      --ac-primary-2:#5aa2ff;
+      --accent:#f1c40f;
+      --border:#e9eef6;
+      --bg:#f6f8fc;
+    }
+    *{box-sizing:border-box}
+    body{font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:var(--bg);padding-top:72px}
+
+    .navbar{
+      position:fixed; top:0; left:0; right:0; z-index:1030;
+      background: linear-gradient(180deg, rgba(13,110,253,.95), rgba(13,110,253,.85)) !important;
+      backdrop-filter:saturate(140%) blur(6px);
+      box-shadow: 0 6px 24px rgba(13,110,253,.18);
+    }
+    .navbar-brand{color:#fff!important;font-weight:800;display:flex;align-items:center;gap:.6rem}
+    .navbar-brand img{height:42px;width:42px;border-radius:50%;border:2px solid #fff;object-fit:cover}
+    .navbar-nav .nav-link{color:#fff!important;font-weight:800;text-transform:uppercase;letter-spacing:.45px;position:relative}
+    .navbar-nav .nav-link::after{
+      content:"";position:absolute;left:.25rem;right:.25rem;bottom:-6px;height:2px;background:linear-gradient(90deg,#fff,rgba(255,255,255,.2));
+      transform:scaleX(0);transform-origin:left;transition:transform .25s ease;
+    }
+    .navbar-nav .nav-link:hover::after{transform:scaleX(1)}
+    .dropdown-menu{
+      border-radius:12px;border:1px solid rgba(0,0,0,.06);padding:8px;min-width:240px;
+      background:linear-gradient(180deg,#ffffff,#f8fbff);box-shadow:0 20px 40px rgba(2,12,34,.12);
+    }
+    .dropdown-item{font-weight:700;border-radius:8px}
+    .dropdown-item:hover{background:#eef5ff;color:#0b5ed7}
+    .login-btn{background:#fff;color:#0d6efd!important;border:none;padding:6px 14px;border-radius:999px;font-weight:800}
+    .user-photo{width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid #fff}
+
+    .container h1{font-weight:900;color:#001a73}
+
+    #searchRow{display:flex;justify-content:center;align-items:center;gap:10px;margin:18px 0 6px;flex-wrap:wrap}
+    #searchInput{max-width:420px;flex:1}
+    #searchBtn{font-weight:800}
+
+    .circle-btn{
+      width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+      background:#28a745;color:#fff;border:none;cursor:pointer;position:relative;box-shadow:0 6px 14px rgba(16,185,129,.25)
+    }
+    .circle-btn:hover{filter:brightness(.95)}
+    #orderSummaryBtn{background:#ffc107;color:#000;box-shadow:0 6px 14px rgba(234,179,8,.25)}
+    #cartCount,#orderCount{
+      position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;font-size:12px;border-radius:999px;padding:2px 6px;font-weight:800
+    }
+
+    .product-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin-top:12px}
+    .product-card{
+      background:#fff;padding:16px;border-radius:14px;border:1px solid var(--border);
+      box-shadow:0 10px 24px rgba(2,12,34,.06);
+      display:flex;flex-direction:column;align-items:center;transition:transform .15s ease, box-shadow .15s ease;
+    }
+    .product-card:hover{transform:translateY(-4px);box-shadow:0 16px 28px rgba(2,12,34,.10)}
+    .product-card img{width:100%;height:160px;object-fit:contain;margin-bottom:10px}
+    .product-card h5{margin:0;font-size:16px;text-align:center;font-weight:800}
+    .product-card p{margin:4px 0 0;font-weight:800;color:#001a73}
+    .product-card .stock{font-size:13px;color:#64748b;margin:8px 0}
+    .btn-group{display:flex;gap:8px;width:100%;margin-top:auto;flex-wrap:wrap}
+    .add-to-cart-btn,.buy-now-btn{flex:1;padding:10px 12px;border-radius:10px;cursor:pointer;border:none;font-weight:800}
+    .add-to-cart-btn{background:#22c55e;color:white}
+    .add-to-cart-btn:hover{background:#16a34a}
+    .buy-now-btn{background:#0d6efd;color:white}
+    .buy-now-btn:hover{background:#0b5ed7}
+
+    .nav-cart-btn,
+    .nav-order-btn{
+      margin-left:8px;
+    }
+
+    /* ===== CHECKOUT MODAL STYLE ===== */
+    .checkout-body{
+      background:#f3f4f6;
+      padding:20px 24px 24px;
+    }
+    .checkout-title{
+      font-weight:800;
+      letter-spacing:.08em;
+    }
+    .checkout-card{
+      background:#ffffff;
+      border-radius:16px;
+      border:1px solid #e5e7eb;
+      padding:18px 20px;
+      margin-bottom:16px;
+    }
+    .checkout-label{
+      font-size:.78rem;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      color:#9ca3af;
+      margin-bottom:6px;
+    }
+    .checkout-line-title{
+      font-weight:700;
+      font-size:.95rem;
+    }
+    .checkout-total-row{
+      border-top:1px solid #e5e7eb;
+      padding-top:8px;
+      margin-top:4px;
+      font-weight:800;
+    }
+    .payment-option{
+      border-radius:14px;
+      border:1px solid #e5e7eb;
+      padding:12px 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      cursor:pointer;
+      margin-bottom:10px;
+      background:#ffffff;
+    }
+    .payment-option:hover{
+      border-color:#0d6efd;
+      background:#f9fafb;
+    }
+    .payment-option input{
+      margin-right:10px;
+    }
+    .payment-main{
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .payment-main-icon{
+      width:32px;
+      height:32px;
+      border-radius:999px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:#eff6ff;
+      color:#1d4ed8;
+    }
+    .payment-main-text small{
+      font-size:.75rem;
+      color:#6b7280;
+    }
+    .checkout-btn-row{
+      text-align:right;
+      margin-top:8px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar navbar-expand-lg fixed-top">
+  <div class="container">
+    <a class="navbar-brand" href="index.html">
+      <img src="images/logo.webp" alt="AutoCare Logo">
+      AutoCare
+    </a>
+
+    <button class="navbar-toggler bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav ms-auto align-items-center" id="nav-links">
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="companyMenu" role="button" data-bs-toggle="dropdown">COMPANY</a>
+          <ul class="dropdown-menu" aria-labelledby="companyMenu">
+            <li><a class="dropdown-item" href="about.html">ABOUT US &amp; FAQS</a></li>
+            <li><a class="dropdown-item" href="become-mechanic.html">BECOME A MECHANIC</a></li>
+          </ul>
+        </li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="servicesMenu" role="button" data-bs-toggle="dropdown">SERVICES</a>
+          <ul class="dropdown-menu" aria-labelledby="servicesMenu">
+            <li><a class="dropdown-item" href="booking.html">PMS OIL CHANGE</a></li>
+            <li><a class="dropdown-item" href="booking.html">INITIAL DIAGNOSIS</a></li>
+            <li><a class="dropdown-item" href="booking.html">BRAKE SERVICE</a></li>
+            <li><a class="dropdown-item" href="booking.html">BATTERY SERVICE</a></li>
+            <li><a class="dropdown-item" href="booking.html">TIRE ROTATION</a></li>
+            <li><a class="dropdown-item" href="booking.html">CAR BUYING INSPECTION</a></li>
+          </ul>
+        </li>
+        <li class="nav-item"><a class="nav-link" href="fleet.html">FLEET</a></li>
+        <li class="nav-item"><a class="nav-link" href="location.html">LOCATIONS</a></li>
+        <li class="nav-item"><a class="nav-link" href="mechanitips.html">MECHANITIPS</a></li>
+        <li class="nav-item"><a class="nav-link" href="contact.html">CONTACT US</a></li>
+
+        <!-- Cart button sa tabi ng profile -->
+        <li class="nav-item nav-cart-btn">
+          <button class="circle-btn" id="cartBtn" onclick="window.location.href='cart.html'">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span id="cartCount">0</span>
+          </button>
+        </li>
+
+        <!-- Order summary button -->
+        <li class="nav-item nav-order-btn">
+          <button class="circle-btn" id="orderSummaryBtn" onclick="window.location.href='ordersum.html'" style="background:#ffc107;color:#000;">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <span id="orderCount">0</span>
+          </button>
+        </li>
+
+        <!-- Auth / Profile -->
+        <li class="nav-item ms-lg-2" id="auth-link"></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== CONTENT ===== -->
+<div class="container mt-4">
+  <h1 class="text-center">Welcome to Our Shop</h1>
+
+  <div id="searchRow">
+    <input type="text" id="searchInput" class="form-control" placeholder="Search for products...">
+    <button class="btn btn-primary" id="searchBtn"><i class="fa-solid fa-magnifying-glass"></i></button>
+  </div>
+
+  <div class="product-grid" id="productGrid"></div>
+</div>
+
+<!-- CHECKOUT MODAL (Buy Now) -->
+<div class="modal fade" id="placeOrderModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title w-100 text-center checkout-title">CHECKOUT</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body checkout-body">
+        <div class="row g-3">
+          <!-- LEFT COLUMN: Customer info -->
+          <div class="col-lg-7">
+            <!-- Customer / Booking info -->
+            <div class="checkout-card">
+              <div class="checkout-label">Customer Information</div>
+              <div class="mb-2 d-flex align-items-center gap-2">
+                <i class="fa-solid fa-user text-secondary"></i>
+                <input type="text" id="coName" class="form-control" placeholder="Full name">
+              </div>
+              <div class="mb-2 d-flex align-items-center gap-2">
+                <i class="fa-solid fa-phone text-secondary"></i>
+                <input type="text" id="coContact" class="form-control" placeholder="Contact number">
+              </div>
+              <div class="mb-2 d-flex align-items-center gap-2">
+                <i class="fa-solid fa-envelope text-secondary"></i>
+                <input type="email" id="coEmail" class="form-control" placeholder="Email (optional)">
+              </div>
+              <div class="mb-0 d-flex align-items-start gap-2">
+                <i class="fa-solid fa-location-dot text-secondary mt-1"></i>
+                <textarea id="coAddress" class="form-control" rows="2" placeholder="Complete delivery address"></textarea>
+              </div>
+            </div>
+
+            <!-- Payment method -->
+            <div class="checkout-card">
+              <div class="checkout-label">How would you like to pay?</div>
+
+              <label class="payment-option">
+                <div class="payment-main">
+                  <input type="radio" name="coPayment" value="E-Wallets">
+                  <div class="payment-main-icon">
+                    <i class="fa-solid fa-wallet"></i>
+                  </div>
+                  <div class="payment-main-text">
+                    <div class="fw-semibold">E-Wallets</div>
+                    <small>GCash · Maya · GrabPay</small>
+                  </div>
+                </div>
+              </label>
+
+              <label class="payment-option">
+                <div class="payment-main">
+                  <input type="radio" name="coPayment" value="Debit/Credit Card">
+                  <div class="payment-main-icon">
+                    <i class="fa-regular fa-credit-card"></i>
+                  </div>
+                  <div class="payment-main-text">
+                    <div class="fw-semibold">Debit / Credit Card</div>
+                    <small>Visa · Mastercard · JCB</small>
+                  </div>
+                </div>
+              </label>
+
+              <label class="payment-option mb-1">
+                <div class="payment-main">
+                  <input type="radio" name="coPayment" value="Bank Transfer">
+                  <div class="payment-main-icon">
+                    <i class="fa-solid fa-building-columns"></i>
+                  </div>
+                  <div class="payment-main-text">
+                    <div class="fw-semibold">Bank Transfer</div>
+                    <small>BDO · BPI · UnionBank · RCBC</small>
+                  </div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: Order summary -->
+          <div class="col-lg-5">
+            <div class="checkout-card mb-3">
+              <div class="checkout-label">Order Summary</div>
+
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                  <div class="checkout-line-title" id="coProductName">Product Name</div>
+                  <a href="javascript:void(0)" class="small text-primary text-decoration-none">View details</a>
+                </div>
+                <div class="fw-bold">₱<span id="coLinePrice">0.00</span></div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label small text-muted mb-1">Quantity</label>
+                <input type="number" id="coQty" class="form-control" min="1" value="1">
+              </div>
+
+              <div class="d-flex justify-content-between small mb-1">
+                <span class="fw-semibold">SUBTOTAL</span>
+                <span>₱<span id="coSubtotal">0.00</span></span>
+              </div>
+              <div class="d-flex justify-content-between small text-muted mb-1">
+                <span>Shipping</span>
+                <span>₱0.00</span>
+              </div>
+              <div class="d-flex justify-content-between checkout-total-row">
+                <span>TOTAL</span>
+                <span>₱<span id="coTotal">0.00</span></span>
+              </div>
+            </div>
+
+            <div class="checkout-btn-row">
+              <button class="btn btn-dark px-4" onclick="confirmPlaceOrder()">
+                Checkout
+              </button>
+            </div>
+          </div>
+        </div>
+      </div> <!-- /modal-body -->
+    </div>
+  </div>
+</div>
+
+<!-- Add to Cart Modal -->
+<div class="modal fade" id="addToCartModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title"><i class="fa-solid fa-cart-plus"></i> Add to Cart</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-center">
+        <h5 id="cartProductName"></h5>
+        <img id="cartProductImage" src="" class="img-fluid mb-3" style="max-height:150px; object-fit:contain;">
+        <p><strong>Price:</strong> ₱<span id="cartProductPrice"></span></p>
+        <div class="mb-2">
+          <label class="form-label">Quantity</label>
+          <input type="number" id="cartProductQty" class="form-control" min="1" value="1">
+        </div>
+        <button class="btn btn-success w-100 mt-2" onclick="confirmAddToCart()">
+          <i class="fa-solid fa-check"></i> Confirm Add to Cart
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script type="module">
+/****************************
+ * Firebase (same as product.html)
+ ****************************/
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+import {
+  getFirestore,
+  collection,
+  onSnapshot
+} from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA9dn9nUJUyx7KZJUS8c3tIJclSOCW0bvM",
+  authDomain: "autocare-37d2e.firebaseapp.com",
+  databaseURL: "https://autocare-37d2e-default-rtdb.firebaseio.com",
+  projectId: "autocare-37d2e",
+  storageBucket: "autocare-37d2e.firebasestorage.app",
+  messagingSenderId: "307253017906",
+  appId: "1:307253017906:web:0c16f4ef599d2a5f5dab2b",
+  measurementId: "G-2DGC41123L"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+/****************************
+ * State
+ ****************************/
+let products = [];
+let selectedProduct = null;
+
+/****************************
+ * DOM Ready
+ ****************************/
+document.addEventListener("DOMContentLoaded", function(){
+  updateCartCount();
+  updateOrderCount();
+  checkAuth();
+
+  document.getElementById("searchBtn").addEventListener("click", ()=> performSearch());
+  document.getElementById("searchInput").addEventListener("input", ()=> performSearch());
+});
+
+/****************************
+ * Firestore subscription
+ ****************************/
+const productsCol = collection(db, 'products');
+
+onSnapshot(productsCol, (snap) => {
+  products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  renderProducts(products);
+});
+
+/****************************
+ * Search & render
+ ****************************/
+function performSearch(){
+  const term = document.getElementById("searchInput").value.toLowerCase();
+  const filtered = products.filter(p=> (p.name||'').toLowerCase().includes(term));
+  renderProducts(filtered);
+}
+
+function renderProducts(list){
+  const grid = document.getElementById("productGrid");
+  grid.innerHTML = "";
+  if(!list || list.length===0){
+    grid.innerHTML="<p class='text-center text-muted'>No products found.</p>";
+    return;
+  }
+  list.forEach(product=>{
+    const card = document.createElement("div");
+    card.className="product-card";
+
+    const imgSrc = product.imageUrl || product.image || "images/no-image.png";
+
+    card.innerHTML=`
+      <img src="${imgSrc}" alt="${product.name}">
+      <h5>${product.name}</h5>
+      <p>₱${parseFloat(product.price || 0).toFixed(2)}</p>
+      <p class="stock">Stock: ${product.stock ?? 0}</p>
+      <div class="btn-group">
+        <button class="add-to-cart-btn" onclick="showAddToCartModal('${product.id}')"><i class="fa-solid fa-cart-plus me-1"></i>Add to Cart</button>
+        <button class="buy-now-btn" onclick="showPlaceOrderModal('${product.id}')"><i class="fa-solid fa-bolt me-1"></i>Buy Now</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+/****************************
+ * Helpers: totals for checkout
+ ****************************/
+function updateCheckoutTotals(){
+  if(!selectedProduct) return;
+  const price = parseFloat(selectedProduct.price || 0);
+  const qty = parseInt(document.getElementById("coQty").value) || 1;
+  const subtotal = price * qty;
+
+  document.getElementById("coLinePrice").textContent = subtotal.toFixed(2);
+  document.getElementById("coSubtotal").textContent = subtotal.toFixed(2);
+  document.getElementById("coTotal").textContent = subtotal.toFixed(2);
+}
+
+/****************************
+ * Place Order (Checkout)
+ ****************************/
+function showPlaceOrderModal(id){
+  selectedProduct = products.find(p=>p.id===id);
+  if(!selectedProduct) return;
+
+  const imgSrc = selectedProduct.imageUrl || selectedProduct.image || "images/no-image.png";
+
+  // Set product info
+  document.getElementById("coProductName").textContent = selectedProduct.name || "";
+  document.getElementById("coQty").value = 1;
+  updateCheckoutTotals();
+
+  // Clear customer info
+  document.getElementById("coName").value = "";
+  document.getElementById("coContact").value = "";
+  document.getElementById("coEmail").value = "";
+  document.getElementById("coAddress").value = "";
+  document.querySelectorAll('input[name="coPayment"]').forEach(r=>r.checked=false);
+
+  // Update totals when quantity changes
+  document.getElementById("coQty").oninput = updateCheckoutTotals;
+
+  new bootstrap.Modal(document.getElementById('placeOrderModal')).show();
+}
+
+function confirmPlaceOrder(){
+  const name = document.getElementById("coName").value.trim();
+  const contact = document.getElementById("coContact").value.trim();
+  const email = document.getElementById("coEmail").value.trim();
+  const address = document.getElementById("coAddress").value.trim();
+  const qty = parseInt(document.getElementById("coQty").value) || 1;
+  const paymentRadio = document.querySelector('input[name="coPayment"]:checked');
+  const payment = paymentRadio ? paymentRadio.value : "";
+
+  if(!name || !contact || !address || !payment){
+    alert("Please complete your name, contact, address, and payment method.");
+    return;
+  }
+
+  const price = parseFloat(selectedProduct.price || 0);
+  const imgSrc = selectedProduct.imageUrl || selectedProduct.image || "images/no-image.png";
+
+  let orderSummary = JSON.parse(localStorage.getItem("orderSummary")) || [];
+  const existing = orderSummary.find(o=>o.id===selectedProduct.id && o.customer && o.customer.name===name);
+
+  if(existing){
+    existing.quantity += qty;
+  } else {
+    orderSummary.push({
+      ...selectedProduct,
+      image: imgSrc,
+      quantity: qty,
+      customer:{ name, contact, address, email, payment },
+      paymentMethod: payment,
+      date: new Date().toLocaleString()
+    });
+  }
+
+  localStorage.setItem("orderSummary", JSON.stringify(orderSummary));
+  alert("Order placed successfully!");
+  bootstrap.Modal.getInstance(document.getElementById('placeOrderModal')).hide();
+  updateOrderCount();
+}
+
+/****************************
+ * Add to Cart
+ ****************************/
+function showAddToCartModal(id){
+  selectedProduct = products.find(p=>p.id===id);
+  if(!selectedProduct) return;
+
+  const imgSrc = selectedProduct.imageUrl || selectedProduct.image || "images/no-image.png";
+
+  document.getElementById("cartProductName").textContent = selectedProduct.name || "";
+  document.getElementById("cartProductImage").src = imgSrc;
+  document.getElementById("cartProductPrice").textContent = parseFloat(selectedProduct.price || 0).toFixed(2);
+  document.getElementById("cartProductQty").value = 1;
+  new bootstrap.Modal(document.getElementById('addToCartModal')).show();
+}
+
+function confirmAddToCart(){
+  const qty = parseInt(document.getElementById("cartProductQty").value) || 1;
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+  const existing = cart.find(c=>c.id===selectedProduct.id);
+
+  const imgSrc = selectedProduct.imageUrl || selectedProduct.image || "images/no-image.png";
+
+  if(existing){
+    existing.quantity += qty;
+  } else {
+    cart.push({
+      ...selectedProduct,
+      image: imgSrc,
+      quantity:qty
+    });
+  }
+  localStorage.setItem("cart", JSON.stringify(cart));
+  updateCartCount();
+  alert("Added to cart!");
+  bootstrap.Modal.getInstance(document.getElementById('addToCartModal')).hide();
+}
+
+/****************************
+ * Counters
+ ****************************/
+function updateCartCount(){
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+  document.getElementById("cartCount").textContent = cart.reduce((acc,c)=>acc+(Number(c.quantity)||0),0);
+}
+function updateOrderCount(){
+  let orders = JSON.parse(localStorage.getItem("orderSummary")) || [];
+  document.getElementById("orderCount").textContent = orders.reduce((acc,c)=>acc+(Number(c.quantity)||0),0);
+}
+
+/****************************
+ * AUTH (localStorage-based)
+ ****************************/
+function checkAuth(){
+  const email = localStorage.getItem("userEmail");
+  const userPhoto = localStorage.getItem("userPhoto") || "images/autocare.jpg";
+  const authLink = document.getElementById("auth-link");
+
+  if(email){
+    authLink.innerHTML = `
+      <div class="dropdown user-dropdown">
+        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown">
+          <img src="${userPhoto}" alt="User Photo" class="user-photo">
+          <span class="ms-1">Hi, ${email.split("@")[0]}</span>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" href="profile.html"><i class="fa-solid fa-id-card me-2"></i>Profile</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item text-danger" href="#" onclick="logout()"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a></li>
+        </ul>
+      </div>`;
+  } else {
+    authLink.innerHTML=`<a href="login.html" class="btn login-btn"><i class="fa-solid fa-right-to-bracket me-1"></i> Login</a>`;
+  }
+}
+
+function logout(){
+  localStorage.removeItem("userEmail");
+  localStorage.removeItem("userPhoto");
+  window.location.href="login.html";
+}
+
+/****************************
+ * Expose functions for inline onclick
+ ****************************/
+window.showPlaceOrderModal = showPlaceOrderModal;
+window.confirmPlaceOrder = confirmPlaceOrder;
+window.showAddToCartModal = showAddToCartModal;
+window.confirmAddToCart = confirmAddToCart;
+window.logout = logout;
+
+</script>
+</body>
+</html>

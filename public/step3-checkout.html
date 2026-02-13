@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Checkout | AutoCare</title>
+
+  <!-- Bootstrap & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --ac-primary:#0d6efd; --ac-primary-100:#cfe2ff; --ac-dark:#0b1530; --ac-muted:#6c757d;
+      --ac-success:#198754; --ac-surface:#ffffff; --ac-bg:#f6f8fb; --ac-border:#e9ecef; --rail:#e9eef8;
+    }
+    *{box-sizing:border-box}
+    body{background:var(--ac-bg);font-family:'Poppins',sans-serif;color:#222;overflow-x:hidden;min-height:100vh;margin:0}
+
+    /* Navbar */
+    .navbar{background:var(--ac-primary);box-shadow:0 2px 6px rgba(13,110,253,.15)}
+    .navbar-brand{color:#fff!important;font-weight:700;letter-spacing:.2px}
+    .navbar-brand i{margin-right:.5rem}
+    .nav-link{color:#fff!important;font-weight:500;opacity:.95}
+    .nav-link:hover{opacity:1}
+    .btn-login{background:#fff;color:var(--ac-primary);border-radius:999px;padding:.45rem 1rem;font-weight:600}
+    .user-photo{width:35px;height:35px;border-radius:50%;object-fit:cover;margin-right:.5rem}
+
+    /* Page wrapper - centered with max width */
+    .page-wrap{margin:110px auto 60px;padding:0 20px;max-width:1100px;width:100%}
+    .page-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem}
+    .page-title h1{font-size:32px;font-weight:700;margin:0;color:var(--ac-dark)}
+    .step-indicator{font-size:13px;color:var(--ac-muted)}
+    .progress-thin{height:8px;background:var(--rail);border-radius:8px;overflow:hidden;margin:10px 0 28px}
+    .bar{height:100%;background:linear-gradient(90deg,var(--ac-primary),#5aa2ff);width:100%;transition:width .4s ease}
+
+    .section-title{text-align:center;margin:6px 0 22px}
+    .section-title h2{font-size:24px;font-weight:700;color:var(--ac-dark)}
+
+    .summary-card{border:1px solid var(--ac-border);border-radius:12px;padding:16px;margin-bottom:20px}
+
+    .form-label{font-weight:600;font-size:14px;margin-bottom:6px}
+    .form-select,.form-control{padding:.7rem .9rem;border-radius:10px;border:1px solid var(--ac-border)}
+
+    .btn-secondary-pill{padding:.9rem 1.4rem;border-radius:999px;font-weight:700;border:none}
+    .btn-secondary-pill{background:#0f1a49;color:#fff}
+    .btn-secondary-pill:hover{opacity:.9}
+    .back-btn{background:#ffd84d;color:#000}
+    .back-btn:hover{background:#ffc107}
+
+    .radio-tile{border:1px solid var(--ac-border);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:10px;}
+    .radio-tile:hover{background:#f8f9fa;}
+    .radio-tile input{width:18px;height:18px}
+    .pill-choice{border:1px solid var(--ac-border);border-radius:12px;padding:14px 16px;text-align:center;font-weight:600;cursor:pointer}
+    .pill-choice.active{border-color:var(--ac-primary);box-shadow:0 0 0 3px rgba(13,110,253,.12)}
+    .checkout-row{display:flex;justify-content:flex-end}
+
+    /* Alert styles */
+    .alert-estimate {
+      background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+      border: 2px solid #64b5f6;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+    }
+    .alert-estimate .btn-edit {
+      background: #ff9800;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .alert-estimate .btn-edit:hover {
+      background: #f57c00;
+    }
+
+    /* Personal Info Form */
+    .personal-info-form {
+      background: #f8f9fa;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      border: 2px solid #e9ecef;
+    }
+    .personal-info-form h6 {
+      color: var(--ac-dark);
+      margin-bottom: 16px;
+      font-weight: 700;
+    }
+    .required-field::after {
+      content: " *";
+      color: #dc3545;
+    }
+
+    /* Spinner */
+    .spinner-border {
+      width: 1rem;
+      height: 1rem;
+    }
+
+    /* Disabled states */
+    .btn-secondary-pill:disabled{
+      opacity:.6;
+      cursor:not-allowed;
+    }
+
+    /* Confirmation Modal */
+    .confirmation-modal .modal-content {
+      border-radius: 15px;
+      border: none;
+      overflow: hidden;
+    }
+    .confirmation-modal .modal-header {
+      background: linear-gradient(135deg, var(--ac-primary), #5aa2ff);
+      color: white;
+      border-bottom: none;
+    }
+    .confirmation-modal .modal-body {
+      padding: 30px;
+    }
+    .booking-id {
+      background: #f8f9fa;
+      padding: 10px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 18px;
+      font-weight: bold;
+      color: var(--ac-primary);
+      margin: 15px 0;
+      text-align: center;
+      border: 2px dashed var(--ac-primary);
+    }
+    .booking-details {
+      background: #f8f9fa;
+      border-radius: 10px;
+      padding: 15px;
+      margin-top: 15px;
+    }
+    .booking-details p {
+      margin: 5px 0;
+      display: flex;
+      justify-content: space-between;
+    }
+    .booking-details p span:first-child {
+      font-weight: 600;
+      color: var(--ac-dark);
+    }
+    .booking-details p span:last-child {
+      color: var(--ac-muted);
+    }
+
+    footer{background:var(--ac-primary);color:#fff;text-align:center;padding:16px 0;margin-top:50px}
+
+    @media (min-width:1200px){
+      .page-wrap{max-width:1200px}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg fixed-top">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="index.html"><i class="fa-solid fa-car"></i> AutoCare</a>
+      <button class="navbar-toggler bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto align-items-center">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+          <li class="nav-item"><a class="nav-link" href="shop.html">Shop</a></li>
+          <li class="nav-item"><a class="nav-link" href="Booklist.html">Booklist</a></li>
+
+          <li class="nav-item dropdown" id="userDropdown" style="display:none;">
+            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+              <img id="userPhoto" src="" alt="User Photo" class="user-photo"><span id="userEmail"></span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="profile.html">Profile</a></li>
+              <li><a class="dropdown-item" href="#" id="logoutBtn">Logout</a></li>
+            </ul>
+          </li>
+          <li class="nav-item" id="loginNav"><a href="login.html" class="btn btn-login ms-2">Login</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Header + Main centered container -->
+  <div class="page-wrap">
+    <div class="page-title">
+      <h1>BOOK A SERVICE</h1>
+      <div class="step-indicator" id="stepText">Step 3 of 3</div>
+    </div>
+    <div class="progress-thin"><div class="bar" id="progressBar"></div></div>
+    <div class="section-title"><h2 id="sectionTitle">CHECKOUT</h2></div>
+
+    <!-- Alert container -->
+    <div id="alertContainer"></div>
+
+    <!-- Estimate Notice -->
+    <div id="estimateNotice" style="display: none;"></div>
+
+    <!-- Personal Information Form (for estimate users) -->
+    <div class="personal-info-form" id="personalInfoForm" style="display: none;">
+      <h6><i class="fa-solid fa-user me-2"></i> Complete Your Information</h6>
+      <p class="small text-muted mb-3">Please provide your personal details to complete your booking.</p>
+      
+      <form id="userInfoForm">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="firstNameInput" class="form-label required-field">First Name</label>
+            <input type="text" class="form-control" id="firstNameInput" placeholder="Enter your first name" required>
+          </div>
+          <div class="col-md-6">
+            <label for="lastNameInput" class="form-label required-field">Last Name</label>
+            <input type="text" class="form-control" id="lastNameInput" placeholder="Enter your last name" required>
+          </div>
+          <div class="col-md-6">
+            <label for="emailInput" class="form-label required-field">Email Address</label>
+            <input type="email" class="form-control" id="emailInput" placeholder="your.email@example.com" required>
+          </div>
+          <div class="col-md-6">
+            <label for="contactInput" class="form-label">Contact Number</label>
+            <input type="tel" class="form-control" id="contactInput" placeholder="09XX-XXX-XXXX">
+          </div>
+          <div class="col-12">
+            <label for="addressInput" class="form-label required-field">Complete Address</label>
+            <input type="text" class="form-control" id="addressInput" placeholder="House #, Street, Village, City" required>
+          </div>
+          <div class="col-12">
+            <button type="button" class="btn btn-primary" onclick="saveUserInfo(event)">
+              <i class="fa-solid fa-check me-2"></i>Save Information
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="summary-card mb-3">
+      <h6 class="mb-3">Booking Information</h6>
+      <div id="bookingInfo" class="small"></div>
+    </div>
+
+    <div class="summary-card mb-3">
+      <div id="servicesList">
+        <!-- Services will be listed here -->
+      </div>
+      <div class="d-flex justify-content-between mt-3 pt-2 border-top">
+        <div class="fw-semibold">SUBTOTAL</div>
+        <div class="fw-semibold" id="subtotalText">₱0.00</div>
+      </div>
+      <div class="d-flex justify-content-between mt-1">
+        <div class="small">Pay Now Discount</div>
+        <div class="small" id="discountText">₱0.00</div>
+      </div>
+      <div class="d-flex justify-content-between mt-1">
+        <div class="fw-semibold">TOTAL</div>
+        <div class="fw-semibold" id="totalText">₱0.00</div>
+      </div>
+    </div>
+
+    <div class="summary-card mb-3">
+      <h6 class="mb-3">Payment Terms</h6>
+      <div class="row g-3">
+        <div class="col-sm-6">
+          <div class="pill-choice" id="termNow" data-term="now">
+            Pay Now<br><span class="text-muted small">Get ₱100 Discount</span>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="pill-choice" id="termLater" data-term="later">
+            Pay Later<br><span class="text-muted small">Reserve now, pay after service</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <h6 class="mb-3">How would you like to pay?</h6>
+
+      <label class="radio-tile mb-2">
+        <input type="radio" name="payMethod" value="ewallet">
+        <i class="fa-solid fa-wallet me-2"></i>
+        <div>
+          <div class="fw-semibold">E-Wallets</div>
+          <div class="small text-muted">Use your e-wallet balance to pay</div>
+        </div>
+        <div class="ms-auto small opacity-75">GCash • Maya • GrabPay</div>
+      </label>
+
+      <label class="radio-tile mb-2">
+        <input type="radio" name="payMethod" value="card">
+        <i class="fa-regular fa-credit-card me-2"></i>
+        <div>
+          <div class="fw-semibold">Debit/Credit Card</div>
+          <div class="small text-muted">Use your Visa or Mastercard to pay</div>
+        </div>
+        <div class="ms-auto small opacity-75">VISA • MC • JCB</div>
+      </label>
+
+      <label class="radio-tile">
+        <input type="radio" name="payMethod" value="bank">
+        <i class="fa-solid fa-building-columns me-2"></i>
+        <div>
+          <div class="fw-semibold">Bank Transfer</div>
+          <div class="small text-muted">Use your bank account to pay</div>
+        </div>
+        <div class="ms-auto small opacity-75">BDO • BPI • UB • RCBC</div>
+      </label>
+    </div>
+
+    <div class="d-flex justify-content-between mt-4 mb-2">
+      <button class="btn btn-secondary-pill back-btn" id="backBtn" type="button" onclick="goBackToStep2()">Back</button>
+      <button class="btn btn-secondary-pill" id="checkoutBtn" onclick="processCheckout()">Complete Booking</button>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal fade confirmation-modal" id="confirmationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <i class="fa-solid fa-circle-check me-2"></i>Booking Successful!
+          </h5>
+        </div>
+        <div class="modal-body text-center">
+          <i class="fa-solid fa-check-circle fa-4x text-success mb-3"></i>
+          <h4 class="mb-3">Thank you for your booking!</h4>
+          
+          <div class="booking-id" id="confirmationBookingId">APT-123456789</div>
+          
+          <p>Your appointment has been confirmed and added to your booklist.</p>
+          
+          <div class="booking-details">
+            <p>
+              <span>Date & Time:</span>
+              <span id="confirmationDateTime">-</span>
+            </p>
+            <p>
+              <span>Total Amount:</span>
+              <span id="confirmationAmount">₱0.00</span>
+            </p>
+            <p>
+              <span>Payment Status:</span>
+              <span id="confirmationPaymentStatus">Unpaid</span>
+            </p>
+            <p>
+              <span>Services:</span>
+              <span id="confirmationServices">-</span>
+            </p>
+          </div>
+          
+          <p class="text-muted small mt-3">
+            A confirmation email has been sent to your registered email address.
+          </p>
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button type="button" class="btn btn-secondary" onclick="viewBooklist()">
+            <i class="fa-solid fa-book me-2"></i>Go to Booklist
+          </button>
+          <button type="button" class="btn btn-primary" onclick="bookAnotherService()">
+            <i class="fa-solid fa-plus me-2"></i>Book Another Service
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer><p class="mb-0">&copy; 2025 AutoCare. All Rights Reserved.</p></footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    /* ========= Global Variables ========= */
+    let payTerm = 'later';
+    let selectedDateYMD = null;
+    let selectedTimeLabel = null;
+    let isFromEstimate = false;
+
+    /* ========= Helper Functions ========= */
+    function showAlert(message, type = 'success') {
+      const alertContainer = document.getElementById('alertContainer');
+      const alertDiv = document.createElement('div');
+      alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+      alertDiv.innerHTML = `
+        <i class="fa-solid ${type === 'success' ? 'fa-check-circle' : type === 'danger' ? 'fa-exclamation-circle' : 'fa-info-circle'} me-2"></i>
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      `;
+      alertContainer.appendChild(alertDiv);
+      
+      setTimeout(() => {
+        if (alertDiv.parentNode) {
+          alertDiv.remove();
+        }
+      }, 5000);
+    }
+
+    function formatPHDateTime(ymd, timeLabel) {
+      if (!ymd || !timeLabel) return 'Date and time not selected';
+      
+      const timeMap = {"9:00 AM": "09:00", "1:00 PM": "13:00", "3:00 PM": "15:00"};
+      const hm = timeMap[timeLabel] || "09:00";
+      
+      try {
+        const d = new Date(`${ymd}T${hm}:00`);
+        if (isNaN(d.getTime())) {
+          return 'Invalid date/time';
+        }
+        
+        const date = d.toLocaleDateString('en-PH', {weekday: 'short', month: 'short', day: '2-digit', year: 'numeric'});
+        const time = d.toLocaleTimeString('en-PH', {hour: 'numeric', minute: '2-digit'});
+        return `${date} at ${time}`;
+      } catch (error) {
+        console.error('Error formatting date/time:', error);
+        return `${ymd} at ${timeLabel}`;
+      }
+    }
+
+    function getTomorrowDate() {
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const y = tomorrow.getFullYear();
+      const m = String(tomorrow.getMonth() + 1).padStart(2, '0');
+      const d = String(tomorrow.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDate(ymd) {
+      try {
+        const d = new Date(ymd);
+        return d.toLocaleDateString('en-PH', { 
+          weekday: 'short',
+          month: 'short', 
+          day: '2-digit', 
+          year: 'numeric' 
+        });
+      } catch(e) {
+        return ymd || '-';
+      }
+    }
+
+    function peso(v) {
+      if (v === null || v === undefined || v === '' || isNaN(Number(v))) return '₱0';
+      const n = Number(v);
+      return '₱' + n.toLocaleString('en-PH');
+    }
+
+    /* ========= Auth UI ========= */
+    document.addEventListener('DOMContentLoaded', function() {
+      // Check user authentication
+      const userEmail = localStorage.getItem('userEmail');
+      const userPhoto = localStorage.getItem('userPhoto');
+      if (userEmail) {
+        document.getElementById('userDropdown').style.display = 'block';
+        document.getElementById('loginNav').style.display = 'none';
+        document.getElementById('userEmail').textContent = userEmail;
+        document.getElementById('userPhoto').src = userPhoto || 'https://via.placeholder.com/35';
+      }
+      
+      // Logout handler
+      document.getElementById('logoutBtn')?.addEventListener('click', e => {
+        e.preventDefault();
+        localStorage.removeItem('userEmail');
+        localStorage.removeItem('userPhoto');
+        location.href = 'index.html';
+      });
+      
+      // Load checkout data
+      loadCheckoutData();
+      
+      // Setup event listeners
+      setupEventListeners();
+    });
+
+    function setupEventListeners() {
+      // Payment term selection
+      document.getElementById('termNow').addEventListener('click', () => selectTerm('now'));
+      document.getElementById('termLater').addEventListener('click', () => selectTerm('later'));
+      
+      // Payment method selection
+      document.querySelectorAll('input[name="payMethod"]').forEach(r => {
+        r.addEventListener('change', updateCheckoutButton);
+      });
+    }
+
+    /* ========= Check if coming from estimate ========= */
+    function checkEstimateData() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const fromEstimate = urlParams.get('fromEstimate');
+      
+      if (fromEstimate) {
+        const estimateData = JSON.parse(localStorage.getItem('estimateData') || '{}');
+        
+        if (Object.keys(estimateData).length > 0) {
+          // Show estimate notice
+          const estimateNotice = document.getElementById('estimateNotice');
+          estimateNotice.style.display = 'block';
+          estimateNotice.innerHTML = `
+            <div class="alert-estimate">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <i class="fa-solid fa-calculator me-2"></i>
+                  <strong>Quick Booking from Estimate</strong> 
+                  <span class="ms-1">Based on your vehicle: ${estimateData?.car || 'N/A'} (${estimateData?.year || 'N/A'})</span>
+                </div>
+                <button class="btn btn-edit" onclick="editAppointmentDetails()">
+                  <i class="fa-solid fa-pencil me-1"></i> Edit Details
+                </button>
+              </div>
+              <div class="small mt-2">
+                <i class="fa-solid fa-info-circle me-1"></i>
+                Default appointment: Tomorrow, 9:00 AM in Cavite. Click "Edit Details" to change.
+              </div>
+            </div>
+          `;
+          
+          return true;
+        }
+      }
+      return false;
+    }
+
+    /* ========= Setup estimate default data ========= */
+    function setupEstimateDefaultData() {
+      const estimateData = JSON.parse(localStorage.getItem('estimateData') || '{}');
+      const cart = JSON.parse(localStorage.getItem('serviceCart') || '{}');
+      const appointmentDetails = JSON.parse(localStorage.getItem('appointmentDetails') || '{}');
+      
+      isFromEstimate = checkEstimateData();
+      
+      if (isFromEstimate && (!appointmentDetails.selectedDateYMD || Object.keys(appointmentDetails).length === 0)) {
+        const defaultAppointment = {
+          region: 'CALABARZON',
+          province: 'Cavite',
+          city: 'Bacoor',
+          barangay: 'Mambog',
+          selectedDateYMD: getTomorrowDate(),
+          selectedTimeLabel: "9:00 AM",
+          firstName: '',
+          lastName: '',
+          contact: '',
+          email: localStorage.getItem('userEmail') || '',
+          address: '',
+          landmark: '',
+          propertyType: '',
+          parking: '',
+          earlyRequest: false,
+          billCompany: false
+        };
+        
+        localStorage.setItem('appointmentDetails', JSON.stringify(defaultAppointment));
+        
+        if (!localStorage.getItem('vehicleDetails')) {
+          const vehicleDetails = {
+            car: estimateData.car,
+            year: estimateData.year,
+            fuel: estimateData.fuel,
+            transmission: estimateData.transmission,
+            odometer: estimateData.odometer,
+            total: estimateData.price
+          };
+          localStorage.setItem('vehicleDetails', JSON.stringify(vehicleDetails));
+        }
+        
+        if (Object.keys(cart).length === 0) {
+          const serviceData = {
+            pms: { name: "All-In PMS Oil Change", price: estimateData.price || 2999 },
+            diag: { name: "Initial Diagnosis / On-site Check", price: estimateData.price || 899 },
+            brake: { name: "Brake Service (Clean & Adjust)", price: estimateData.price || 1299 },
+            battery: { name: "Battery Check & Replacement (Labor)", price: estimateData.price || 499 },
+            tires: { name: "Tire Rotation & Balance", price: estimateData.price || 699 },
+            inspect: { name: "Secondhand Car Buying Inspection", price: estimateData.price || 1499 }
+          };
+          
+          const serviceCart = {
+            [estimateData.service]: {
+              name: estimateData.serviceName || serviceData[estimateData.service]?.name || estimateData.service,
+              price: estimateData.price || serviceData[estimateData.service]?.price || 999,
+              quantity: 1,
+              estimated: true,
+              description: ""
+            }
+          };
+          
+          localStorage.setItem('serviceCart', JSON.stringify(serviceCart));
+        }
+        
+        return true;
+      }
+      return false;
+    }
+
+    /* ========= Load Checkout Data ========= */
+    function loadCheckoutData() {
+      try {
+        setupEstimateDefaultData();
+        
+        const cart = JSON.parse(localStorage.getItem('serviceCart') || '{}');
+        const vehicleDetails = JSON.parse(localStorage.getItem('vehicleDetails') || '{}');
+        const appointmentDetails = JSON.parse(localStorage.getItem('appointmentDetails') || '{}');
+        
+        console.log('Loaded cart:', cart);
+        console.log('Loaded appointment details:', appointmentDetails);
+        
+        if (Object.keys(cart).length === 0) {
+          showAlert('No services selected. Please start over.', 'danger');
+          setTimeout(() => window.location.href = 'step1-service.html', 2000);
+          return;
+        }
+        
+        if (!appointmentDetails.selectedDateYMD && !appointmentDetails.date) {
+          if (isFromEstimate) {
+            appointmentDetails.selectedDateYMD = getTomorrowDate();
+            appointmentDetails.selectedTimeLabel = "9:00 AM";
+            localStorage.setItem('appointmentDetails', JSON.stringify(appointmentDetails));
+          } else {
+            showAlert('Missing appointment information. Please go back to select date and time.', 'danger');
+            setTimeout(() => window.location.href = 'step2-appointment.html', 2000);
+            return;
+          }
+        }
+        
+        selectedDateYMD = appointmentDetails.selectedDateYMD || appointmentDetails.date;
+        selectedTimeLabel = appointmentDetails.selectedTimeLabel || appointmentDetails.time;
+        
+        // Check if user needs to provide personal information
+        if (isFromEstimate && (!appointmentDetails.firstName || !appointmentDetails.lastName || !appointmentDetails.email || !appointmentDetails.address)) {
+          const personalInfoForm = document.getElementById('personalInfoForm');
+          personalInfoForm.style.display = 'block';
+          
+          const userEmail = localStorage.getItem('userEmail');
+          if (userEmail) {
+            document.getElementById('emailInput').value = userEmail;
+          }
+          
+          if (appointmentDetails.firstName) {
+            document.getElementById('firstNameInput').value = appointmentDetails.firstName;
+          }
+          if (appointmentDetails.lastName) {
+            document.getElementById('lastNameInput').value = appointmentDetails.lastName;
+          }
+          if (appointmentDetails.contact) {
+            document.getElementById('contactInput').value = appointmentDetails.contact;
+          }
+          if (appointmentDetails.address) {
+            document.getElementById('addressInput').value = appointmentDetails.address;
+          }
+        }
+        
+        displayBookingInfo(appointmentDetails, vehicleDetails);
+        displayServices(cart);
+        updatePrices();
+        
+        const estimateData = JSON.parse(localStorage.getItem('estimateData') || '{}');
+        if (Object.keys(estimateData).length > 0) {
+          selectTerm('now');
+        } else {
+          selectTerm('later');
+        }
+        
+        if (appointmentDetails.firstName && appointmentDetails.lastName && appointmentDetails.email && appointmentDetails.address) {
+          setTimeout(() => {
+            const firstPaymentMethod = document.querySelector('input[name="payMethod"]');
+            if (firstPaymentMethod) {
+              firstPaymentMethod.checked = true;
+              updateCheckoutButton();
+            }
+          }, 200);
+        }
+        
+        document.getElementById('stepText').textContent = 'Step 3 of 3';
+        document.getElementById('progressBar').style.width = '100%';
+        document.getElementById('sectionTitle').textContent = 'CHECKOUT';
+        
+      } catch (error) {
+        console.error('Error loading checkout data:', error);
+        showAlert('Error loading checkout data. Please try again.', 'danger');
+      }
+    }
+
+    function displayBookingInfo(appointmentDetails, vehicleDetails) {
+      let address = '';
+      if (appointmentDetails.address) {
+        const parts = [
+          appointmentDetails.address,
+          appointmentDetails.barangay,
+          appointmentDetails.city,
+          appointmentDetails.province
+        ].filter(part => part && part.trim() !== '');
+        address = parts.join(', ');
+      } else {
+        address = 'Please provide address details';
+      }
+      
+      let customerName = '';
+      if (appointmentDetails.firstName && appointmentDetails.lastName) {
+        customerName = `${appointmentDetails.firstName} ${appointmentDetails.lastName}`;
+      } else if (appointmentDetails.firstName) {
+        customerName = appointmentDetails.firstName;
+      } else if (appointmentDetails.lastName) {
+        customerName = appointmentDetails.lastName;
+      } else {
+        customerName = 'Please provide your name';
+      }
+      
+      const dateTimeStr = formatPHDateTime(selectedDateYMD, selectedTimeLabel);
+      
+      let bookingInfoHTML = `
+        <div><i class="fa-regular fa-user me-2"></i>${customerName}</div>
+        <div><i class="fa-solid fa-phone me-2"></i>${appointmentDetails.contact || 'Not provided'}</div>
+        <div><i class="fa-regular fa-envelope me-2"></i>${appointmentDetails.email || 'Not provided'}</div>
+        <div class="mt-2"><i class="fa-regular fa-calendar me-2"></i>${dateTimeStr}</div>
+        <div><i class="fa-solid fa-location-dot me-2"></i>${address}</div>
+      `;
+      
+      if (vehicleDetails.car) {
+        const vehicleParts = [
+          vehicleDetails.car,
+          vehicleDetails.year,
+          vehicleDetails.fuel,
+          vehicleDetails.transmission
+        ].filter(part => part && part.trim() !== '');
+        bookingInfoHTML += `<div class="mt-2"><i class="fa-solid fa-car me-2"></i>${vehicleParts.join(' • ')}</div>`;
+      }
+      
+      if (isFromEstimate && (!appointmentDetails.firstName || !appointmentDetails.lastName || !appointmentDetails.email || !appointmentDetails.address)) {
+        bookingInfoHTML += `<div class="mt-2 text-danger small"><i class="fa-solid fa-exclamation-triangle me-2"></i>Please complete your personal information above</div>`;
+      }
+      
+      document.getElementById('bookingInfo').innerHTML = bookingInfoHTML;
+    }
+
+    function displayServices(cart) {
+      let servicesHtml = '<h6 class="mb-3">Selected Services</h6>';
+      let subtotal = 0;
+      
+      Object.values(cart).forEach((item, index) => {
+        const itemTotal = item.price * item.quantity;
+        subtotal += itemTotal;
+        
+        const estimateBadge = item.estimated ? '<span class="badge bg-warning ms-2">Estimated</span>' : '';
+        
+        servicesHtml += `
+          <div class="mb-2 ${index > 0 ? 'pt-2 border-top' : ''}">
+            <div class="d-flex justify-content-between">
+              <div>
+                <div class="fw-semibold">${item.name} × ${item.quantity} ${estimateBadge}</div>
+                <div class="small text-muted">₱${item.price.toLocaleString()} each</div>
+              </div>
+              <div class="fw-semibold">₱${itemTotal.toLocaleString()}</div>
+            </div>
+          </div>
+        `;
+      });
+      
+      document.getElementById('servicesList').innerHTML = servicesHtml;
+    }
+
+    /* ========= Payment Term Selection ========= */
+    function selectTerm(t) {
+      payTerm = t;
+      document.getElementById('termNow').classList.toggle('active', t === 'now');
+      document.getElementById('termLater').classList.toggle('active', t === 'later');
+      updatePrices();
+      updateCheckoutButton();
+    }
+
+    function updatePrices() {
+      const cart = JSON.parse(localStorage.getItem('serviceCart') || '{}');
+      let subtotal = 0;
+      
+      Object.values(cart).forEach(item => {
+        subtotal += item.price * item.quantity;
+      });
+      
+      const discount = (payTerm === 'now') ? 100 : 0;
+      const total = subtotal - discount;
+      
+      document.getElementById('subtotalText').textContent = `₱${subtotal.toLocaleString()}`;
+      document.getElementById('discountText').textContent = discount ? `- ₱${discount.toLocaleString()}` : '₱0';
+      document.getElementById('totalText').textContent = `₱${total.toLocaleString()}`;
+    }
+
+    function updateCheckoutButton() {
+      const hasMethod = !!document.querySelector('input[name="payMethod"]:checked');
+      const appointmentDetails = JSON.parse(localStorage.getItem('appointmentDetails') || '{}');
+      
+      const hasRequiredDetails = appointmentDetails.firstName && 
+                                appointmentDetails.lastName && 
+                                appointmentDetails.email && 
+                                appointmentDetails.address;
+      
+      const checkoutBtn = document.getElementById('checkoutBtn');
+      checkoutBtn.disabled = !(hasMethod && hasRequiredDetails);
+      
+      if (payTerm === 'now') {
+        checkoutBtn.textContent = 'Pay Now';
+      } else {
+        checkoutBtn.textContent = 'Complete Booking (Pay Later)';
+      }
+    }
+
+    /* ========= Navigation ========= */
+    function goBackToStep2() {
+      const estimateData = JSON.parse(localStorage.getItem('estimateData') || '{}');
+      const fromEstimateEdit = localStorage.getItem('fromEstimateEdit');
+      
+      if (Object.keys(estimateData).length > 0 || fromEstimateEdit) {
+        localStorage.removeItem('fromEstimateEdit');
+        window.location.href = 'step2-appointment.html?fromEstimate=true';
+      } else {
+        window.location.href = 'step2-appointment.html';
+      }
+    }
+
+    function editAppointmentDetails() {
+      localStorage.setItem('fromEstimateEdit', 'true');
+      window.location.href = 'step2-appointment.html?fromEstimate=true';
+    }
+
+    /* ========= Save User Information ========= */
+    function saveUserInfo(e) {
+      e.preventDefault();
+      
+      const firstName = document.getElementById('firstNameInput').value.trim();
+      const lastName = document.getElementById('lastNameInput').value.trim();
+      const email = document.getElementById('emailInput').value.trim();
+      const contact = document.getElementById('contactInput').value.trim();
+      const address = document.getElementById('addressInput').value.trim();
+      
+      if (!firstName || !lastName || !email || !address) {
+        showAlert('Please fill in all required fields (marked with *).', 'danger');
+        return;
+      }
+      
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        showAlert('Please enter a valid email address.', 'danger');
+        return;
+      }
+      
+      const appointmentDetails = JSON.parse(localStorage.getItem('appointmentDetails') || '{}');
+      
+      appointmentDetails.firstName = firstName;
+      appointmentDetails.lastName = lastName;
+      appointmentDetails.email = email;
+      appointmentDetails.contact = contact;
+      appointmentDetails.address = address;
+      
+      localStorage.setItem('appointmentDetails', JSON.stringify(appointmentDetails));
+      
+      document.getElementById('personalInfoForm').style.display = 'none';
+      
+      loadCheckoutData();
+      
+      showAlert('Your information has been saved successfully!', 'success');
+    }
+
+    /* ========= Save to Booklist ========= */
+    function saveToBooklist() {
+      try {
+        const cart = JSON.parse(localStorage.getItem('serviceCart') || '{}');
+        const vehicleDetails = JSON.parse(localStorage.getItem('vehicleDetails') || '{}');
+        const appointmentDetails = JSON.parse(localStorage.getItem('appointmentDetails') || '{}');
+        const estimateData = JSON.parse(localStorage.getItem('estimateData') || '{}');
+        
+        const methodEl = document.querySelector('input[name="payMethod"]:checked');
+        const channel = methodEl ? methodEl.value : null;
+        
+        const subtotal = Object.values(cart).reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        const discount = (payTerm === 'now') ? 100 : 0;
+        const total = subtotal - discount;
+        
+        const address = `${appointmentDetails.address}, ${appointmentDetails.barangay || ''}, ${appointmentDetails.city || ''}, ${appointmentDetails.province || ''}`;
+        const humanDate = formatPHDateTime(selectedDateYMD, selectedTimeLabel);
+        
+        // Create services array
+        const servicesArray = Object.entries(cart).map(([key, item]) => ({
+          serviceId: key,
+          name: item.name,
+          price: item.price,
+          quantity: item.quantity,
+          total: item.price * item.quantity,
+          estimated: item.estimated || false,
+          description: item.description || ''
+        }));
+        
+        // Generate booking ID
+        const timestamp = Date.now();
+        const randomNum = Math.floor(Math.random() * 10000);
+        const appointmentId = 'APT-' + timestamp + '-' + randomNum;
+        
+        const appointmentData = {
+          id: appointmentId,
+          bookingId: appointmentId,
+          services: servicesArray,
+          service: servicesArray.map(s => s.name).join(', '),
+          date: formatDate(selectedDateYMD),
+          time: selectedTimeLabel,
+          rawDate: selectedDateYMD,
+          time24: selectedTimeLabel === '9:00 AM' ? '09:00' : 
+                 selectedTimeLabel === '1:00 PM' ? '13:00' : 
+                 selectedTimeLabel === '3:00 PM' ? '15:00' : '09:00',
+          
+          phone: appointmentDetails.contact,
+          contact: appointmentDetails.contact,
+          email: appointmentDetails.email,
+          status: 'Pending',
+          reason: '',
+          
+          paymentMethod: (payTerm === 'now') ? 'Pay Now' : 'Pay Later',
+          paymentChannel: channel === 'ewallet' ? 'E-Wallets' : 
+                         channel === 'card' ? 'Debit/Credit Card' : 
+                         channel === 'bank' ? 'Bank Transfer' : '-',
+          subtotal: subtotal,
+          discount: discount,
+          total: total,
+          price: total,
+          paidAt: (payTerm === 'now') ? new Date().toISOString() : null,
+          
+          createdAt: new Date().toISOString(),
+          customerName: `${appointmentDetails.firstName} ${appointmentDetails.lastName}`,
+          firstName: appointmentDetails.firstName,
+          lastName: appointmentDetails.lastName,
+          address: address,
+          province: appointmentDetails.province || '',
+          city: appointmentDetails.city || '',
+          barangay: appointmentDetails.barangay || '',
+          earlyRequest: appointmentDetails.earlyRequest || false,
+          payTerm: payTerm,
+          
+          selectedDateYMD: selectedDateYMD,
+          selectedTimeLabel: selectedTimeLabel,
+          desiredYMD: selectedDateYMD,
+          desiredTimeLabel: selectedTimeLabel,
+          
+          // Vehicle details
+          vehicleMakeModel: vehicleDetails.car,
+          vehicleYear: vehicleDetails.year,
+          vehicleFuel: vehicleDetails.fuel,
+          vehicleTransmission: vehicleDetails.transmission,
+          vehicleOdometer: vehicleDetails.odometer,
+          vehicleVIN: vehicleDetails.vin || '',
+          
+          // Estimate flag
+          fromEstimate: Object.keys(estimateData).length > 0,
+          estimateData: Object.keys(estimateData).length > 0 ? estimateData : null,
+          
+          // Technician (to be assigned later)
+          techId: null,
+          tech: null,
+          techContact: null,
+          techEmail: null,
+          techSkill: null,
+          techSchedule: null,
+          
+          // Additional details from appointment
+          region: appointmentDetails.region || '',
+          landmark: appointmentDetails.landmark || '',
+          propertyType: appointmentDetails.propertyType || '',
+          parking: appointmentDetails.parking || '',
+          billCompany: appointmentDetails.billCompany || false,
+          companyName: appointmentDetails.companyName || '',
+          companyAddress: appointmentDetails.companyAddress || '',
+          companyTin: appointmentDetails.companyTin || '',
+          companyContactPerson: appointmentDetails.companyContactPerson || '',
+          
+          // Special requests
+          specialRequests: appointmentDetails.specialRequests || '',
+          additionalNotes: appointmentDetails.additionalNotes || '',
+          
+          // Preferred contact method
+          preferredContact: appointmentDetails.preferredContact || 'email',
+          
+          // Service history
+          hasServiceHistory: appointmentDetails.hasServiceHistory || false,
+          lastServiceDate: appointmentDetails.lastServiceDate || '',
+          lastServiceType: appointmentDetails.lastServiceType || '',
+          
+          // Status tracking
+          statusHistory: [
+            {
+              status: 'Pending',
+              timestamp: new Date().toISOString(),
+              notes: 'Appointment created'
+            }
+          ],
+          
+          // Documents (if any)
+          documents: appointmentDetails.documents || [],
+          
+          // Customer notes
+          customerNotes: appointmentDetails.customerNotes || ''
+        };
+        
+        console.log('Saving appointment to booklist:', appointmentData);
+        
+        // Save to localStorage
+        const existingAppointments = JSON.parse(localStorage.getItem('appointments') || '[]');
+        existingAppointments.push(appointmentData);
+        localStorage.setItem('appointments', JSON.stringify(existingAppointments));
+        
+        // Also save individual appointment for easy access
+        localStorage.setItem('lastAppointmentId', appointmentId);
+        
+        console.log('Appointment saved to booklist with ID:', appointmentId);
+        console.log('Total appointments in booklist:', existingAppointments.length);
+        
+        return { success: true, appointmentId: appointmentId, data: appointmentData };
+        
+      } catch (error) {
+        console.error('Error saving to booklist:', error);
+        return { success: false, error: error.message };
+      }
+    }
+
+    /* ========= Show Confirmation Modal ========= */
+    function showConfirmationModal(appointmentData) {
+      // Update modal content
+      document.getElementById('confirmationBookingId').textContent = appointmentData.id;
+      document.getElementById('confirmationDateTime').textContent = 
+        `${formatDate(appointmentData.selectedDateYMD)} • ${appointmentData.selectedTimeLabel}`;
+      document.getElementById('confirmationAmount').textContent = peso(appointmentData.total);
+      document.getElementById('confirmationPaymentStatus').textContent = 
+        appointmentData.payTerm === 'now' ? 'Paid' : 'Unpaid (Pay Later)';
+      document.getElementById('confirmationServices').textContent = 
+        appointmentData.services.map(s => s.name).join(', ');
+      
+      // Show modal
+      const confirmationModal = new bootstrap.Modal(document.getElementById('confirmationModal'));
+      confirmationModal.show();
+    }
+
+    /* ========= Modal Actions ========= */
+    function viewBooklist() {
+      // Close modal
+      const confirmationModal = bootstrap.Modal.getInstance(document.getElementById('confirmationModal'));
+      confirmationModal.hide();
+      
+      // Clear temporary data
+      localStorage.removeItem('serviceCart');
+      localStorage.removeItem('vehicleDetails');
+      localStorage.removeItem('appointmentDetails');
+      localStorage.removeItem('estimateData');
+      localStorage.removeItem('fromEstimateEdit');
+      
+      // Redirect to booklist
+      setTimeout(() => {
+        window.location.href = 'Booklist.html';
+      }, 300);
+    }
+
+    function bookAnotherService() {
+      // Close modal
+      const confirmationModal = bootstrap.Modal.getInstance(document.getElementById('confirmationModal'));
+      confirmationModal.hide();
+      
+      // Clear temporary data
+      localStorage.removeItem('serviceCart');
+      localStorage.removeItem('vehicleDetails');
+      localStorage.removeItem('appointmentDetails');
+      localStorage.removeItem('estimateData');
+      localStorage.removeItem('fromEstimateEdit');
+      
+      // Redirect to step 1
+      setTimeout(() => {
+        window.location.href = 'step1-service.html';
+      }, 300);
+    }
+
+    /* ========= Checkout Processing ========= */
+    async function processCheckout() {
+      // Validate payment method selection
+      const methodEl = document.querySelector('input[name="payMethod"]:checked');
+      if (!methodEl) {
+        showAlert('Please select a payment method.', 'danger');
+        return;
+      }
+      
+      // Validate required appointment details
+      const appointmentDetails = JSON.parse(localStorage.getItem('appointmentDetails') || '{}');
+      if (!appointmentDetails.firstName || !appointmentDetails.lastName || !appointmentDetails.email || !appointmentDetails.address) {
+        showAlert('Please complete your personal information before proceeding. Fill in the form above.', 'danger');
+        
+        const personalInfoForm = document.getElementById('personalInfoForm');
+        personalInfoForm.style.display = 'block';
+        personalInfoForm.scrollIntoView({ behavior: 'smooth' });
+        
+        return;
+      }
+      
+      // Show loading state
+      const checkoutBtn = document.getElementById('checkoutBtn');
+      const originalText = checkoutBtn.textContent;
+      checkoutBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Processing...';
+      checkoutBtn.disabled = true;
+      
+      try {
+        // Save to booklist
+        const result = saveToBooklist();
+        
+        if (!result.success) {
+          throw new Error(result.error || 'Failed to save booking');
+        }
+        
+        // Show confirmation modal
+        showConfirmationModal(result.data);
+        
+        // Reset button (will be hidden by modal)
+        checkoutBtn.innerHTML = originalText;
+        checkoutBtn.disabled = false;
+        
+      } catch (err) {
+        console.error('Error processing checkout:', err);
+        showAlert('There was an error processing your booking. Please try again.', 'danger');
+        
+        // Reset button
+        checkoutBtn.innerHTML = originalText;
+        checkoutBtn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>

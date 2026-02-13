@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AutoCare - Home</title>
+
+  <!-- Bootstrap & Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <!-- Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --ac-primary:#0d6efd;
+      --ac-primary-2:#5aa2ff;
+      --ac-dark:#0a1230;
+      --accent:#f1c40f;
+      --glass: rgba(255,255,255,.08);
+      --white: #ffffff;
+    }
+    *{box-sizing:border-box}
+    body{font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:#f6f8fc;color:#0f172a}
+
+    /* ===== NAVBAR (glass → solid on scroll) ===== */
+    .navbar{
+      --pad: 12px;
+      position:fixed; top:0; left:0; right:0; z-index:1030;
+      padding: var(--pad) 0;
+      background: linear-gradient(180deg, rgba(13,110,253,.95), rgba(13,110,253,.85));
+      backdrop-filter:saturate(140%) blur(6px);
+      transition: all .35s ease;
+      box-shadow: 0 6px 24px rgba(13,110,253,.18);
+    }
+    .navbar.scrolled{
+      background: linear-gradient(180deg, #0d6efd, #0b5ed7);
+      padding: 6px 0;
+      box-shadow: 0 10px 28px rgba(9,30,66,.18);
+    }
+    .navbar-brand{
+      color:#fff !important; font-weight:800; letter-spacing:.3px; display:flex; align-items:center; gap:.6rem;
+    }
+    .navbar-brand img{
+      height:44px;width:44px;border-radius:50%; border:2px solid #fff; object-fit:cover; box-shadow:0 0 10px rgba(255,255,255,.55);
+    }
+    .navbar-nav .nav-link{
+      color:#fff !important; font-weight:700; letter-spacing:.4px; text-transform:uppercase; position:relative;
+    }
+    .navbar-nav .nav-link::after{
+      content:""; position:absolute; left:.2rem; right:.2rem; bottom:-6px; height:2px; background:linear-gradient(90deg,#fff,rgba(255,255,255,.2)); transform:scaleX(0); transform-origin:left; transition:transform .25s ease;
+    }
+    .navbar-nav .nav-link:hover::after{ transform:scaleX(1); }
+
+    /* Dropdown animation */
+    .dropdown-menu{
+      border-radius:12px; border:1px solid rgba(255,255,255,.18); padding:8px; min-width: 240px;
+      background:linear-gradient(180deg,#ffffff,#f8fbff); box-shadow:0 20px 40px rgba(2,12,34,.18);
+      transform-origin: top; animation: dropdown .18s ease-out both;
+    }
+    @keyframes dropdown{ from{opacity:0; transform:scale(.96) translateY(-6px);} to{opacity:1; transform:scale(1) translateY(0);} }
+    .dropdown-item{ font-weight:700; border-radius:8px; padding:.55rem .75rem; }
+    .dropdown-item:hover{ background:#eef5ff; color:#0b5ed7; }
+
+    .login-btn{
+      background:#fff; color:#0d6efd !important; border:none; padding:8px 16px; border-radius:999px; font-weight:800;
+      box-shadow:0 8px 18px rgba(255,255,255,.25), 0 4px 12px rgba(0,0,0,.08);
+    }
+    .login-btn:hover{background:#eef3ff}
+    .user-dropdown .dropdown-toggle{ color:#fff !important; font-weight:700; display:flex; align-items:center; gap:8px; }
+    .user-photo{ width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid #fff; }
+
+    /* ===== HERO ===== */
+    .hero{
+      position: relative;
+      min-height: calc(100vh - 72px);
+      display:grid; place-items:center; text-align:center; color:#fff;
+      background:
+        radial-gradient(60rem 40rem at 50% -10%, rgba(90,162,255,.35), transparent 55%),
+        linear-gradient(180deg, rgba(2,14,43,.65), rgba(2,14,43,.55)),
+        url('images/dww.jpg') center/cover no-repeat fixed;
+      overflow:hidden;
+    }
+    .hero::before{
+      /* subtle vignette */
+      content:""; position:absolute; inset:0; box-shadow:inset 0 0 140px rgba(0,0,0,.45); pointer-events:none;
+    }
+    .hero-inner{ max-width: 980px; padding: 0 20px; position:relative; z-index:1; }
+    .hero h2{ color:var(--accent); font-weight:900; letter-spacing:.6px; text-shadow:0 2px 14px rgba(0,0,0,.5); margin-bottom:10px; }
+    .hero h1{ font-size: clamp(36px, 6vw, 64px); font-weight:900; line-height:1.05; text-shadow:0 3px 22px rgba(0,0,0,.55); margin-bottom:8px; }
+    .hero p{ font-size: clamp(14px, 2.2vw, 20px); opacity:.96; margin:2px 0; }
+
+    .cta .btn{
+      padding: 14px 26px; border-radius:14px; font-weight:900; letter-spacing:.2px; margin: 8px;
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    .btn-book{background: var(--accent); color:#000; border:none; box-shadow:0 10px 30px rgba(241,196,15,.35);}
+    .btn-book:hover{ transform: translateY(-2px); box-shadow:0 14px 36px rgba(241,196,15,.45); }
+    .btn-shop{ background:transparent; color:var(--accent); border:2px solid var(--accent); }
+    .btn-shop:hover{ background:var(--accent); color:#000; transform: translateY(-2px); }
+
+    /* Wave divider */
+    .wave{
+      position:absolute; left:0; right:0; bottom:-1px; line-height:0; transform: translateZ(0);
+    }
+    .wave svg{ display:block; width:calc(100% + 1px); height:70px; }
+    .wave .shape-fill{ fill:#f6f8fc; }
+
+    .learn-more{ margin-top: 16px; font-weight:800; color:var(--accent); cursor:pointer; }
+    .learn-more i{ display:block; animation:bounce 1.6s infinite; }
+    @keyframes bounce{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(8px)} }
+
+    /* ===== Sections ===== */
+    section{ scroll-margin-top: 90px; }
+
+    /* Services */
+    .home-services{ padding:80px 0; }
+    .home-services h2{ text-align:center; color:#001489; font-weight:900; margin-bottom:36px; }
+    .service-card{
+      position:relative; background:#001489; color:#fff; padding:28px; border-radius:18px; height:100%;
+      display:flex; flex-direction:column; gap:10px;
+      border:1px solid rgba(255,255,255,.08);
+      box-shadow: 0 14px 30px rgba(0,0,0,.22);
+      transition: transform .22s ease, box-shadow .22s ease;
+      isolation:isolate;
+    }
+    .service-card::after{
+      content:""; position:absolute; inset:-1px; border-radius:inherit; z-index:-1;
+      background: linear-gradient(135deg, rgba(13,110,253,.9), rgba(90,162,255,.4));
+      filter: blur(16px); opacity:.35; transition:opacity .22s ease;
+    }
+    .service-card:hover{ transform: translateY(-6px); box-shadow: 0 24px 44px rgba(0,0,0,.28); }
+    .service-card:hover::after{ opacity:.55; }
+    .service-card h4{ color:var(--accent); font-weight:800; }
+    .service-card .btn{
+      margin-top:auto; align-self:flex-start; background:var(--accent); color:#000; border-radius:999px; padding:10px 18px; font-weight:800; border:none;
+    }
+    .service-card .btn:hover{ background:#d8b11a; color:#000; }
+
+    /* Why Us (timeline style) */
+    .why-us{ padding:80px 0; background:#fff; }
+    .why-us h2{ text-align:center; color:#001489; font-weight:900; margin-bottom:10px; }
+    .why-us p.lead{ text-align:center; color:#475569; margin-bottom:38px; }
+    .step{
+      position:relative; padding:20px; text-align:center;
+      transition: transform .18s ease;
+    }
+    .step:hover{ transform: translateY(-4px); }
+    .circle{
+      width:64px; height:64px; margin:0 auto 12px; border-radius:50%;
+      display:grid; place-items:center; font-weight:900; color:#001489;
+      background:linear-gradient(180deg,#ebf2ff,#ffffff); border:2px solid #cfe2ff; box-shadow:0 8px 18px rgba(13,110,253,.16);
+    }
+    .step h5{ font-weight:900; color:#001489; }
+    .reveal{ opacity:0; transform: translateY(16px); transition: all .5s ease; }
+    .revealed{ opacity:1; transform:none; }
+
+    /* Brands */
+    .car-brands{ background:#f6f8fc; }
+    .brand img{ filter: grayscale(100%); opacity:.8; transition: filter .25s ease, transform .25s ease, opacity .25s ease; }
+    .brand img:hover{ filter:none; transform: translateY(-4px); opacity:1; }
+
+    /* Footer */
+    footer{ background:#0b0b0c; color:#e6e6e6; padding:48px 0; }
+    footer h5, footer h3{ color:var(--accent); font-weight:900; }
+    footer a{ color:#dbe0ff; text-decoration:none; }
+    footer a:hover{ color:#ffffff; }
+
+    /* Back to top */
+    .to-top{
+      position:fixed; right:18px; bottom:18px; z-index:1030; display:none;
+      background:#0d6efd; color:#fff; border:none; border-radius:999px; width:46px; height:46px;
+      box-shadow:0 14px 28px rgba(13,110,253,.35);
+    }
+    .to-top.show{ display:flex; align-items:center; justify-content:center; }
+    .to-top:hover{ background:#0b5ed7; }
+
+    /* ===== MODAL STYLES ===== */
+    .estimate-modal .modal-header {
+      background: linear-gradient(135deg, var(--ac-primary), var(--ac-primary-2));
+      color: white;
+      border-radius: 16px 16px 0 0;
+    }
+    .estimate-modal .modal-content {
+      border-radius: 16px;
+      border: none;
+      box-shadow: 0 20px 60px rgba(13, 110, 253, 0.25);
+    }
+    .estimate-modal .modal-body {
+      padding: 2rem;
+    }
+    .estimate-form .form-label {
+      font-weight: 600;
+      color: var(--ac-dark);
+      margin-bottom: 0.5rem;
+    }
+    .estimate-form .form-control,
+    .estimate-form .form-select {
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      transition: all 0.2s ease;
+    }
+    .estimate-form .form-control:focus,
+    .estimate-form .form-select:focus {
+      border-color: var(--ac-primary);
+      box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+    }
+    .estimate-results {
+      background: linear-gradient(135deg, #f8fafc, #eef2ff);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-top: 1.5rem;
+      border: 2px solid #e2e8f0;
+    }
+    .estimate-price {
+      font-size: 2.5rem;
+      font-weight: 900;
+      color: var(--ac-primary);
+      text-align: center;
+      margin: 1rem 0;
+    }
+    .service-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .service-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.5rem 0;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+    .service-list li:last-child {
+      border-bottom: none;
+    }
+    .modal-footer {
+      border-top: 1px solid #e2e8f0;
+      padding: 1.5rem 2rem;
+    }
+    .btn-confirm {
+      background: linear-gradient(135deg, var(--accent), #e6b800);
+      color: #000;
+      font-weight: 800;
+      padding: 0.75rem 2rem;
+      border-radius: 999px;
+      border: none;
+      transition: all 0.2s ease;
+    }
+    .btn-confirm:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(241, 196, 15, 0.4);
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar navbar-expand-lg" id="siteNavbar" aria-label="Primary">
+  <div class="container">
+    <a class="navbar-brand" href="index.html">
+      <img src="images/logo.webp" alt="AutoCare Logo" />
+      AutoCare
+    </a>
+
+    <button class="navbar-toggler bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav ms-auto align-items-center" id="nav-links">
+
+        <!-- COMPANY -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="companyMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            COMPANY
+          </a>
+          <ul class="dropdown-menu" aria-labelledby="companyMenu">
+            <li><a class="dropdown-item" href="about.html">ABOUT US &amp; FAQS</a></li>
+            <li><a class="dropdown-item" href="mechanic.html">BECOME A MECHANIC</a></li>
+          </ul>
+        </li>
+
+        <!-- SERVICES -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="servicesMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            SERVICES
+          </a>
+          <ul class="dropdown-menu" aria-labelledby="servicesMenu">
+            <li><a class="dropdown-item" href="step1-service.html?service=pms">PMS OIL CHANGE</a></li>
+            <li><a class="dropdown-item" href="step1-service.html?service=diag">INITIAL DIAGNOSIS</a></li>
+            <li><a class="dropdown-item" href="step1-service.html?service=brake">BRAKE SERVICE</a></li>
+            <li><a class="dropdown-item" href="step1-service.html?service=battery">BATTERY SERVICE</a></li>
+            <li><a class="dropdown-item" href="step1-service.html?service=tires">TIRE ROTATION</a></li>
+            <li><a class="dropdown-item" href="step1-service.html?service=inspect">CAR BUYING INSPECTION</a></li>
+          </ul>
+        </li>
+
+        <li class="nav-item"><a class="nav-link" href="fleet.html">FLEET</a></li>
+        <li class="nav-item"><a class="nav-link" href="location.html">LOCATIONS</a></li>
+        <li class="nav-item"><a class="nav-link" href="mechanitips.html">MECHANITIPS</a></li>
+        <li class="nav-item"><a class="nav-link" href="contact.html">CONTACT US</a></li>
+
+        <!-- Auth slot (kept for your login script) -->
+        <li class="nav-item ms-lg-2" id="auth-link">
+          <a href="login.html" class="btn login-btn"><i class="fa-solid fa-right-to-bracket me-1"></i> Login</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<header class="hero">
+  <div class="hero-inner">
+    <h2>SAVE TIME—SKIP THE TRAFFIC AND LONG LINES</h2>
+    <h1><i class="fa-solid fa-person-running"></i> WE GO TO YOU</h1>
+    <p>Anytime. Anywhere.</p>
+    <p style="font-weight:800;letter-spacing:.2px;">TRUSTED AND EXPERT MECHANICS AT YOUR LOCATION</p>
+    <div class="cta d-flex justify-content-center flex-wrap">
+      <a href="step1-service.html" class="btn btn-book">BOOK NOW</a>
+      <a href="shop.html" class="btn btn-shop">SHOP NOW</a>
+    </div>
+    <div class="learn-more mt-3" id="learnMoreBtn" role="button" aria-label="Scroll to services">
+      LEARN MORE
+      <i class="fa-solid fa-angles-down"></i>
+    </div>
+  </div>
+
+  <!-- wave divider -->
+  <div class="wave" aria-hidden="true">
+    <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+      <path d="M985.66,92.83C906.67,72,823.78,31,743.84,14.19,661.38-3.1,574.25,1.77,492.72,22.8,418.64,41.99,348,74.2,273.78,95.67,182.24,121.5,87.47,129.86,0,120V0H1200V27.35C1127.52,56.3,1056.48,109.23,985.66,92.83Z" class="shape-fill"></path>
+    </svg>
+  </div>
+</header>
+
+<!-- ===== OUR HOME SERVICES ===== -->
+<section class="home-services">
+  <div class="container">
+    <h2 class="reveal">OUR HOME SERVICES</h2>
+    <div class="row g-4">
+      <div class="col-md-4 reveal">
+        <div class="service-card">
+          <h4>SECONDHAND CAR BUYING INSPECTION</h4>
+          <p>Don't let surprises hit you—our inspection makes sure your second-hand car is as good as it looks!</p>
+          <button type="button" class="btn estimate-btn" data-service="inspect" data-price="3499">Book now for only ₱3,499!</button>
+        </div>
+      </div>
+      <div class="col-md-4 reveal">
+        <div class="service-card">
+          <h4>PMS OIL CHANGE PACKAGES</h4>
+          <p>Keep your engine running smooth—our expert oil change keeps your car in peak condition with zero hassle!</p>
+          <button type="button" class="btn estimate-btn" data-service="pms" data-price="5699">Get an Estimate</button>
+        </div>
+      </div>
+      <div class="col-md-4 reveal">
+        <div class="service-card">
+          <h4>CAR INITIAL DIAGNOSIS</h4>
+          <p>Know your car inside and out—our initial diagnosis gives you a clear picture of what needs attention.</p>
+          <button type="button" class="btn estimate-btn" data-service="diag" data-price="1999">Get an Estimate</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== WHY US ===== -->
+<section class="why-us">
+  <div class="container">
+    <h2 class="reveal">YOUR TIME MATTERS MORE THAN CAR TROUBLES</h2>
+    <p class="lead reveal">Enjoy hassle-free car repair and maintenance at your location</p>
+    <div class="row">
+      <div class="col-md-4 reveal">
+        <div class="step">
+          <div class="circle">1</div>
+          <h5>Get an Estimate</h5>
+          <p>Tell us what your car needs and get a free, fast, and transparent price quote.</p>
+        </div>
+      </div>
+      <div class="col-md-4 reveal">
+        <div class="step">
+          <div class="circle">2</div>
+          <h5>Book an Appointment</h5>
+          <p>Share your home or office location and choose a time that works for you.</p>
+        </div>
+      </div>
+      <div class="col-md-4 reveal">
+        <div class="step">
+          <div class="circle">3</div>
+          <h5>Get Your Car Fixed</h5>
+          <p>That's it! No more shop visits—our mechanics go to you!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CAR BRANDS ===== -->
+<section class="car-brands text-center py-5">
+  <div class="container">
+    <h2 class="fw-bold mb-5 reveal" style="color:#001489;">WE SERVICE MOST MAKES AND MODELS</h2>
+    <div class="row g-4 justify-content-center">
+      <div class="col-4 col-md-2 brand"><img src="images/toyota.png" alt="Toyota" class="img-fluid"></div>
+      <div class="col-4 col-md-2 brand"><img src="images/honda.png" alt="Honda" class="img-fluid"></div>
+      <div class="col-4 col-md-2 brand"><img src="images/mitsu.png" alt="Mitsubishi" class="img-fluid"></div>
+      <div class="col-4 col-md-2 brand"><img src="images/hyundai.jpg" alt="Hyundai" class="img-fluid"></div>
+      <div class="col-4 col-md-2 brand"><img src="images/nissan.jpg" alt="Nissan" class="img-fluid"></div>
+      <div class="col-4 col-md-2 brand"><img src="images/kia.png" alt="Kia" class="img-fluid"></div>
+      <div class="col-4 col-md-2 brand"><img src="images/izusu.png" alt="Suzuki" class="img-fluid"></div>
+      <div class="col-4 col-md-2 brand"><img src="images/ford.jpg" alt="Ford" class="img-fluid"></div>
+      <div class="col-4 col-md-2 brand"><img src="images/maxda.jpg" alt="Mazda" class="img-fluid"></div>
+      <div class="col-4 col-md-2 brand"><img src="images/izusu.png" alt="Isuzu" class="img-fluid"></div>
+      <div class="col-4 col-md-2 brand"><img src="images/bmw.jpg" alt="BMW" class="img-fluid"></div>
+      <div class="col-4 col-md-2 brand"><img src="images/audi.png" alt="Audi" class="img-fluid"></div>
+      <div class="col-4 col-md-2 brand"><img src="images/geely.png" alt="Geely" class="img-fluid"></div>
+      <div class="col-4 col-md-2 brand"><img src="images/chev.jpg" alt="Chevrolet" class="img-fluid"></div>
+      <div class="col-4 col-md-2 brand"><img src="images/subaru.jpg" alt="Subaru" class="img-fluid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-3">
+        <h3>AUTO Repair</h3>
+        <p>your tagline here</p>
+        <p class="mt-3">Find us on Social Media</p>
+        <div class="d-flex gap-3">
+          <a href="#"><i class="fab fa-facebook fa-lg"></i></a>
+          <a href="#"><i class="fab fa-instagram fa-lg"></i></a>
+          <a href="#"><i class="fab fa-twitter fa-lg"></i></a>
+          <a href="#"><i class="fab fa-linkedin fa-lg"></i></a>
+          <a href="#"><i class="fab fa-youtube fa-lg"></i></a>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <h5>Business Hours</h5>
+        <p>Opening Days :</p>
+        <p>Mon - Fri : 09 AM to 08 PM</p>
+        <p>Saturday : 09 AM to 06 PM</p>
+        <p class="mt-3">Vacations :</p>
+        <p>All Sundays & Official Holidays</p>
+      </div>
+
+      <div class="col-md-3">
+        <h5>Information</h5>
+        <ul class="list-unstyled">
+          <li><a href="about.html">About Us</a></li>
+          <li><a href="blog.html">Blog</a></li>
+          <li><a href="gallery.html">Gallery</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+
+      <div class="col-md-3">
+        <h5>Helpful Links</h5>
+        <ul class="list-unstyled">
+          <li><a href="support.html">Supports</a></li>
+          <li><a href="terms.html">Terms & Condition</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Back to top -->
+<button class="to-top" id="toTop" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i></button>
+
+<!-- ===== ESTIMATE MODAL ===== -->
+<div class="modal fade estimate-modal" id="estimateModal" tabindex="-1" aria-labelledby="estimateModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="estimateModalLabel"><i class="fa-solid fa-calculator me-2"></i> Get an Estimate</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form class="estimate-form" id="estimateForm">
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <label for="carMake" class="form-label">Car Make/Model <span class="text-danger">*</span></label>
+              <select class="form-select" id="carMake" required>
+                <option value="" selected disabled>Select Car</option>
+                <option value="TOYOTA VIOS">TOYOTA VIOS</option>
+                <option value="HONDA CIVIC">HONDA CIVIC</option>
+                <option value="CHEVROLET SUBURBAN">CHEVROLET SUBURBAN</option>
+                <option value="MITSUBISHI MIRAGE">MITSUBISHI MIRAGE</option>
+                <option value="NISSAN ALMERA">NISSAN ALMERA</option>
+                <option value="FORD RANGER">FORD RANGER</option>
+                <option value="HYUNDAI ACCENT">HYUNDAI ACCENT</option>
+                <option value="KIA RIO">KIA RIO</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label for="carYear" class="form-label">Year <span class="text-danger">*</span></label>
+              <select class="form-select" id="carYear" required>
+                <option value="" selected disabled>Select Year</option>
+                <option value="2025">2025</option>
+                <option value="2024">2024</option>
+                <option value="2023">2023</option>
+                <option value="2022">2022</option>
+                <option value="2021">2021</option>
+                <option value="2020">2020</option>
+                <option value="2019">2019</option>
+                <option value="2018">2018</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <label for="fuelType" class="form-label">Fuel Type <span class="text-danger">*</span></label>
+              <select class="form-select" id="fuelType" required>
+                <option value="" selected disabled>Select Fuel Type</option>
+                <option value="Gas">Gas</option>
+                <option value="Diesel">Diesel</option>
+                <option value="Hybrid">Hybrid</option>
+                <option value="Electric">Electric</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label for="transmission" class="form-label">Transmission <span class="text-danger">*</span></label>
+              <select class="form-select" id="transmission" required>
+                <option value="" selected disabled>Select Transmission</option>
+                <option value="Manual">Manual</option>
+                <option value="Automatic">Automatic</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <label for="odometer" class="form-label">Odometer Reading <span class="text-danger">*</span></label>
+              <select class="form-select" id="odometer" required>
+                <option value="" selected disabled>Select Odometer Range</option>
+                <option value="0-5000">0–5,000 KM</option>
+                <option value="5001-10000">6,000–10,000 KM</option>
+                <option value="16000-35000">16,000–35,000 KM</option>
+                <option value="36000-60000">36,000–60,000 KM</option>
+                <option value="60000+">60,000+ KM</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label for="serviceType" class="form-label">Service Needed <span class="text-danger">*</span></label>
+              <select class="form-select" id="serviceType" required>
+                <option value="" selected disabled>Select Service</option>
+                <option value="pms">PMS Oil Change</option>
+                <option value="diag">Initial Diagnosis</option>
+                <option value="brake">Brake Service</option>
+                <option value="battery">Battery Service</option>
+                <option value="tires">Tire Rotation</option>
+                <option value="inspect">Car Buying Inspection</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="estimate-results" id="estimateResults" style="display: none;">
+            <h6 class="mb-3">Your Estimate</h6>
+            <div class="service-list" id="serviceList"></div>
+            <div class="estimate-price" id="totalPrice">₱0</div>
+            <p class="text-center text-muted small mb-0">
+              *This is an estimate. Final price may vary based on vehicle condition.
+            </p>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-confirm" id="confirmEstimate" disabled>Confirm & Proceed to Checkout</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Scripts ===== -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Navbar scroll state
+  const nav = document.getElementById('siteNavbar');
+  const toTop = document.getElementById('toTop');
+  const onScroll = () => {
+    const y = window.scrollY || document.documentElement.scrollTop;
+    nav.classList.toggle('scrolled', y > 10);
+    toTop.classList.toggle('show', y > 300);
+  };
+  window.addEventListener('scroll', onScroll);
+  onScroll();
+
+  // Smooth scroll to services
+  document.getElementById("learnMoreBtn").addEventListener("click", function () {
+    document.querySelector(".home-services").scrollIntoView({ behavior: "smooth" });
+  });
+
+  // Reveal on scroll (lightweight)
+  const observer = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ e.target.classList.add('revealed'); observer.unobserve(e.target); }
+    });
+  }, {threshold:.18});
+  document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+  // Back to top
+  toTop.addEventListener('click', ()=> window.scrollTo({top:0, behavior:'smooth'}));
+
+  // Auth dropdown logic (kept intact; works with updated navbar)
+  document.addEventListener("DOMContentLoaded", function () {
+    const userEmail = localStorage.getItem("userEmail");
+    const userPhoto = localStorage.getItem("userPhoto") || "images/autocare.jpg";
+    const authLink = document.getElementById("auth-link");
+
+    if (userEmail && authLink) {
+      authLink.outerHTML = `
+        <li class="nav-item dropdown user-dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+            <img src="${userPhoto}" alt="User Photo" class="user-photo">
+            Hi, ${userEmail.split('@')[0]}
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="profile.html"><i class="fa-solid fa-id-card me-2"></i>Profile</a></li>
+            <li><a class="dropdown-item" href="booklist.html"><i class="fa-solid fa-book me-2"></i>Booklist</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="#" id="logout-btn"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a></li>
+          </ul>
+        </li>
+      `;
+
+      document.addEventListener("click", function(e){
+        if(e.target && e.target.id === "logout-btn"){
+          localStorage.removeItem("userEmail");
+          localStorage.removeItem("userPhoto");
+          window.location.href = "login.html";
+        }
+      });
+    }
+
+    // Initialize estimate modal functionality
+    initializeEstimateModal();
+  });
+
+  /* ===== ESTIMATE MODAL FUNCTIONALITY ===== */
+  function initializeEstimateModal() {
+    const estimateModal = new bootstrap.Modal(document.getElementById('estimateModal'));
+    const estimateForm = document.getElementById('estimateForm');
+    const estimateResults = document.getElementById('estimateResults');
+    const serviceList = document.getElementById('serviceList');
+    const totalPrice = document.getElementById('totalPrice');
+    const confirmBtn = document.getElementById('confirmEstimate');
+    
+    // Service data with base prices
+    const serviceData = {
+      pms: {
+        name: "All-In PMS Oil Change",
+        basePrice: 5699,
+        description: "Includes fully synthetic oil, oil filter, multi-point inspection"
+      },
+      diag: {
+        name: "Initial Diagnosis / On-site Check",
+        basePrice: 1999,
+        description: "Comprehensive inspection with OBD scan"
+      },
+      brake: {
+        name: "Brake Service (Clean & Adjust)",
+        basePrice: 2499,
+        description: "Brake cleaning, adjustment, and fluid top-up"
+      },
+      battery: {
+        name: "Battery Check & Replacement (Labor)",
+        basePrice: 1499,
+        description: "Battery testing and installation"
+      },
+      tires: {
+        name: "Tire Rotation & Balance",
+        basePrice: 1799,
+        description: "Tire rotation and wheel balancing"
+      },
+      inspect: {
+        name: "Secondhand Car Buying Inspection",
+        basePrice: 3499,
+        description: "Pre-purchase assessment with report"
+      }
+    };
+
+    // Price modifiers based on vehicle factors
+    const priceModifiers = {
+      carModel: {
+        "CHEVROLET SUBURBAN": 1.3, // Larger vehicle = higher price
+        "FORD RANGER": 1.2,
+        "default": 1.0
+      },
+      year: {
+        "2025": 1.0,
+        "2024": 1.0,
+        "2023": 1.0,
+        "2022": 1.0,
+        "2021": 1.0,
+        "2020": 1.05,
+        "2019": 1.1,
+        "2018": 1.15
+      },
+      fuelType: {
+        "Diesel": 1.1,
+        "Hybrid": 1.15,
+        "Electric": 1.2,
+        "Gas": 1.0
+      },
+      transmission: {
+        "Automatic": 1.1,
+        "Manual": 1.0
+      },
+      odometer: {
+        "0-5000": 1.0,
+        "5001-10000": 1.0,
+        "16000-35000": 1.05,
+        "36000-60000": 1.1,
+        "60000+": 1.2
+      }
+    };
+
+    // Open modal when "Get an Estimate" button is clicked
+    document.querySelectorAll('.estimate-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const service = this.dataset.service;
+        const price = this.dataset.price;
+        
+        // Set the service type in the modal
+        document.getElementById('serviceType').value = service;
+        
+        // Show modal
+        estimateModal.show();
+        
+        // Calculate initial estimate
+        calculateEstimate();
+      });
+    });
+
+    // Calculate estimate when form changes
+    estimateForm.addEventListener('change', calculateEstimate);
+    estimateForm.addEventListener('input', calculateEstimate);
+
+    function calculateEstimate() {
+      // Get form values
+      const carModel = document.getElementById('carMake').value;
+      const year = document.getElementById('carYear').value;
+      const fuelType = document.getElementById('fuelType').value;
+      const transmission = document.getElementById('transmission').value;
+      const odometer = document.getElementById('odometer').value;
+      const serviceType = document.getElementById('serviceType').value;
+
+      // Check if all fields are filled
+      const allFilled = carModel && year && fuelType && transmission && odometer && serviceType;
+      
+      if (!allFilled) {
+        estimateResults.style.display = 'none';
+        confirmBtn.disabled = true;
+        return;
+      }
+
+      // Get base price for service
+      const service = serviceData[serviceType];
+      if (!service) {
+        estimateResults.style.display = 'none';
+        confirmBtn.disabled = true;
+        return;
+      }
+
+      // Calculate price with modifiers
+      let price = service.basePrice;
+      
+      // Apply modifiers
+      const modelModifier = priceModifiers.carModel[carModel] || priceModifiers.carModel.default;
+      const yearModifier = priceModifiers.year[year] || 1.0;
+      const fuelModifier = priceModifiers.fuelType[fuelType] || 1.0;
+      const transModifier = priceModifiers.transmission[transmission] || 1.0;
+      const odoModifier = priceModifiers.odometer[odometer] || 1.0;
+
+      price = price * modelModifier * yearModifier * fuelModifier * transModifier * odoModifier;
+      
+      // Round to nearest 100
+      price = Math.round(price / 100) * 100;
+
+      // Display results
+      serviceList.innerHTML = `
+        <li>
+          <span>${service.name}</span>
+          <span class="fw-semibold">₱${service.basePrice.toLocaleString()}</span>
+        </li>
+        <li>
+          <span class="small text-muted">Vehicle adjustments (${carModel}, ${year})</span>
+          <span class="small text-muted">+₱${(price - service.basePrice).toLocaleString()}</span>
+        </li>
+      `;
+      
+      totalPrice.textContent = `₱${price.toLocaleString()}`;
+      estimateResults.style.display = 'block';
+      confirmBtn.disabled = false;
+
+      // Store estimate data for confirmation
+      confirmBtn.dataset.estimateData = JSON.stringify({
+        carModel,
+        year,
+        fuelType,
+        transmission,
+        odometer,
+        serviceType,
+        serviceName: service.name,
+        finalPrice: price,
+        basePrice: service.basePrice
+      });
+    }
+
+    // Handle confirmation - REDIRECT TO STEP 3 CHECKOUT
+    confirmBtn.addEventListener('click', function() {
+      const estimateData = JSON.parse(this.dataset.estimateData);
+      
+      // Save estimate data to localStorage
+      localStorage.setItem('estimateData', JSON.stringify({
+        car: estimateData.carModel,
+        year: estimateData.year,
+        fuel: estimateData.fuelType,
+        transmission: estimateData.transmission,
+        odometer: estimateData.odometer,
+        service: estimateData.serviceType,
+        serviceName: estimateData.serviceName,
+        price: estimateData.finalPrice,
+        estimatedAt: new Date().toISOString()
+      }));
+      
+      // Create service cart with the estimated service
+      const serviceCart = {
+        [estimateData.serviceType]: {
+          name: estimateData.serviceName,
+          price: estimateData.finalPrice,
+          quantity: 1,
+          estimated: true,
+          description: serviceData[estimateData.serviceType]?.description || ""
+        }
+      };
+      
+      // Save cart to localStorage
+      localStorage.setItem('serviceCart', JSON.stringify(serviceCart));
+      
+      // Save vehicle details
+      localStorage.setItem('vehicleDetails', JSON.stringify({
+        car: estimateData.carModel,
+        year: estimateData.year,
+        fuel: estimateData.fuelType,
+        transmission: estimateData.transmission,
+        odometer: estimateData.odometer,
+        total: estimateData.finalPrice
+      }));
+      
+      // Create appointment details with default values for Step 3
+      const appointmentDetails = {
+        // Default region/province/city for CALABARZON
+        region: 'CALABARZON',
+        province: 'Cavite',
+        city: 'Bacoor',
+        barangay: 'Mambog',
+        // Default time slot (tomorrow, 9:00 AM)
+        selectedDateYMD: getTomorrowDate(),
+        selectedTimeLabel: "9:00 AM",
+        // User info (will be filled in Step 2)
+        firstName: '',
+        lastName: '',
+        contact: '',
+        email: localStorage.getItem('userEmail') || '',
+        address: '',
+        landmark: '',
+        propertyType: '',
+        parking: '',
+        earlyRequest: false,
+        billCompany: false
+      };
+      
+      localStorage.setItem('appointmentDetails', JSON.stringify(appointmentDetails));
+      
+      // Close modal
+      estimateModal.hide();
+      
+      // Show loading message
+      const originalText = confirmBtn.innerHTML;
+      confirmBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Redirecting...';
+      confirmBtn.disabled = true;
+      
+      // Short delay for better UX
+      setTimeout(() => {
+        // Redirect directly to Step 3 Checkout
+        window.location.href = 'step3-checkout.html?fromEstimate=true';
+      }, 500);
+    });
+
+    // Helper function to get tomorrow's date in YYYY-MM-DD format
+    function getTomorrowDate() {
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const y = tomorrow.getFullYear();
+      const m = String(tomorrow.getMonth() + 1).padStart(2, '0');
+      const d = String(tomorrow.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    // Auto-open modal if there's a service parameter in URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const serviceParam = urlParams.get('service');
+    if (serviceParam && serviceData[serviceParam]) {
+      // Set the service in the modal if it exists
+      document.getElementById('serviceType').value = serviceParam;
+    }
+  }
+</script>
+
+</body>
+</html>

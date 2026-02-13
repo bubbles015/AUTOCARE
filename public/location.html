@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Locations – SportCar PH</title>
+
+  <!-- Bootstrap & Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <!-- Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --ac-primary:#0d6efd;
+      --ac-primary-2:#5aa2ff;
+      --ac-dark:#0a1230;
+      --accent:#f1c40f;
+      --glass: rgba(255,255,255,.08);
+      --white: #ffffff;
+    }
+    *{box-sizing:border-box}
+    body{
+      font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      margin:0;
+      background:#f6f8fc;
+      color:#0f172a;
+      padding-top:80px; /* para hindi matakpan ng fixed navbar */
+    }
+
+    /* ===== NAVBAR (same as index) ===== */
+    .navbar{
+      --pad: 12px;
+      position:fixed; top:0; left:0; right:0; z-index:1030;
+      padding: var(--pad) 0;
+      background: linear-gradient(180deg, rgba(13,110,253,.95), rgba(13,110,253,.85));
+      backdrop-filter:saturate(140%) blur(6px);
+      transition: all .35s ease;
+      box-shadow: 0 6px 24px rgba(13,110,253,.18);
+    }
+    .navbar.scrolled{
+      background: linear-gradient(180deg, #0d6efd, #0b5ed7);
+      padding: 6px 0;
+      box-shadow: 0 10px 28px rgba(9,30,66,.18);
+    }
+    .navbar-brand{
+      color:#fff !important; font-weight:800; letter-spacing:.3px; display:flex; align-items:center; gap:.6rem;
+    }
+    .navbar-brand img{
+      height:44px;width:44px;border-radius:50%; border:2px solid #fff; object-fit:cover; box-shadow:0 0 10px rgba(255,255,255,.55);
+    }
+    .navbar-nav .nav-link{
+      color:#fff !important; font-weight:700; letter-spacing:.4px; text-transform:uppercase; position:relative;
+    }
+    .navbar-nav .nav-link::after{
+      content:""; position:absolute; left:.2rem; right:.2rem; bottom:-6px; height:2px; background:linear-gradient(90deg,#fff,rgba(255,255,255,.2)); transform:scaleX(0); transform-origin:left; transition:transform .25s ease;
+    }
+    .navbar-nav .nav-link:hover::after{ transform:scaleX(1); }
+    .navbar-nav .nav-link.active::after{ transform:scaleX(1); }
+
+    /* Dropdown animation */
+    .dropdown-menu{
+      border-radius:12px; border:1px solid rgba(255,255,255,.18); padding:8px; min-width: 240px;
+      background:linear-gradient(180deg,#ffffff,#f8fbff); box-shadow:0 20px 40px rgba(2,12,34,.18);
+      transform-origin: top; animation: dropdown .18s ease-out both;
+    }
+    @keyframes dropdown{ from{opacity:0; transform:scale(.96) translateY(-6px);} to{opacity:1; transform:scale(1) translateY(0);} }
+    .dropdown-item{ font-weight:700; border-radius:8px; padding:.55rem .75rem; }
+    .dropdown-item:hover{ background:#eef5ff; color:#0b5ed7; }
+
+    .login-btn{
+      background:#fff; color:#0d6efd !important; border:none; padding:8px 16px; border-radius:999px; font-weight:800;
+      box-shadow:0 8px 18px rgba(255,255,255,.25), 0 4px 12px rgba(0,0,0,.08);
+    }
+    .login-btn:hover{background:#eef3ff}
+    .user-dropdown .dropdown-toggle{ color:#fff !important; font-weight:700; display:flex; align-items:center; gap:8px; }
+    .user-photo{ width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid #fff; }
+
+    /* Back to top */
+    .to-top{
+      position:fixed; right:18px; bottom:18px; z-index:1030; display:none;
+      background:#0d6efd; color:#fff; border:none; border-radius:999px; width:46px; height:46px;
+      box-shadow:0 14px 28px rgba(13,110,253,.35);
+    }
+    .to-top.show{ display:flex; align-items:center; justify-content:center; }
+    .to-top:hover{ background:#0b5ed7; }
+
+    /* ===== PAGE HEADER / CONTENT ===== */
+    .page-header{
+      padding:60px 0 30px;
+      background:linear-gradient(135deg,#0d6efd,#5aa2ff);
+      color:#fff;
+    }
+    .page-header h1{
+      font-weight:900;
+      letter-spacing:.5px;
+    }
+    .page-header p{
+      opacity:.95;
+      max-width:540px;
+    }
+
+    .location-card{
+      background:#ffffff;
+      border-radius:16px;
+      padding:20px;
+      box-shadow:0 10px 26px rgba(15,23,42,.06);
+      border:1px solid rgba(148,163,184,.25);
+      height:100%;
+    }
+    .location-card h5{
+      font-weight:800;
+      color:#0f172a;
+    }
+    .location-card i{
+      margin-right:6px;
+    }
+    .location-tag{
+      display:inline-block;
+      padding:3px 10px;
+      border-radius:999px;
+      font-size:12px;
+      background:#e0f2fe;
+      color:#0369a1;
+      font-weight:600;
+      margin-bottom:8px;
+    }
+
+    /* Footer */
+    footer{ background:#0b0b0c; color:#e6e6e6; padding:48px 0; margin-top:40px; }
+    footer h5, footer h3{ color:var(--accent); font-weight:900; }
+    footer a{ color:#dbe0ff; text-decoration:none; }
+    footer a:hover{ color:#ffffff; }
+  </style>
+</head>
+<body>
+
+<!-- ===== NAVBAR (EXACT SAME STRUCTURE AS INDEX) ===== -->
+<nav class="navbar navbar-expand-lg" id="siteNavbar" aria-label="Primary">
+  <div class="container">
+    <a class="navbar-brand" href="index.html">
+      <img src="images/logo.webp" alt="AutoCare Logo" />
+      AutoCare
+    </a>
+
+    <button class="navbar-toggler bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav ms-auto align-items-center" id="nav-links">
+
+        <!-- COMPANY -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="companyMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            COMPANY
+          </a>
+          <ul class="dropdown-menu" aria-labelledby="companyMenu">
+            <li><a class="dropdown-item" href="about.html">ABOUT US &amp; FAQS</a></li>
+            <li><a class="dropdown-item" href="mechanic.html">BECOME A MECHANIC</a></li>
+          </ul>
+        </li>
+
+        <!-- SERVICES -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="servicesMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            SERVICES
+          </a>
+          <ul class="dropdown-menu" aria-labelledby="servicesMenu">
+            <li><a class="dropdown-item" href="booking.html">PMS OIL CHANGE</a></li>
+            <li><a class="dropdown-item" href="booking.html">INITIAL DIAGNOSIS</a></li>
+            <li><a class="dropdown-item" href="booking.html">BRAKE SERVICE</a></li>
+            <li><a class="dropdown-item" href="booking.html">BATTERY SERVICE</a></li>
+            <li><a class="dropdown-item" href="booking.html">TIRE ROTATION</a></li>
+            <li><a class="dropdown-item" href="booking.html">CAR BUYING INSPECTION</a></li>
+          </ul>
+        </li>
+
+        <li class="nav-item"><a class="nav-link" href="fleet.html">FLEET</a></li>
+        <li class="nav-item"><a class="nav-link active" href="location.html">LOCATIONS</a></li>
+        <li class="nav-item"><a class="nav-link" href="mechanitips.html">MECHANITIPS</a></li>
+        <li class="nav-item"><a class="nav-link" href="contact.html">CONTACT US</a></li>
+
+        <!-- Auth slot (same as index) -->
+        <li class="nav-item ms-lg-2" id="auth-link">
+          <a href="login.html" class="btn login-btn"><i class="fa-solid fa-right-to-bracket me-1"></i> Login</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== PAGE HEADER ===== -->
+<header class="page-header">
+  <div class="container">
+    <h1>Our Service Locations</h1>
+    <p>We bring trusted mechanics directly to you. Check our current coverage areas and book a home service visit in just a few clicks.</p>
+  </div>
+</header>
+
+<!-- ===== LOCATIONS CONTENT ===== -->
+<main class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="location-card">
+          <span class="location-tag"><i class="fa-solid fa-location-dot"></i>Metro Manila</span>
+          <h5>NCR – Key Cities</h5>
+          <p class="mb-2"><i class="fa-solid fa-city"></i> Quezon City, Manila, Makati, Pasig, Mandaluyong, Taguig, Pasay, San Juan</p>
+          <p class="mb-1"><i class="fa-solid fa-clock"></i> Service Hours: 9:00 AM – 6:00 PM</p>
+          <p class="mb-0"><i class="fa-solid fa-circle-info"></i> Same-day and next-day booking available.</p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="location-card">
+          <span class="location-tag"><i class="fa-solid fa-location-dot"></i>North Area</span>
+          <h5>North of Metro Manila</h5>
+          <p class="mb-2"><i class="fa-solid fa-city"></i> Caloocan, Valenzuela, Malabon, Navotas, select parts of Bulacan</p>
+          <p class="mb-1"><i class="fa-solid fa-clock"></i> Service Hours: 9:00 AM – 5:00 PM</p>
+          <p class="mb-0"><i class="fa-solid fa-circle-info"></i> Travel fees may apply depending on exact location.</p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="location-card">
+          <span class="location-tag"><i class="fa-solid fa-location-dot"></i>South Area</span>
+          <h5>South of Metro Manila</h5>
+          <p class="mb-2"><i class="fa-solid fa-city"></i> Parañaque, Muntinlupa, Las Piñas, Bacoor, Imus, Dasmariñas (selected barangays)</p>
+          <p class="mb-1"><i class="fa-solid fa-clock"></i> Service Hours: 9:00 AM – 5:00 PM</p>
+          <p class="mb-0"><i class="fa-solid fa-circle-info"></i> Coverage is expanding – contact us if your area isn’t listed.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 mt-4">
+      <div class="col-md-8">
+        <div class="location-card">
+          <h5><i class="fa-solid fa-map"></i> Not sure if we cover your area?</h5>
+          <p>Send us your complete address or pin location when booking and we’ll confirm availability and any applicable travel fees before finalizing your appointment.</p>
+          <ul class="mb-0">
+            <li>Transparent pricing – no hidden charges</li>
+            <li>We’ll notify you if your area is outside our current route</li>
+            <li>You can reschedule easily if we can’t serve your area yet</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="location-card text-center">
+          <h5><i class="fa-solid fa-calendar-check mb-2"></i> Ready to Book?</h5>
+          <p class="mb-3">Check if your location is serviceable and book your home service appointment.</p>
+          <a href="booking.html" class="btn btn-primary w-100 fw-bold">Book Now</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ===== FOOTER (optional pero match sa index) ===== -->
+<footer>
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-3">
+        <h3>AUTO Repair</h3>
+        <p>your tagline here</p>
+        <p class="mt-3">Find us on Social Media</p>
+        <div class="d-flex gap-3">
+          <a href="#"><i class="fab fa-facebook fa-lg"></i></a>
+          <a href="#"><i class="fab fa-instagram fa-lg"></i></a>
+          <a href="#"><i class="fab fa-twitter fa-lg"></i></a>
+          <a href="#"><i class="fab fa-linkedin fa-lg"></i></a>
+          <a href="#"><i class="fab fa-youtube fa-lg"></i></a>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <h5>Business Hours</h5>
+        <p>Opening Days :</p>
+        <p>Mon - Fri : 09 AM to 08 PM</p>
+        <p>Saturday : 09 AM to 06 PM</p>
+        <p class="mt-3">Vacations :</p>
+        <p>All Sundays & Official Holidays</p>
+      </div>
+
+      <div class="col-md-3">
+        <h5>Information</h5>
+        <ul class="list-unstyled">
+          <li><a href="about.html">About Us</a></li>
+          <li><a href="blog.html">Blog</a></li>
+          <li><a href="gallery.html">Gallery</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+
+      <div class="col-md-3">
+        <h5>Helpful Links</h5>
+        <ul class="list-unstyled">
+          <li><a href="support.html">Supports</a></li>
+          <li><a href="terms.html">Terms & Condition</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Back to top -->
+<button class="to-top" id="toTop" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i></button>
+
+<!-- ===== Scripts ===== -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Navbar scroll state
+  const nav = document.getElementById('siteNavbar');
+  const toTop = document.getElementById('toTop');
+  const onScroll = () => {
+    const y = window.scrollY || document.documentElement.scrollTop;
+    if (nav) nav.classList.toggle('scrolled', y > 10);
+    if (toTop) toTop.classList.toggle('show', y > 300);
+  };
+  window.addEventListener('scroll', onScroll);
+  onScroll();
+
+  if (toTop) {
+    toTop.addEventListener('click', ()=> window.scrollTo({top:0, behavior:'smooth'}));
+  }
+
+  // Auth dropdown logic (same behavior as index)
+  document.addEventListener("DOMContentLoaded", function () {
+    const userEmail = localStorage.getItem("userEmail");
+    const userPhoto = localStorage.getItem("userPhoto") || "images/autocare.jpg";
+    const authLink = document.getElementById("auth-link");
+
+    if (userEmail && authLink) {
+      authLink.outerHTML = `
+        <li class="nav-item dropdown user-dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+            <img src="${userPhoto}" alt="User Photo" class="user-photo">
+            Hi, ${userEmail.split('@')[0]}
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="profile.html"><i class="fa-solid fa-id-card me-2"></i>Profile</a></li>
+            <li><a class="dropdown-item" href="booklist.html"><i class="fa-solid fa-book me-2"></i>Booklist</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="#" id="logout-btn"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a></li>
+          </ul>
+        </li>
+      `;
+
+      document.addEventListener("click", function(e){
+        if(e.target && e.target.id === "logout-btn"){
+          localStorage.removeItem("userEmail");
+          localStorage.removeItem("userPhoto");
+          window.location.href = "login.html";
+        }
+      });
+    }
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>About Us | AutoCare</title>
+
+  <!-- Bootstrap & Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --ac-primary:#0d6efd;
+      --ac-primary-2:#5aa2ff;
+      --accent:#f1c40f;
+      --ink:#0a1230;
+      --muted:#64748b;
+      --bg:#f6f8fc;
+      --surface:#ffffff;
+      --border:#e9eef6;
+      --success:#198754;
+    }
+    *{box-sizing:border-box}
+    body{font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:var(--bg);color:#0f172a; padding-top:72px}
+
+    /* ===== NAVBAR (same look as index) ===== */
+    .navbar{
+      position:fixed; top:0; left:0; right:0; z-index:1030;
+      background: linear-gradient(180deg, rgba(13,110,253,.95), rgba(13,110,253,.85)) !important;
+      backdrop-filter:saturate(140%) blur(6px);
+      box-shadow: 0 6px 24px rgba(13,110,253,.18);
+    }
+    .navbar-brand{color:#fff!important;font-weight:800;display:flex;align-items:center;gap:.6rem}
+    .navbar-brand img{height:42px;width:42px;border-radius:50%;border:2px solid #fff;object-fit:cover}
+    .navbar-nav .nav-link{color:#fff!important;font-weight:800;text-transform:uppercase;letter-spacing:.45px;position:relative}
+    .navbar-nav .nav-link::after{
+      content:"";position:absolute;left:.25rem;right:.25rem;bottom:-6px;height:2px;background:linear-gradient(90deg,#fff,rgba(255,255,255,.2));
+      transform:scaleX(0);transform-origin:left;transition:transform .25s ease;
+    }
+    .navbar-nav .nav-link:hover::after{transform:scaleX(1)}
+    .dropdown-menu{
+      border-radius:12px;border:1px solid rgba(0,0,0,.06);padding:8px;min-width:240px;
+      background:linear-gradient(180deg,#ffffff,#f8fbff);box-shadow:0 20px 40px rgba(2,12,34,.12);
+    }
+    .dropdown-item{font-weight:700;border-radius:8px}
+    .dropdown-item:hover{background:#eef5ff;color:#0b5ed7}
+
+    .login-btn{background:#fff;color:#0d6efd!important;border:none;padding:6px 14px;border-radius:999px;font-weight:800}
+    .user-photo{width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid #fff}
+
+    /* ===== HERO ===== */
+    .hero{
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(2,14,43,.60), rgba(2,14,43,.50)),
+        url('images/about-hero.jpg') center/cover no-repeat;
+      min-height: 360px; display:flex; align-items:center; color:#fff;
+    }
+    .hero .wrap{max-width:1100px;margin:0 auto;padding:40px 20px}
+    .hero h1{font-weight:900;letter-spacing:.2px}
+    .hero p{opacity:.96;max-width:760px}
+
+    /* Wave */
+    .wave{position:absolute;left:0;right:0;bottom:-1px}
+    .wave svg{display:block;width:calc(100% + 1px);height:60px}
+    .wave .shape-fill{fill:#f6f8fc}
+
+    /* ===== PAGE WRAP ===== */
+    .page{max-width:1100px;margin:34px auto 80px;padding:0 20px}
+
+    /* ===== INTRO + STATS ===== */
+    .intro{background:#fff;border:1px solid var(--border);border-radius:18px;padding:22px;box-shadow:0 10px 24px rgba(2,12,34,.06)}
+    .stat{
+      background:#fbfcff;border:1px solid var(--border);border-radius:14px;padding:16px;text-align:center;
+    }
+    .stat .num{font-size:30px;font-weight:900;color:#001489}
+    .stat .lbl{font-size:12px;color:var(--muted);letter-spacing:.3px}
+
+    /* ===== MISSION / VISION / VALUES ===== */
+    .mv-card{
+      background:#fff;border:1px solid var(--border);border-radius:18px;padding:20px;height:100%;
+      box-shadow:0 8px 24px rgba(2,12,34,.05); position:relative; overflow:hidden;
+    }
+    .mv-card::after{
+      content:"";position:absolute;inset:-1px;border-radius:inherit;z-index:-1;filter:blur(16px);opacity:.35;
+      background:linear-gradient(135deg, rgba(13,110,253,.9), rgba(90,162,255,.4));
+    }
+    .mv-icon{
+      width:50px;height:50px;border-radius:14px;display:grid;place-items:center;color:#fff;font-size:20px;
+      background:linear-gradient(180deg,var(--ac-primary),var(--ac-primary-2));
+      box-shadow:0 8px 18px rgba(13,110,253,.25); margin-bottom:10px;
+    }
+    .mv-card h5{font-weight:900}
+    .values li{padding:6px 0;border-bottom:1px dashed #eef2f7}
+    .values li:last-child{border-bottom:0}
+
+    /* ===== WHY CHOOSE US ===== */
+    .why-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px;height:100%}
+    .check{color:var(--success);margin-right:.45rem}
+
+    /* ===== TIMELINE ===== */
+    .timeline{
+      position:relative;margin-left:14px;padding-left:18px;border-left:2px dashed #cfe2ff;
+    }
+    .t-item{margin-bottom:12px}
+    .t-dot{
+      width:12px;height:12px;border-radius:50%;background:#0d6efd;border:2px solid #eaf1ff;
+      position:absolute;left:-7px;transform:translateY(3px);
+    }
+    .t-year{font-weight:900;color:#001489}
+    .t-note{color:#475569}
+
+    /* ===== CTA RAIL ===== */
+    .cta-rail{
+      display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+      background:#fbfcff;border:1px solid var(--border);border-radius:14px;padding:16px 18px;
+    }
+    .cta-rail .btn-main{
+      background: var(--ac-primary); color:#fff; font-weight:900; border:none; border-radius:10px; padding:12px 18px;
+      box-shadow: 0 10px 28px rgba(13,110,253,.25);
+    }
+    .cta-rail .btn-main:hover{background:#0b5ed7}
+    .cta-rail .btn-ghost{
+      background: transparent; color: var(--ac-primary); border:1px solid #cfe2ff; border-radius:10px; padding:12px 18px; font-weight:800;
+    }
+
+    footer{background:#0b0b0c;color:#e6e6e6;padding:36px 0}
+  </style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar navbar-expand-lg fixed-top">
+  <div class="container">
+    <a class="navbar-brand" href="index.html">
+      <img src="images/logo.webp" alt="AutoCare Logo">
+      AutoCare
+    </a>
+
+    <button class="navbar-toggler bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav ms-auto align-items-center" id="nav-links">
+        <!-- COMPANY -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle active" href="#" id="companyMenu" role="button" data-bs-toggle="dropdown">COMPANY</a>
+          <ul class="dropdown-menu" aria-labelledby="companyMenu">
+            <li><a class="dropdown-item active" href="about.html">ABOUT US &amp; FAQS</a></li>
+            <li><a class="dropdown-item" href="mechanic.html">BECOME A MECHANIC</a></li>
+          </ul>
+        </li>
+        <!-- SERVICES -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="servicesMenu" role="button" data-bs-toggle="dropdown">SERVICES</a>
+          <ul class="dropdown-menu" aria-labelledby="servicesMenu">
+            <li><a class="dropdown-item" href="booking.html">PMS OIL CHANGE</a></li>
+            <li><a class="dropdown-item" href="booking.html">INITIAL DIAGNOSIS</a></li>
+            <li><a class="dropdown-item" href="booking.html">BRAKE SERVICE</a></li>
+            <li><a class="dropdown-item" href="booking.html">BATTERY SERVICE</a></li>
+            <li><a class="dropdown-item" href="booking.html">TIRE ROTATION</a></li>
+            <li><a class="dropdown-item" href="booking.html">CAR BUYING INSPECTION</a></li>
+          </ul>
+        </li>
+        <li class="nav-item"><a class="nav-link" href="fleet.html">FLEET</a></li>
+        <li class="nav-item"><a class="nav-link" href="locations.html">LOCATIONS</a></li>
+        <li class="nav-item"><a class="nav-link" href="mechanitips.html">MECHANITIPS</a></li>
+        <li class="nav-item"><a class="nav-link" href="contact.html">CONTACT US</a></li>
+
+        <!-- Auth slot -->
+        <li class="nav-item ms-lg-2" id="auth-link">
+          <a href="login.html" class="btn login-btn"><i class="fa-solid fa-right-to-bracket me-1"></i> Login</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<header class="hero">
+  <div class="wrap">
+    <span class="badge bg-warning text-dark fw-bold rounded-pill mb-2 px-3 py-2"><i class="fa-solid fa-circle-info me-1"></i> About AutoCare</span>
+    <h1 class="display-6 mb-2">We make car care fast, transparent, and convenient—where you are.</h1>
+    <p>Since day one, our goal has been simple: bring **shop-quality** service to homes, offices, and fleets—with honest pricing and excellent mechanics.</p>
+  </div>
+  <div class="wave" aria-hidden="true">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+      <path d="M985.66,92.83C906.67,72,823.78,31,743.84,14.19,661.38-3.1,574.25,1.77,492.72,22.8,418.64,41.99,348,74.2,273.78,95.67,182.24,121.5,87.47,129.86,0,120V0H1200V27.35C1127.52,56.3,1056.48,109.23,985.66,92.83Z" class="shape-fill"></path>
+    </svg>
+  </div>
+</header>
+
+<!-- ===== PAGE ===== -->
+<main class="page">
+
+  <!-- Intro + Stats -->
+  <section class="intro mb-4">
+    <div class="row g-3 align-items-center">
+      <div class="col-lg-7">
+        <h3 class="fw-bold mb-2">Who We Are</h3>
+        <p class="mb-2">AutoCare is a mobile-first car service company serving Metro Manila and nearby provinces. From PMS oil change to diagnostics and brake service, our certified mechanics deliver **professional** work at your location.</p>
+        <p class="mb-0 text-muted">We believe in convenience, transparency, and craftsmanship—so you can spend time on what matters more.</p>
+      </div>
+      <div class="col-lg-5">
+        <div class="row g-3">
+          <div class="col-4">
+            <div class="stat">
+              <div class="num" id="s1">0</div>
+              <div class="lbl">Cars Served</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="stat">
+              <div class="num" id="s2">0</div>
+              <div class="lbl">Areas Covered</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="stat">
+              <div class="num" id="s3">0</div>
+              <div class="lbl">Mechanics</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mission Vision Values -->
+  <section class="mb-4">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="mv-card h-100">
+          <div class="mv-icon"><i class="fa-solid fa-bullseye"></i></div>
+          <h5>Our Mission</h5>
+          <p class="mb-0">Provide intelligent, integrated car services that reduce downtime and deliver shop-quality results at the customer’s doorstep—powered by great people and data-driven processes.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="mv-card h-100">
+          <div class="mv-icon"><i class="fa-solid fa-lightbulb"></i></div>
+          <h5>Our Vision</h5>
+          <p class="mb-0">Be the most trusted mobile automotive network in the Philippines—connecting customers, suppliers, and technicians in a smarter, responsive ecosystem.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="mv-card h-100">
+          <div class="mv-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+          <h5>Core Values</h5>
+          <ul class="values list-unstyled mb-0">
+            <li>✔ Customer Satisfaction</li>
+            <li>✔ Professionalism</li>
+            <li>✔ High-Quality Service</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why choose us -->
+  <section class="mb-4">
+    <h3 class="fw-bold mb-3">Why Customers Choose AutoCare</h3>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="why-card">
+          <p class="mb-1"><i class="fa-solid fa-check check"></i><b>We go to you</b> – home, office, or fleet yard.</p>
+          <p class="mb-1"><i class="fa-solid fa-check check"></i><b>Transparent pricing</b> with itemized reports.</p>
+          <p class="mb-0"><i class="fa-solid fa-check check"></i><b>Proper tools & OBD</b> for modern vehicles.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="why-card">
+          <p class="mb-1"><i class="fa-solid fa-check check"></i><b>Safety-first protocol</b> & trained mechanics.</p>
+          <p class="mb-1"><i class="fa-solid fa-check check"></i><b>Flexible schedules</b> incl. after-hours.</p>
+          <p class="mb-0"><i class="fa-solid fa-check check"></i><b>Support you can reach</b>—before & after service.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Timeline -->
+  <section class="mb-4">
+    <h3 class="fw-bold mb-2">Our Journey</h3>
+    <div class="timeline">
+      <div class="t-item position-relative">
+        <div class="t-dot"></div>
+        <div class="t-year">2023</div>
+        <div class="t-note">Started with mobile PMS + diagnostics in NCR.</div>
+      </div>
+      <div class="t-item position-relative">
+        <div class="t-dot"></div>
+        <div class="t-year">2024</div>
+        <div class="t-note">Expanded coverage to nearby provinces and launched Booklist + Admin tools.</div>
+      </div>
+      <div class="t-item position-relative">
+        <div class="t-dot"></div>
+        <div class="t-year">2025</div>
+        <div class="t-note">Introduced technician scheduling & availability engine across all pages.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section>
+    <div class="cta-rail">
+      <div>
+        <div class="fw-semibold">Experience stress-free car care</div>
+        <div class="text-muted" style="font-size:13px">Book your PMS or diagnosis now and we’ll bring the shop to you.</div>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="booking.html" class="btn btn-main"><i class="fa-solid fa-calendar-check me-1"></i>Book a Service</a>
+        <a href="become-mechanic.html" class="btn btn-ghost"><i class="fa-solid fa-user-gear me-1"></i>Become a Mechanic</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div>&copy; <span id="yr"></span> AutoCare. All rights reserved.</div>
+      <div class="d-flex gap-3">
+        <a href="terms.html" class="text-white-50 text-decoration-none">Terms</a>
+        <a href="privacy.html" class="text-white-50 text-decoration-none">Privacy</a>
+        <a href="contact.html" class="text-white-50 text-decoration-none">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Year
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  // Simple stat animation
+  function countUp(el, target, dur=1000){
+    const start = 0, diff = target - start;
+    const t0 = performance.now();
+    const step = (t) => {
+      const p = Math.min((t - t0)/dur, 1);
+      el.textContent = Math.round(start + diff * p).toLocaleString('en-PH');
+      if(p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  window.addEventListener('load', () => {
+    countUp(document.getElementById('s1'), 12000);
+    countUp(document.getElementById('s2'), 25);
+    countUp(document.getElementById('s3'), 60);
+  });
+
+  // Auth dropdown (same behavior as other pages)
+  document.addEventListener("DOMContentLoaded", function () {
+    const userEmail = localStorage.getItem("userEmail");
+    const userPhoto = localStorage.getItem("userPhoto") || "images/autocare.jpg";
+    const authLink = document.getElementById("auth-link");
+
+    if (userEmail && authLink) {
+      authLink.outerHTML = `
+        <li class="nav-item dropdown user-dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+            <img src="${userPhoto}" alt="User Photo" class="user-photo">
+            Hi, ${userEmail.split('@')[0]}
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="profile.html"><i class="fa-solid fa-id-card me-2"></i>Profile</a></li>
+            <li><a class="dropdown-item" href="booklist.html"><i class="fa-solid fa-book me-2"></i>Booklist</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="#" id="logout-btn"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a></li>
+          </ul>
+        </li>
+      `;
+      document.addEventListener("click", function(e){
+        if(e.target && e.target.id === "logout-btn"){
+          localStorage.removeItem("userEmail");
+          localStorage.removeItem("userPhoto");
+          window.location.href = "login.html";
+        }
+      });
+    }
+  });
+</script>
+
+</body>
+</html>
